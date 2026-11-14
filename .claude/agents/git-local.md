@@ -1,18 +1,8 @@
 ---
-description: Ejecuta workflows Git controlados mediante comandos de OpenCode
-mode: primary
-model: lmstudio/google/gemma-4-e2b
-
-permissions:
-  - action: "*"
-    resource: "*"
-    effect: deny
-  - action: read
-    resource: "*"
-    effect: allow
-  - action: shell
-    resource: "*"
-    effect: ask
+name: git-local
+description: Ejecuta workflows Git controlados (prepare-issue, commit-issue, merge-issue, close-issue). Úsalo solo cuando se pida uno de esos comandos.
+tools: Read, Bash
+model: inherit
 ---
 
 # Git Local Agent
