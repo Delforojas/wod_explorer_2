@@ -17,38 +17,144 @@ local Issue JSON defined in Step 2.
 
 ## 1. Verify Repository State
 
-Execute the following commands once:
+Execute each check sequentially.
+
+Before executing a check, report its START marker.
+After receiving its real result, report its PASS or BLOCKED marker.
+
+Never execute the next check before completing the current one.
+
+### Check 1.1 — Working Tree
+
+Report:
+
+`[COMMIT-1.1] START`
+
+Execute once:
 
 ```bash
 git status --short
+```
+
+If the command succeeds, report:
+
+`[COMMIT-1.1] PASS`
+
+Modified and untracked files are allowed.
+
+If the command fails, report:
+
+`[COMMIT-1.1] BLOCKED`
+
+Stop.
+
+### Check 1.2 — Branch
+
+Report:
+
+`[COMMIT-1.2] START`
+
+Execute once:
+
+```bash
 git branch --show-current
-git ls-files -u
-git diff --cached --name-only
 ```
 
 Verify:
 
-- The current branch is not main or master.
-- The current branch belongs to Issue #$1.
-- No unresolved Git conflicts exist.
-- No merge or rebase is in progress.
-- No files are already staged.
+- The branch name is not empty.
+- The branch is not main or master.
+- The branch matches `<prefix>/$1-<slug>`.
 
-Modified and untracked files are allowed.
+If valid, report:
 
-An empty output from a Git command is not a failure
-when its exit code is 0.
+`[COMMIT-1.2] PASS`
 
-If all checks pass:
+Otherwise report:
 
-- Mark Step 1 as PASS.
-- Continue immediately to Step 2.
-- Do not repeat Step 1.
+`[COMMIT-1.2] BLOCKED`
 
-If a check fails or cannot be verified:
+Explain the reason and stop.
 
-- Report BLOCKED with the specific reason.
-- Stop.
+### Check 1.3 — Conflicts
+
+Report:
+
+`[COMMIT-1.3] START`
+
+Execute once:
+
+```bash
+git ls-files -u
+```
+
+If the command succeeds and its output is empty, report:
+
+`[COMMIT-1.3] PASS`
+
+Otherwise report:
+
+`[COMMIT-1.3] BLOCKED`
+
+Explain the reason and stop.
+
+### Check 1.4 — Pending Merge or Rebase
+
+Report:
+
+`[COMMIT-1.4] START`
+
+Check whether a merge or rebase is in progress
+using Git's actual repository state.
+
+If neither is in progress, report:
+
+`[COMMIT-1.4] PASS`
+
+If either exists or cannot be verified, report:
+
+`[COMMIT-1.4] BLOCKED`
+
+Explain the reason and stop.
+
+### Check 1.5 — Staging
+
+Report:
+
+`[COMMIT-1.5] START`
+
+Execute once:
+
+```bash
+git diff --cached --name-only
+```
+
+If the command succeeds and the output is empty, report:
+
+`[COMMIT-1.5] PASS`
+
+Otherwise report:
+
+`[COMMIT-1.5] BLOCKED`
+
+Explain the reason and stop.
+
+### Step 1 Completion
+
+After all five checks have passed, report:
+
+`[COMMIT-1] PASS — REPOSITORY VERIFIED`
+
+Continue directly to Step 2.
+
+Never repeat a completed check.
+
+If the same check is requested again without
+a relevant repository state change, report:
+
+`[COMMIT-1] BLOCKED — REPEATED CHECK`
+
+Stop instead of entering a verification loop.
 
 ## 2. Clean Local Issue Context
 
