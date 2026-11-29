@@ -27,6 +27,8 @@ function MyWodsList({
           <p className="wod-description">
             Consulta, crea y edita tus entrenamientos personales.
           </p>
+
+          <p className="wod-count">{wods.length} entrenamientos personales</p>
         </header>
 
         <nav className="my-wods-navigation" aria-label="Acciones de mis WODs">
@@ -41,8 +43,6 @@ function MyWodsList({
             + Crear WOD
           </Link>
         </nav>
-
-        <p className="wod-count">{wods.length} entrenamientos personales</p>
 
         {wods.length === 0 ? (
           <p className="wod-empty my-wods-empty" role="status">

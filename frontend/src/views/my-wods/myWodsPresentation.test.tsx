@@ -89,6 +89,7 @@ describe("my WODs presentation", () => {
     const markup = renderList([wod]);
 
     expect(markup).toContain("Mis WODs");
+    expect(markup).toContain("1 entrenamientos personales");
     expect(markup).toContain("Morning Engine");
     expect(markup).toContain("FOR_TIME");
     expect(markup).toContain("5 min");
@@ -115,13 +116,25 @@ describe("my WODs presentation", () => {
     expect(markup).not.toContain("my-wod-row");
   });
 
+  it("renders the loaded total from the personal WOD list", () => {
+    const markup = renderList([
+      wod,
+      { ...wod, id: 8, name: "Evening Engine" },
+      { ...wod, id: 9, name: "Weekend Engine" },
+    ]);
+
+    expect(markup).toContain("3 entrenamientos personales");
+  });
+
   it("preserves loading and error states", () => {
     const loadingMarkup = renderView({ loading: true });
     const errorMarkup = renderView({ error: "No se pudieron cargar los datos" });
 
     expect(loadingMarkup).toContain("Cargando tus WODs...");
     expect(loadingMarkup).toContain('role="status"');
+    expect(loadingMarkup).not.toContain("entrenamientos personales");
     expect(errorMarkup).toContain("No se pudieron cargar los datos");
     expect(errorMarkup).toContain('role="alert"');
+    expect(errorMarkup).not.toContain("entrenamientos personales");
   });
 });
