@@ -17,28 +17,38 @@ local Issue JSON defined in Step 2.
 
 ## 1. Verify Repository State
 
-Run:
+Execute the following commands once:
 
 ```bash
-git status
+git status --short
 git branch --show-current
-git diff
-git diff --cached
+git ls-files -u
+git diff --cached --name-only
 ```
 
 Verify:
 
-- Modified and untracked files are expected in this workflow.
-- Their presence must not cause BLOCKED.
-- Only unresolved Git conflicts, invalid branches or
-  pending Git operations may block repository verification.
-- The current branch belongs to Issue #$1.
 - The current branch is not main or master.
+- The current branch belongs to Issue #$1.
+- No unresolved Git conflicts exist.
 - No merge or rebase is in progress.
-- The working tree contains no unresolved conflicts.
-- `/dev-issue $1` has reported READY_FOR_STAGING.
+- No files are already staged.
 
-If any requirement cannot be verified, STOP.
+Modified and untracked files are allowed.
+
+An empty output from a Git command is not a failure
+when its exit code is 0.
+
+If all checks pass:
+
+- Mark Step 1 as PASS.
+- Continue immediately to Step 2.
+- Do not repeat Step 1.
+
+If a check fails or cannot be verified:
+
+- Report BLOCKED with the specific reason.
+- Stop.
 
 ## 2. Clean Local Issue Context
 
