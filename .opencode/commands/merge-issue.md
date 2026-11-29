@@ -1,4 +1,3 @@
-
 ---
 description: Review, merge and publish a completed Issue
 agent: git-local
@@ -41,7 +40,6 @@ for the working-tree cleanliness check only.
 Never stage, modify or delete these JSON files.
 
 If verification fails, report `BLOCKED`.
-
 
 ## 2. Identify Issue Branch
 

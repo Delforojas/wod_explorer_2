@@ -1,7 +1,7 @@
 ---
 description: Ejecuta workflows Git controlados mediante comandos de OpenCode
 mode: primary
-model: lmstudio/google/gemma-4-e2b
+model: lmstudio/qwen/qwen3-vl-8b
 
 permissions:
   - action: "*"
