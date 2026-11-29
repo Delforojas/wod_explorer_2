@@ -168,6 +168,7 @@ describe("MyWodsPage loading states", () => {
     expect(
       await screen.findByText("Todavía no has creado ningún WOD."),
     ).toBeTruthy();
+    expect(screen.getByText("0 entrenamientos personales")).toBeTruthy();
   });
 
   it("shows an error when the initial load fails", async () => {

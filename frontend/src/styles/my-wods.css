@@ -249,6 +249,10 @@
     width: calc(100% - 48px);
   }
 
+  .my-wods-page .wod-header .wod-count {
+    padding-inline: 0;
+  }
+
   .my-wods-nav-link {
     flex: 1 1 140px;
   }
