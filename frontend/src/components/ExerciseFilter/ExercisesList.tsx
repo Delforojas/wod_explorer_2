@@ -7,6 +7,8 @@ import type { ExercisesViewProps } from "../../views/exercises/ExercisesView.Typ
 import {
   filterExercises,
   hasActiveExerciseFilters,
+  sortExercises,
+  type ExerciseSort,
 } from "../../views/exercises/exerciseFilters";
 
 type ExercisesListProps = Pick<
@@ -18,11 +20,16 @@ function ExercisesList({ exercises }: ExercisesListProps) {
   const { isAuthenticated } = useAuth();
 
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ExerciseSort>("default");
   const hasActiveFilters = hasActiveExerciseFilters(search);
 
   const filteredExercises = useMemo(
     () => filterExercises(exercises, search),
     [exercises, search],
+  );
+  const visibleExercises = useMemo(
+    () => sortExercises(filteredExercises, sort),
+    [filteredExercises, sort],
   );
 
   return (
@@ -88,9 +95,27 @@ function ExercisesList({ exercises }: ExercisesListProps) {
           : `${exercises.length} ejercicios disponibles`}
       </p>
 
+      {exercises.length > 0 && (
+        <div className="exercise-sort">
+          <label htmlFor="exercise-sort">Ordenar por</label>
+          <select
+            id="exercise-sort"
+            value={sort}
+            onChange={(event) =>
+              setSort(
+                event.target.value === "name-desc" ? "name-desc" : "default",
+              )
+            }
+          >
+            <option value="default">Orden habitual</option>
+            <option value="name-desc">Nombre (Z-A)</option>
+          </select>
+        </div>
+      )}
+
       {/* LISTADO */}
 
-      {filteredExercises.length === 0 ? (
+      {visibleExercises.length === 0 ? (
         <p className="exercise-empty">
           {exercises.length === 0
             ? "No hay ejercicios disponibles."
@@ -98,7 +123,7 @@ function ExercisesList({ exercises }: ExercisesListProps) {
         </p>
       ) : (
         <div className="my-wods-list exercise-catalog-list">
-          {filteredExercises.map((exercise) => (
+          {visibleExercises.map((exercise) => (
             <article
               key={exercise.id}
               className="my-wod-row exercise-catalog-row"
