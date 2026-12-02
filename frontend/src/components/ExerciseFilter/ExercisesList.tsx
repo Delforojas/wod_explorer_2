@@ -85,6 +85,10 @@ function ExercisesList({ exercises }: ExercisesListProps) {
             </button>
           )}
         </div>
+
+        <p className="exercise-search-char-count">
+          {search.length} {search.length === 1 ? "carácter" : "caracteres"}
+        </p>
       </div>
 
       {/* CONTADOR */}

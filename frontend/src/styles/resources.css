@@ -390,6 +390,7 @@
   }
 }
 
+.exercise-search-char-count,
 .wod-search-char-count {
   align-self: flex-end;
   margin: 0;
