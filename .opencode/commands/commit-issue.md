@@ -5,280 +5,96 @@ agent: git-local
 
 # Commit Issue
 
-Create a local commit for GitHub Issue **#$1**.
+Create a local commit for GitHub Issue #$1.
 
-This command performs only Git review, staging and commit operations.
+Execute only Git review, staging and commit operations.
 
-Do not implement code, modify application files,
-push, merge or update GitHub Issues.
+Do not modify application code, push, merge,
+switch branches or update GitHub Issues.
 
-The only permitted file deletion is the verified
-local Issue JSON defined in Step 2.
+Load and apply:
+`.opencode/commands/guardarails/commit.md`
 
-## 1. Verify Repository State
+## 1. Verify Repository
 
-Execute each check sequentially.
+Execute the required Repository Guard checks.
 
-Before executing a check, report its START marker.
-After receiving its real result, report its PASS or BLOCKED marker.
+Require REPOSITORY_PASS.
 
-Never execute the next check before completing the current one.
+If BLOCKED, stop immediately.
 
-### Check 1.1 — Working Tree
-
-Report:
-
-`[COMMIT-1.1] START`
-
-Execute once:
-
-```bash
-git status --short
-```
-
-If the command succeeds, report:
-
-`[COMMIT-1.1] PASS`
-
-Modified and untracked files are allowed.
-
-If the command fails, report:
-
-`[COMMIT-1.1] BLOCKED`
-
-Stop.
-
-### Check 1.2 — Branch
-
-Report:
-
-`[COMMIT-1.2] START`
-
-Execute once:
-
-```bash
-git branch --show-current
-```
-
-Verify:
-
-- The branch name is not empty.
-- The branch is not main or master.
-- The branch matches `<prefix>/$1-<slug>`.
-
-If valid, report:
-
-`[COMMIT-1.2] PASS`
-
-Otherwise report:
-
-`[COMMIT-1.2] BLOCKED`
-
-Explain the reason and stop.
-
-### Check 1.3 — Conflicts
-
-Report:
-
-`[COMMIT-1.3] START`
-
-Execute once:
-
-```bash
-git ls-files -u
-```
-
-If the command succeeds and its output is empty, report:
-
-`[COMMIT-1.3] PASS`
-
-Otherwise report:
-
-`[COMMIT-1.3] BLOCKED`
-
-Explain the reason and stop.
-
-### Check 1.4 — Pending Merge or Rebase
-
-Report:
-
-`[COMMIT-1.4] START`
-
-Check whether a merge or rebase is in progress
-using Git's actual repository state.
-
-If neither is in progress, report:
-
-`[COMMIT-1.4] PASS`
-
-If either exists or cannot be verified, report:
-
-`[COMMIT-1.4] BLOCKED`
-
-Explain the reason and stop.
-
-### Check 1.5 — Staging
-
-Report:
-
-`[COMMIT-1.5] START`
-
-Execute once:
-
-```bash
-git diff --cached --name-only
-```
-
-If the command succeeds and the output is empty, report:
-
-`[COMMIT-1.5] PASS`
-
-Otherwise report:
-
-`[COMMIT-1.5] BLOCKED`
-
-Explain the reason and stop.
-
-### Step 1 Completion
-
-After all five checks have passed, report:
-
-`[COMMIT-1] PASS — REPOSITORY VERIFIED`
-
-Continue directly to Step 2.
-
-Never repeat a completed check.
-
-If the same check is requested again without
-a relevant repository state change, report:
-
-`[COMMIT-1] BLOCKED — REPEATED CHECK`
-
-Stop instead of entering a verification loop.
+Do not repeat checks already completed successfully
+unless the repository state has changed.
 
 ## 2. Clean Local Issue Context
 
-Target file:
+Target only:
 
 `.workflow/issues/$1.json`
 
-Before deletion, verify:
+Verify the file belongs to Issue #$1,
+is untracked, regular and not a symlink.
 
-- The file belongs to the requested Issue #$1.
-- The file is untracked by Git.
-- The file is a regular file, not a symbolic link.
-- The file is located inside `.workflow/issues/`.
-- No other files will be affected.
+If absent, continue.
 
-If the file does not exist, continue.
+If verified, delete only this exact file.
 
-If any safety check fails, report BLOCKED.
-Never delete a tracked file or symbolic link.
+Never use wildcard deletion.
 
-After successful verification, execute:
-
-```bash
-rm -- ".workflow/issues/$1.json"
-```
-
-Do not ask for user confirmation.
-
-Verify that the file no longer exists.
-
-Continue to the next workflow step.
+If verification fails, stop.
 
 ## 3. Select Issue Files
 
-Show:
+Identify modified, staged and untracked files.
 
-- Files belonging to the Issue.
-- Unrelated modified files.
-- Untracked files.
-- Already staged files, if any.
+Separate Issue-related files from unrelated changes.
 
-Never use `git add .` or `git add -A`.
+Ask the user to select the exact files.
 
-Never stage unrelated files.
+Wait for explicit authorization.
 
-Ask the user to specify the exact files to include.
-
-Do not select files automatically.
-
-Wait for the user's selection.
-
-Once the user has selected the files, continue to Step 4.
-
-Never restart repository verification because files are untracked.
+Never automatically stage files.
 
 ## 4. Stage Approved Files
 
-After the user explicitly selects the files in Step 3,
-treat that selection as authorization to stage exactly those files.
-
 Execute:
 
-```bash
-git add -- <approved-files>
-```
+`git add -- <approved-paths>`
 
-Then verify:
+Only use the exact approved paths.
 
-```bash
-git diff --cached --stat
-git diff --cached --check
-git diff --cached
-```
+Execute the Staging Guard.
 
-If staged content includes unrelated changes, STOP.
+Require STAGING_PASS.
 
-Do not automatically discard or restore user changes.
-
-Do not return to Step 1.
-
-Do not execute prepare-issue verification rules.
-
-Run git add only with the approved files.
+Stop on unauthorized or unexpected staged content.
 
 ## 5. Create Commit
 
-Propose a Conventional Commit message based on the actual Issue:
+Propose a Conventional Commit message.
 
-`feat(frontend): descripcion breve (#$1)`
+Show the approved file list and exact message.
 
-Use `fix`, `docs`, `refactor` or another appropriate type when applicable.
+Request explicit user confirmation.
 
-Show the exact message and staged file list.
+Record HEAD_BEFORE.
 
-Ask for explicit confirmation before committing.
+Execute `git commit` exactly once.
 
-After confirmation, run:
+Do not retry automatically.
 
-```bash
-git commit -m "<approved-message>"
-```
+## 6. Verify Commit
 
-## 6. Final Verification
+Execute the Commit Verification Guard.
 
-Run:
+Require COMMIT_VERIFIED.
 
-```bash
-git status
-git log -1 --oneline
-```
+Report the real commit SHA, message,
+committed files and remaining changes.
 
-Report:
+Return COMMIT_CREATED only after verification.
 
-- Issue number.
-- Active branch.
-- Commit hash.
-- Commit message.
-- Committed files.
-- Remaining uncommitted changes.
+Never push or merge.
 
-## Final State
-
-COMMIT_CREATED
-
-Do not execute merge, push, branch deletion or `/finish-issue`.
-
-If any required check fails, report BLOCKED.
+If verification fails or is incomplete,
+return BLOCKED or INCOMPLETE.

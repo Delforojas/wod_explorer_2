@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 import DeleteIconButton from "../../../components/DeleteIconButton";
 
@@ -9,6 +10,8 @@ type MyWodsListProps = Pick<
   "wods" | "deletingId" | "onSelectWod" | "onEditWod" | "onDeleteWod"
 >;
 
+type WodSort = "default" | "name";
+
 function MyWodsList({
   wods,
   deletingId,
@@ -16,6 +19,16 @@ function MyWodsList({
   onEditWod,
   onDeleteWod,
 }: MyWodsListProps) {
+  const [sort, setSort] = useState<WodSort>("default");
+  const visibleWods =
+    sort === "name"
+      ? [...wods].sort((firstWod, secondWod) =>
+          firstWod.name.localeCompare(secondWod.name, "es", {
+            sensitivity: "base",
+          }),
+        )
+      : wods;
+
   return (
     <section className="wod-page my-wods-page">
       <div className="wod-container">
@@ -44,13 +57,29 @@ function MyWodsList({
           </Link>
         </nav>
 
+        {wods.length > 0 && (
+          <div className="my-wods-sort">
+            <label htmlFor="my-wods-sort">Ordenar por</label>
+            <select
+              id="my-wods-sort"
+              value={sort}
+              onChange={(event) =>
+                setSort(event.target.value === "name" ? "name" : "default")
+              }
+            >
+              <option value="default">Orden habitual</option>
+              <option value="name">Nombre (A-Z)</option>
+            </select>
+          </div>
+        )}
+
         {wods.length === 0 ? (
           <p className="wod-empty my-wods-empty" role="status">
             Todavía no has creado ningún WOD.
           </p>
         ) : (
           <div className="my-wods-list">
-            {wods.map((wod) => (
+            {visibleWods.map((wod) => (
               <article className="my-wod-row" key={wod.id}>
                 <div className="my-wod-content">
                   <h2>{wod.name}</h2>

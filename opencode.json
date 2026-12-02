@@ -49,6 +49,7 @@
         }
       }
     },
+
     "lmstudio": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "LM Studio Local",
@@ -62,13 +63,20 @@
             "context": 14007,
             "output": 2048
           }
+        },
+        "qwen/qwen3-vl-8b": {
+          "name": "Qwen3 VL 8B Local",
+          "limit": {
+            "context": 16384,
+            "output": 2048
+          }
         }
       }
     }
   },
   "agent": {
     "git-local": {
-      "model": "lmstudio/google/gemma-4-e2b",
+      "model": "lmstudio/qwen/qwen3-vl-8b",
       "tools": {
         "*": false,
         "bash": true

@@ -151,6 +151,43 @@ describe("MyWodsPage loading states", () => {
     ).toBeTruthy();
   });
 
+  it("sorts the loaded WODs by name and restores their original order", async () => {
+    const zuluWod = createWod({ id: 7, name: "zulu interval" });
+    const alphaWod = createWod({ id: 8, name: "Alpha sprint" });
+    const bravoWod = createWod({ id: 9, name: "bravo ladder" });
+    api.getMyWods.mockResolvedValue([zuluWod, alphaWod, bravoWod]);
+
+    renderPage();
+
+    await screen.findByRole("heading", { name: "zulu interval" });
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["zulu interval", "Alpha sprint", "bravo ladder"]);
+
+    fireEvent.change(selectByLabel("Ordenar por"), {
+      target: { value: "name" },
+    });
+
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Alpha sprint", "bravo ladder", "zulu interval"]);
+
+    fireEvent.change(selectByLabel("Ordenar por"), {
+      target: { value: "default" },
+    });
+
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["zulu interval", "Alpha sprint", "bravo ladder"]);
+    expect(api.getMyWods).toHaveBeenCalledTimes(1);
+  });
+
   it("renders the personal WODs returned by the API", async () => {
     api.getMyWods.mockResolvedValue([createWod()]);
 

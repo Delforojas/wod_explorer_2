@@ -232,6 +232,40 @@
   outline-offset: 3px;
 }
 
+/* ORDENACIÓN DEL LISTADO */
+
+.my-wods-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+
+  width: 100%;
+}
+
+.my-wods-sort label {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.my-wods-sort select {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+
+  border: 1px solid var(--color-white-alpha-09);
+  border-radius: 10px;
+  background: var(--color-background-100);
+  color: #ffffff;
+
+  font: inherit;
+}
+
+.my-wods-sort select:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 3px;
+}
+
 /* ESTADO VACÍO */
 
 .my-wods-empty {
@@ -255,6 +289,15 @@
 
   .my-wods-nav-link {
     flex: 1 1 140px;
+  }
+
+  .my-wods-sort {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .my-wods-sort select {
+    width: 100%;
   }
 
   .my-wod-row {
