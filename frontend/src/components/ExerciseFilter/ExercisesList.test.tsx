@@ -111,11 +111,36 @@ describe("ExercisesList", () => {
     expect(document.activeElement).toBe(search);
     expect(screen.getByText("Sentadilla")).toBeTruthy();
     expect(screen.getByText("Peso muerto")).toBeTruthy();
+    expect(screen.getByText("0 caracteres")).toBeTruthy();
 
     fireEvent.keyDown(search, { key: "Escape" });
 
     expect(search).toHaveProperty("value", "");
     expect(document.activeElement).toBe(search);
+  });
+
+  it("updates the character count while searching, deleting, and clearing", () => {
+    renderInteractiveExercisesList();
+
+    const search = screen.getByLabelText("Buscar ejercicios");
+
+    expect(screen.getByText("0 caracteres")).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: "sentadilla" } });
+
+    expect(screen.getByText("10 caracteres")).toBeTruthy();
+    expect(screen.getByText("Sentadilla")).toBeTruthy();
+    expect(screen.queryByText("Peso muerto")).toBeNull();
+
+    fireEvent.change(search, { target: { value: "sent" } });
+
+    expect(screen.getByText("4 caracteres")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("Limpiar búsqueda de ejercicios"));
+
+    expect(search).toHaveProperty("value", "");
+    expect(screen.getByText("0 caracteres")).toBeTruthy();
+    expect(screen.getByText("Peso muerto")).toBeTruthy();
   });
 
   it("ignores leading and trailing spaces in the search without altering the typed text", () => {
