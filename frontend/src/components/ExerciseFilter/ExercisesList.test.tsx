@@ -11,6 +11,13 @@ import ExercisesList from "./ExercisesList";
 
 const exercises: ExerciseResponse[] = [
   {
+    id: 6,
+    name: "Arrastre de trineo",
+    category: "STRONGMAN",
+    measurementType: "DISTANCE",
+    active: true,
+  },
+  {
     id: 7,
     name: "Sentadilla",
     category: "GYMNASTICS",
@@ -133,5 +140,57 @@ describe("ExercisesList", () => {
     expect(search).toHaveProperty("value", "   ");
     expect(screen.getByText("Sentadilla")).toBeTruthy();
     expect(screen.getByText("Peso muerto")).toBeTruthy();
+  });
+
+  it("sorts the visible exercises from Z to A and restores their original order", () => {
+    renderInteractiveExercisesList();
+
+    const exerciseNames = () =>
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent);
+
+    expect(exerciseNames()).toEqual([
+      "Arrastre de trineo",
+      "Sentadilla",
+      "Peso muerto",
+    ]);
+
+    fireEvent.change(screen.getByLabelText("Ordenar por"), {
+      target: { value: "name-desc" },
+    });
+
+    expect(exerciseNames()).toEqual([
+      "Sentadilla",
+      "Peso muerto",
+      "Arrastre de trineo",
+    ]);
+
+    fireEvent.change(screen.getByLabelText("Ordenar por"), {
+      target: { value: "default" },
+    });
+
+    expect(exerciseNames()).toEqual([
+      "Arrastre de trineo",
+      "Sentadilla",
+      "Peso muerto",
+    ]);
+  });
+
+  it("applies the selected order after filtering exercises", () => {
+    renderInteractiveExercisesList();
+
+    fireEvent.change(screen.getByLabelText("Buscar ejercicios"), {
+      target: { value: "e" },
+    });
+    fireEvent.change(screen.getByLabelText("Ordenar por"), {
+      target: { value: "name-desc" },
+    });
+
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Sentadilla", "Peso muerto", "Arrastre de trineo"]);
   });
 });
