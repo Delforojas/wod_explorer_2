@@ -57,6 +57,13 @@
         "baseURL": "http://localhost:1234/v1"
       },
       "models": {
+        "qwen/qwen3-8b": {
+          "name": "Qwen3 8B Local",
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          }
+        },
         "google/gemma-4-e2b": {
           "name": "Gemma 4 E2B Local",
           "limit": {
@@ -76,7 +83,7 @@
   },
   "agent": {
     "git-local": {
-      "model": "lmstudio/qwen/qwen3-vl-8b",
+      "model": "lmstudio/qwen/qwen3-8b",
       "steps": 30,
       "tools": {
         "*": false,
@@ -91,14 +98,15 @@
           "git diff*": "allow",
           "git log*": "allow",
           "git rev-parse*": "allow",
-          "git branch --show-current": "allow"
+          "git branch --show-current": "allow",
+          "scripts/git/merge_preflight.sh*": "allow"
         }
       }
     }
   },
 
   "compaction": {
-    "auto": false,
+    "auto": true,
     "prune": true
   }
 }
