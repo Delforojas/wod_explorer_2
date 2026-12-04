@@ -10,6 +10,10 @@ interface FooterProps {
 }
 
 function Footer({ isAuthenticated }: FooterProps) {
+  function openCookiePreferences() {
+    window.dispatchEvent(new Event("wod:open-cookie-preferences"));
+  }
+
   return (
     <footer
       className={`site-footer delfo-footer ${
@@ -137,6 +141,10 @@ function Footer({ isAuthenticated }: FooterProps) {
           <Link to="/about">Sobre WOD Explorer</Link>
           <Link to="/privacy">Privacidad</Link>
           <Link to="/legal">Aviso legal</Link>
+
+          <button type="button" onClick={openCookiePreferences}>
+            Configurar cookies
+          </button>
         </nav>
       </div>
 
