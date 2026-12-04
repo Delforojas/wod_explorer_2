@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -93,8 +95,33 @@ public class WodAggregateService {
 
   @Transactional
   public List<WodAggregateResponse> findAll() {
-    return wodService.findVisible().stream()
-        .map(this::toResponse)
+    List<Wod> wods = wodService.findVisible();
+    if (wods.isEmpty()) {
+      return List.of();
+    }
+
+    List<Long> wodIds = wods.stream().map(Wod::getId).toList();
+    Map<Long, WodVersion> latestVersionsByWodId = wodVersionRepository.findLatestByWodIdIn(wodIds)
+        .stream()
+        .collect(Collectors.toMap(version -> version.getWod().getId(), Function.identity()));
+    List<Long> versionIds = latestVersionsByWodId.values().stream().map(WodVersion::getId).toList();
+    List<WodVersionItem> versionItems = wodVersionItemRepository
+        .findByWodVersionIdInWithExerciseOrderByWodVersionIdAscPositionAsc(versionIds);
+
+    Map<Long, List<WodVersionItem>> itemsByVersionId = versionItems.stream()
+        .collect(Collectors.groupingBy(item -> item.getWodVersion().getId()));
+    Map<Long, List<WodItemPrescriptionResponse>> prescriptionsByItem = prescriptionsByItem(versionItems);
+    Map<Long, WodProgressionRuleResponse> progressionRulesByVersionId = progressionRulesByVersionId(versionIds);
+    Map<Long, WodTimeExtensionResponse> timeExtensionsByVersionId = timeExtensionsByVersionId(versionIds);
+
+    return wods.stream()
+        .map(wod -> toResponse(
+            wod,
+            requireLatestVersion(wod, latestVersionsByWodId),
+            itemsByVersionId,
+            prescriptionsByItem,
+            progressionRulesByVersionId,
+            timeExtensionsByVersionId))
         .toList();
   }
 
@@ -290,6 +317,87 @@ public class WodAggregateService {
             version.getRounds(),
             progressionRule,
             timeExtension,
+            version.getCreatedAt()),
+        items);
+  }
+
+  private WodVersion requireLatestVersion(Wod wod, Map<Long, WodVersion> latestVersionsByWodId) {
+    WodVersion version = latestVersionsByWodId.get(wod.getId());
+    if (version == null) {
+      throw new ResourceNotFoundException("El WOD no tiene una versión válida");
+    }
+    return version;
+  }
+
+  private Map<Long, List<WodItemPrescriptionResponse>> prescriptionsByItem(
+      List<WodVersionItem> versionItems) {
+    if (versionItems.isEmpty()) {
+      return Map.of();
+    }
+    Map<Long, List<WodItemPrescriptionResponse>> prescriptionsByItem = new HashMap<>();
+    wodItemPrescriptionRepository.findByWodVersionItem_IdInOrderByWodVersionItem_IdAscVariantAsc(
+            versionItems.stream().map(WodVersionItem::getId).toList())
+        .forEach(prescription -> prescriptionsByItem
+            .computeIfAbsent(prescription.getWodVersionItemId(), ignored -> new ArrayList<>())
+            .add(new WodItemPrescriptionResponse(prescription.getVariant(), prescription.getWeightKg())));
+    return prescriptionsByItem;
+  }
+
+  private Map<Long, WodProgressionRuleResponse> progressionRulesByVersionId(List<Long> versionIds) {
+    return wodProgressionRuleRepository.findByWodVersion_IdIn(versionIds).stream()
+        .collect(Collectors.toMap(
+            rule -> rule.getWodVersionId(),
+            rule -> new WodProgressionRuleResponse(
+                rule.getStartReps(), rule.getIncrementReps(), rule.getEveryRounds())));
+  }
+
+  private Map<Long, WodTimeExtensionResponse> timeExtensionsByVersionId(List<Long> versionIds) {
+    return wodTimeExtensionRepository.findByWodVersion_IdIn(versionIds).stream()
+        .collect(Collectors.toMap(
+            extension -> extension.getWodVersionId(),
+            extension -> new WodTimeExtensionResponse(
+                extension.getInitialSeconds(), extension.getExtensionSeconds(),
+                extension.getRoundsPerExtension())));
+  }
+
+  private WodAggregateResponse toResponse(
+      Wod wod,
+      WodVersion version,
+      Map<Long, List<WodVersionItem>> itemsByVersionId,
+      Map<Long, List<WodItemPrescriptionResponse>> prescriptionsByItem,
+      Map<Long, WodProgressionRuleResponse> progressionRulesByVersionId,
+      Map<Long, WodTimeExtensionResponse> timeExtensionsByVersionId) {
+    List<WodVersionItemResponse> items = itemsByVersionId.getOrDefault(version.getId(), List.of()).stream()
+        .map(item -> new WodVersionItemResponse(
+            item.getId(),
+            version.getId(),
+            item.getExercise().getId(),
+            item.getExercise().getName(),
+            item.getPosition(),
+            item.getReps(),
+            item.getWeightKg(),
+            item.getDistanceM(),
+            item.getDurationSeconds(),
+            item.getCalories(),
+            prescriptionsByItem.getOrDefault(item.getId(), List.of())))
+        .toList();
+    return new WodAggregateResponse(
+        wod.getId(),
+        wod.getOwner() != null ? wod.getOwner().getId() : null,
+        wod.getName(),
+        wod.getOrigin(),
+        wod.getCategory(),
+        wod.getCreatedAt(),
+        new WodVersionResponse(
+            version.getId(),
+            wod.getId(),
+            wod.getName(),
+            version.getVersionNumber(),
+            version.getType(),
+            version.getTimeCapSeconds(),
+            version.getRounds(),
+            progressionRulesByVersionId.get(version.getId()),
+            timeExtensionsByVersionId.get(version.getId()),
             version.getCreatedAt()),
         items);
   }

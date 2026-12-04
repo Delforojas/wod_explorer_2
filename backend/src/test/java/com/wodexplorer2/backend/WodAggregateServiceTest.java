@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,9 +14,13 @@ import com.wodexplorer2.backend.entity.Exercise;
 import com.wodexplorer2.backend.entity.User;
 import com.wodexplorer2.backend.entity.Wod;
 import com.wodexplorer2.backend.entity.WodOrigin;
+import com.wodexplorer2.backend.entity.WodPrescriptionVariant;
 import com.wodexplorer2.backend.entity.WodType;
 import com.wodexplorer2.backend.entity.WodVersion;
 import com.wodexplorer2.backend.entity.WodVersionItem;
+import com.wodexplorer2.backend.entity.WodItemPrescription;
+import com.wodexplorer2.backend.entity.WodProgressionRule;
+import com.wodexplorer2.backend.entity.WodTimeExtension;
 import com.wodexplorer2.backend.exception.InvalidWodDefinitionException;
 import com.wodexplorer2.backend.repository.ExerciseRepository;
 import com.wodexplorer2.backend.repository.WodRepository;
@@ -166,6 +171,62 @@ class WodAggregateServiceTest {
     verify(wodService).archive(4L);
   }
 
+  @Test
+  void findsVisibleWodsWithBatchQueriesAndPreservesAggregateDetails() {
+    Wod firstWod = wod(1L, "Primero");
+    Wod secondWod = wod(2L, "Segundo");
+    WodVersion firstVersion = version(101L, firstWod, 2);
+    WodVersion secondVersion = version(202L, secondWod, 1);
+    WodVersionItem firstItem = item(1001L, firstVersion, 1, "Clean");
+    WodVersionItem secondItem = item(1002L, firstVersion, 2, "Jerk");
+    WodVersionItem thirdItem = item(2001L, secondVersion, 1, "Row");
+    WodItemPrescription prescription = mock(WodItemPrescription.class);
+    WodProgressionRule progressionRule = mock(WodProgressionRule.class);
+    WodTimeExtension timeExtension = mock(WodTimeExtension.class);
+
+    when(wodService.findVisible()).thenReturn(List.of(firstWod, secondWod));
+    when(wodVersionRepository.findLatestByWodIdIn(List.of(1L, 2L)))
+        .thenReturn(List.of(firstVersion, secondVersion));
+    when(wodVersionItemRepository.findByWodVersionIdInWithExerciseOrderByWodVersionIdAscPositionAsc(
+            List.of(101L, 202L)))
+        .thenReturn(List.of(firstItem, secondItem, thirdItem));
+    when(prescription.getWodVersionItemId()).thenReturn(1002L);
+    when(prescription.getVariant()).thenReturn(WodPrescriptionVariant.MEN);
+    when(prescription.getWeightKg()).thenReturn(BigDecimal.valueOf(40));
+    when(wodItemPrescriptionRepository.findByWodVersionItem_IdInOrderByWodVersionItem_IdAscVariantAsc(
+            List.of(1001L, 1002L, 2001L)))
+        .thenReturn(List.of(prescription));
+    when(progressionRule.getWodVersionId()).thenReturn(101L);
+    when(progressionRule.getStartReps()).thenReturn(3);
+    when(progressionRule.getIncrementReps()).thenReturn(2);
+    when(progressionRule.getEveryRounds()).thenReturn(1);
+    when(wodProgressionRuleRepository.findByWodVersion_IdIn(List.of(101L, 202L)))
+        .thenReturn(List.of(progressionRule));
+    when(timeExtension.getWodVersionId()).thenReturn(202L);
+    when(timeExtension.getInitialSeconds()).thenReturn(60);
+    when(timeExtension.getExtensionSeconds()).thenReturn(30);
+    when(timeExtension.getRoundsPerExtension()).thenReturn(2);
+    when(wodTimeExtensionRepository.findByWodVersion_IdIn(List.of(101L, 202L)))
+        .thenReturn(List.of(timeExtension));
+
+    var responses = aggregateService.findAll();
+
+    assertEquals(2, responses.size());
+    assertEquals(2, responses.get(0).version().versionNumber());
+    assertEquals(List.of(1, 2), responses.get(0).composition().stream()
+        .map(item -> item.position())
+        .toList());
+    assertEquals(WodPrescriptionVariant.MEN,
+        responses.get(0).composition().get(1).prescriptions().getFirst().variant());
+    assertEquals(3, responses.get(0).version().progressionRule().startReps());
+    assertEquals(null, responses.get(0).version().timeExtension());
+    assertEquals(null, responses.get(1).version().progressionRule());
+    assertEquals(60, responses.get(1).version().timeExtension().initialSeconds());
+
+    verify(wodVersionRepository, never()).findTopByWodIdOrderByVersionNumberDesc(any());
+    verify(wodVersionItemRepository, never()).findByWodVersionIdOrderByPositionAsc(any());
+  }
+
   private WodDefinitionRequest definition(WodCompositionItemRequest... items) {
     return new WodDefinitionRequest(
         "Nuevo",
@@ -189,5 +250,34 @@ class WodAggregateServiceTest {
     User user = mock(User.class);
     when(user.getId()).thenReturn(id);
     return user;
+  }
+
+  private Wod wod(Long id, String name) {
+    Wod wod = mock(Wod.class);
+    when(wod.getId()).thenReturn(id);
+    when(wod.getName()).thenReturn(name);
+    when(wod.getOrigin()).thenReturn(WodOrigin.GENERIC);
+    return wod;
+  }
+
+  private WodVersion version(Long id, Wod wod, int versionNumber) {
+    WodVersion version = mock(WodVersion.class);
+    when(version.getId()).thenReturn(id);
+    when(version.getWod()).thenReturn(wod);
+    when(version.getVersionNumber()).thenReturn(versionNumber);
+    when(version.getType()).thenReturn(WodType.FOR_TIME);
+    return version;
+  }
+
+  private WodVersionItem item(Long id, WodVersion version, int position, String exerciseName) {
+    Exercise exercise = mock(Exercise.class);
+    when(exercise.getId()).thenReturn(id);
+    when(exercise.getName()).thenReturn(exerciseName);
+    WodVersionItem item = mock(WodVersionItem.class);
+    when(item.getId()).thenReturn(id);
+    when(item.getWodVersion()).thenReturn(version);
+    when(item.getExercise()).thenReturn(exercise);
+    when(item.getPosition()).thenReturn(position);
+    return item;
   }
 }
