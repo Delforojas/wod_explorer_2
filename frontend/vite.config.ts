@@ -8,6 +8,15 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
 
+      // No interceptar las rutas del backend ni Google OAuth2.
+      workbox: {
+        navigateFallbackDenylist: [
+          /^\/api(?:\/|$)/,
+          /^\/oauth2(?:\/|$)/,
+          /^\/login\/oauth2(?:\/|$)/,
+        ],
+      },
+
       manifest: {
         name: "WOD Explorer",
         short_name: "WOD Explorer",

@@ -1,5 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 
+import CookieConsent from "./components/CookieConsent";
+
 import RequireAuth from "./components/auth/RequireAuth";
 import AppLayout from "./components/layout/AppLayout";
 
@@ -32,7 +34,6 @@ import LegalPage from "./pages/LegalPage";
 function App() {
   return (
     <AppLayout>
-
       <Routes>
         {/* Páginas públicas */}
 
@@ -101,6 +102,7 @@ function App() {
           <Route path="/personal-bests" element={<PersonalBestsPage />} />
         </Route>
       </Routes>
+      <CookieConsent />
     </AppLayout>
   );
 }

@@ -6,7 +6,6 @@
   overflow: hidden;
 
   width: 100%;
-
   margin: 0;
 
   border: 0;
@@ -21,6 +20,7 @@
     #080a0c;
 
   color: var(--color-foreground);
+
   height: 124px;
   min-height: 124px;
   max-height: 124px;
@@ -28,6 +28,8 @@
   padding: var(--space-2) var(--space-4);
   box-sizing: border-box;
 }
+
+/* Efecto aurora */
 
 .delfo-footer__aurora {
   position: absolute;
@@ -40,7 +42,6 @@
   height: 80%;
 
   pointer-events: none;
-
   border-radius: 50%;
 
   background: radial-gradient(
@@ -51,16 +52,16 @@
   );
 
   filter: blur(4vw);
-
   transform: translate(-50%, -50%);
 
   animation: delfo-footer-breathe 8s ease-in-out infinite alternate;
 }
 
+/* Cuadrícula decorativa */
+
 .delfo-footer__grid {
   position: absolute;
   z-index: -1;
-
   inset: 0;
 
   pointer-events: none;
@@ -88,13 +89,16 @@
   );
 }
 
+/* Marquee de redes sociales */
+
 .delfo-footer__marquee {
   position: absolute;
   z-index: 3;
+
+  top: 0;
   left: -5%;
 
   width: 110%;
-
   overflow: hidden;
 
   border-top: 1px solid rgb(148 163 184 / 15%);
@@ -105,26 +109,21 @@
   backdrop-filter: blur(1rem);
   -webkit-backdrop-filter: blur(1rem);
 
-  top: 0;
   padding: 3px 0;
 }
 
 .delfo-footer__marquee-track {
   display: flex;
-
   width: max-content;
-
   align-items: center;
 
   gap: 2rem;
 
   color: #d6dade;
-
   font-size: 0.6rem;
   font-weight: 700;
 
   letter-spacing: 0.28em;
-
   white-space: nowrap;
 
   animation: delfo-footer-marquee 24s linear infinite;
@@ -136,19 +135,18 @@
 
 .delfo-footer__marquee-track a {
   display: inline-flex;
-
   align-items: center;
-
   gap: 0.5rem;
 
   color: #fda000;
-
   text-decoration: none;
 
   transition:
     color 180ms ease,
     text-shadow 180ms ease;
 }
+
+/* Iconos sociales */
 
 .delfo-footer__social-icon {
   width: 1rem;
@@ -167,7 +165,6 @@
 
 .delfo-footer__marquee-track a:hover {
   color: #38bdf8;
-
   text-shadow: 0 0 1rem rgb(56 189 248 / 45%);
 }
 
@@ -181,9 +178,10 @@
 .delfo-footer__marquee-track a:focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 0.25rem;
-
   border-radius: 0.2rem;
 }
+
+/* Contenido principal */
 
 .delfo-footer__content {
   position: relative;
@@ -195,14 +193,93 @@
   height: 100%;
 
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
+
   gap: var(--space-1);
 
   text-align: center;
   padding: var(--space-2) 0;
+  box-sizing: border-box;
 }
+
+.delfo-footer__tagline {
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-family: var(--font-display);
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 500;
+
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Enlaces de información y configuración de cookies */
+
+.delfo-footer__information {
+  display: flex;
+  flex-wrap: wrap;
+
+  align-items: center;
+  justify-content: center;
+
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+
+/* Estilo compartido por los enlaces y el botón */
+
+.delfo-footer__information a,
+.delfo-footer__information button {
+  border-radius: var(--radius-sm);
+
+  color: var(--color-foreground-muted);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: inherit;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+
+  transition: color 180ms ease;
+}
+
+/* Eliminar apariencia nativa del botón de cookies */
+
+.delfo-footer__information button {
+  appearance: none;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+
+  cursor: pointer;
+}
+
+/* Hover compartido */
+
+.delfo-footer__information a:hover,
+.delfo-footer__information button:hover {
+  color: var(--color-orange-300);
+}
+
+/* Foco accesible */
+
+.delfo-footer__information a:focus-visible,
+.delfo-footer__information button:focus-visible {
+  outline: 2px solid var(--color-orange-300);
+  outline-offset: 3px;
+}
+
+/* Parte inferior */
 
 .delfo-footer__bottom {
   position: absolute;
@@ -232,16 +309,16 @@
   text-transform: uppercase;
 }
 
+/* Animaciones */
+
 @keyframes delfo-footer-breathe {
   from {
     opacity: 0.6;
-
     transform: translate(-50%, -50%) scale(1);
   }
 
   to {
     opacity: 1;
-
     transform: translate(-50%, -50%) scale(1.1);
   }
 }
@@ -256,6 +333,8 @@
   }
 }
 
+/* Accesibilidad: movimiento reducido */
+
 @media (prefers-reduced-motion: reduce) {
   .delfo-footer__aurora,
   .delfo-footer__marquee-track {
@@ -263,7 +342,9 @@
   }
 
   .delfo-footer__marquee-track a,
-  .delfo-footer__social-icon {
+  .delfo-footer__social-icon,
+  .delfo-footer__information a,
+  .delfo-footer__information button {
     transition: none;
   }
 
@@ -272,50 +353,34 @@
   }
 }
 
+/* Ajustes responsive */
+
 @media (max-width: 639px) {
   .delfo-footer {
-    height: 112px;
-    min-height: 112px;
-    max-height: 112px;
+    height: auto;
+    min-height: 136px;
+    max-height: none;
+  }
+
+  .delfo-footer__content {
+    height: auto;
+    min-height: 120px;
+    padding: 20px 0 24px;
+  }
+
+  .delfo-footer__information {
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+
+  .delfo-footer__information a,
+  .delfo-footer__information button {
+    font-size: 11px;
   }
 }
 
-.delfo-footer__tagline {
-  margin: 0;
-
-  color: #a1a1aa;
-
-  font-family: var(--font-display);
-  font-size: clamp(10px, 1vw, 12px);
-  font-weight: 500;
-
-  letter-spacing: 0.18em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.delfo-footer__information {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-4);
-}
-
-.delfo-footer__information a {
-  border-radius: var(--radius-sm);
-  color: var(--color-foreground-muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-underline-offset: 3px;
-}
-
-.delfo-footer__information a:hover {
-  color: var(--color-orange-300);
-}
-
-.delfo-footer__information a:focus-visible {
-  outline: 2px solid var(--color-orange-300);
-  outline-offset: 3px;
-}
+/* Separación respecto a la navegación móvil */
 
 @media (max-width: 899px) {
   .delfo-footer {
