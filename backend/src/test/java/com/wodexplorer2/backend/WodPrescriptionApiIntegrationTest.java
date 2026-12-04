@@ -68,8 +68,10 @@ class WodPrescriptionApiIntegrationTest extends AbstractMySqlIntegrationTest {
     Exercise exercise = exerciseRepository.findByActiveTrue().getFirst();
     advancedWod = wodRepository.save(new Wod(
         null, "Prescription contract " + UUID.randomUUID(), WodOrigin.GENERIC));
+    wodVersionRepository.save(new WodVersion(
+        advancedWod, 1, WodType.FOR_TIME, null, null));
     advancedVersion = wodVersionRepository.save(new WodVersion(
-        advancedWod, 1, WodType.AMRAP, 240, null));
+        advancedWod, 2, WodType.AMRAP, 240, null));
     advancedItem = wodVersionItemRepository.save(new WodVersionItem(
         advancedVersion,
         exercise,
@@ -129,5 +131,19 @@ class WodPrescriptionApiIntegrationTest extends AbstractMySqlIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.progressionRule").doesNotExist())
         .andExpect(jsonPath("$.timeExtension").doesNotExist());
+  }
+
+  @Test
+  void exposesLatestVersionsAndOptionalAggregateDataFromCatalog() throws Exception {
+    mockMvc.perform(get("/api/wods"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[?(@.id == %s)].version.versionNumber", advancedWod.getId()).value(2))
+        .andExpect(jsonPath("$[?(@.id == %s)].composition.length()", advancedWod.getId()).value(2))
+        .andExpect(jsonPath("$[?(@.id == %s)].composition[0].prescriptions.length()", advancedWod.getId())
+            .value(2))
+        .andExpect(jsonPath("$[?(@.id == %s)].version.progressionRule.startReps", advancedWod.getId())
+            .value(3))
+        .andExpect(jsonPath("$[?(@.id == %s)].version.timeExtension.initialSeconds", advancedWod.getId())
+            .value(240));
   }
 }
