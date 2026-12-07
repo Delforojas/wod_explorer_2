@@ -375,6 +375,39 @@
 
 /* ==========================================================
 
+   13b\. CONVIVENCIA CON EL FOOTER (< 900px)
+
+   El dock deja de ser fixed: en sticky permanece al pie del viewport mientras
+   queda contenido por recorrer, pero ocupa su lugar en el flujo antes del
+   footer, de modo que al final de la página queda encima y el footer es el
+   último bloque visual.
+
+   \========================================================== */
+
+@media (max-width: 899px) {
+  .mobile-navigation {
+    position: sticky;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: auto;
+
+    align-self: center;
+    flex: none;
+
+    margin: 8px 0 16px;
+
+    transform: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-navigation {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    margin: 8px 6px 10px;
+  }
+}
+
+/* ==========================================================
+
    14\. OCULTAR DOCK EN ESCRITORIO
 
    \========================================================== */
