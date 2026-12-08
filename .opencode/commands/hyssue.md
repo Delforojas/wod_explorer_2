@@ -1018,6 +1018,29 @@ Do not pass `workflow_id` or unsupported arguments.
 Continue to Phase 4 only when the complete Branch Guard
 returns PASS.
 
+#### Branch Guard Evidence Contract
+
+For a newly prepared Issue branch, decide Branch Guard only
+with evidence that remains valid after `git_policy.prepare_branch`:
+
+- `canonical_base`.
+- `branch_preparation_evidence`.
+- `branch_check_evidence`.
+
+`prepare_branch` changes the active branch. Consequently,
+the Phase 3.1 `branch_evidence` and its derived
+`working_tree_observation` are historical after preparation
+and must not be passed to `decide_guard`. The fresh
+`branch_check_evidence` is the authoritative current
+observation of the Issue branch.
+
+The controller requires `canonical_base` and
+`branch_check_evidence` to advance Phase 3. Include
+`branch_preparation_evidence` so Branch Guard also binds the
+verified mutation and preservation checks. Never include an
+invalidated evidence reference merely because it was used as
+an input to preparation.
+
 The local harness must verify:
 
 - The Issue-specific branch exists.
@@ -1255,6 +1278,25 @@ The local harness must:
 
 Structural PASS does not imply functional or
 architectural approval.
+
+### 4.4.1. Evidence Lifecycle for SDD Guard
+
+Follow this exact sequence for SDD evidence:
+
+1. Invoke `sdd_manager.inspect` to observe the initial SDD state.
+2. Invoke `sdd_manager.prepare` only when the observed state and approved slug permit it.
+3. Complete `spec.md`, `plan.md`, and `tasks.md` with approved content.
+4. Invoke `sdd_manager.inspect` with `validate: true` to obtain the current
+   `sdd_validation_evidence`.
+5. Evaluate `decide_guard("sdd")` using only the current references required
+   by `WorkflowController.REQUIRED[4]`: `sdd_validation_evidence`.
+6. Invoke `advance()` only after SDD Guard returns `PASS`.
+
+When `sdd_manager.prepare` creates paths, it emits an `sdd-change` event.
+The initial `sdd_inspection_evidence` then describes a historical pre-prepare
+state and is invalidated. Never include that invalidated reference in SDD Guard
+or in any later guard decision. Additional references may be included only when
+they are still current and required by the active guard contract.
 
 ### 4.5. Apply SDD Guard
 
