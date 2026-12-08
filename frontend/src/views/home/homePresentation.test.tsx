@@ -109,9 +109,10 @@ describe("home presentation", () => {
       ],
     });
 
-    expect(markup).toContain("Explorar WODs");
+    expect(markup).toContain("Ver WODs");
     expect(markup).toContain("CATÁLOGO DE EJERCICIOS");
-    expect(markup).toContain("Crear cuenta");
+    expect(markup).toContain('href="/exercises"');
+    expect(markup).toContain("Crear cuenta gratis");
     expect(markup).toContain("CROSSTRAINING");
     expect(markup).toContain("HYBRID");
     expect(markup).toContain('href="/wods?category=CROSSTRAINING"');
@@ -121,6 +122,71 @@ describe("home presentation", () => {
     expect(markup).not.toContain("Registrar resultado de WOD");
     expect(markup).not.toContain("Registrar resultado de ejercicio");
     expect(markup).not.toContain("Benchmarks");
+  });
+
+  it("opens the guest landing with the problem and a clear registration path", () => {
+    const markup = renderHome({
+      ...authenticatedProps,
+      isAuthenticated: false,
+      activityStatus: "idle",
+      activityResults: [],
+    });
+
+    expect(markup).toContain("home-guest-page");
+    expect(markup).not.toContain("home-dashboard-page");
+    expect(markup).toContain("No entrenes de <span>memoria.</span>");
+    expect(markup).toContain("Esa marca que tanto te costó conseguir");
+    expect(markup).toMatch(
+      /<a class="home-guest-primary" href="\/register"[^>]*>Crear cuenta gratis/,
+    );
+    expect(markup).toMatch(
+      /<a class="home-guest-secondary" href="\/wods"[^>]*>Ver WODs<\/a>/,
+    );
+    expect(markup).not.toContain("<form");
+  });
+
+  it("drops the brand panel and the redundant messages from the guest landing", () => {
+    const markup = renderHome({
+      ...authenticatedProps,
+      isAuthenticated: false,
+      activityStatus: "idle",
+      activityResults: [],
+    });
+
+    expect(markup).not.toContain("home-guest-mark");
+    expect(markup).not.toContain("ENTRENA / REGISTRA / SUPÉRATE");
+    expect(markup).not.toContain("Con tu cuenta gratis puedes");
+    expect(markup.match(/sin registrarte/gi) ?? []).toHaveLength(1);
+    expect(markup.match(/href="\/register"/g) ?? []).toHaveLength(2);
+  });
+
+  it("shows three distinct benefits before the catalog and closes with registration", () => {
+    const markup = renderHome({
+      ...authenticatedProps,
+      isAuthenticated: false,
+      activityStatus: "idle",
+      activityResults: [],
+    });
+    const benefits = [
+      "Que no se te escape ninguna marca",
+      "Descubre cuánto has mejorado",
+      "Entrena también a tu manera",
+    ];
+
+    expect(markup).toContain("Para los que quieren saber si están mejorando");
+    for (const benefit of benefits) {
+      expect(markup).toContain(benefit);
+    }
+    expect(markup.match(/<li>/g) ?? []).toHaveLength(3);
+    expect(markup.indexOf("home-guest-benefits")).toBeLessThan(
+      markup.indexOf("home-discovery"),
+    );
+    expect(markup).toContain("¿Buscas tu próximo WOD?");
+    expect(markup.lastIndexOf('href="/register"')).toBeGreaterThan(
+      markup.indexOf("home-featured"),
+    );
+    expect(markup).toContain("Tu próximo resultado merece quedar guardado.");
+    expect(markup).toContain('href="/login"');
   });
 
   it("renders authenticated shortcuts and recent activity", () => {
@@ -144,6 +210,8 @@ describe("home presentation", () => {
     expect(markup).toContain(">WOD</span>");
     expect(markup).toContain("WOD 1");
     expect(markup).not.toContain("Crear cuenta");
+    expect(markup).not.toContain("home-guest-page");
+    expect(markup).not.toContain("memoria");
   });
 
   it("wraps long authenticated display names without changing the guest home", () => {
