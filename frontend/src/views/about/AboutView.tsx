@@ -4,9 +4,11 @@ function AboutView() {
       <header className="about-page__header">
         <p className="about-page__eyebrow">WOD Explorer 2.0</p>
         <h1 id="about-title">Entrenar también es entender tu evolución.</h1>
+
         <p>
-          WOD Explorer reúne ejercicios, entrenamientos y resultados en un
-          mismo lugar para que puedas volver a tu actividad con más contexto.
+          WOD Explorer 2.0 es una plataforma para explorar ejercicios, crear
+          entrenamientos y registrar tus resultados. Un espacio donde consultar
+          tu historial, seguir tus progresos y superar tus propias marcas.
         </p>
       </header>
 
@@ -14,17 +16,24 @@ function AboutView() {
         <section className="about-page__section">
           <h2>Qué es WOD Explorer</h2>
           <p>
-            Una aplicación para explorar ejercicios y WODs, registrar
-            resultados y consultar la evolución de tu entrenamiento.
+            Una aplicación para explorar ejercicios y WODs, registrar resultados
+            y consultar la evolución de tu entrenamiento.
           </p>
         </section>
 
         <section className="about-page__section">
           <h2>Por qué nace</h2>
+
           <p>
-            Nace de unir la práctica deportiva con el aprendizaje y desarrollo
-            de software: un proyecto personal para construir una herramienta
-            útil, clara y en mejora continua.
+            WOD Explorer nace de combinar dos pasiones: el entrenamiento
+            funcional y el desarrollo de software.
+          </p>
+
+          <p>
+            La idea es crear una herramienta que permita registrar
+            entrenamientos, consultar resultados y observar cómo evolucionamos
+            con el tiempo, convirtiendo una necesidad personal en una aplicación
+            útil para otros deportistas.
           </p>
         </section>
 
@@ -39,10 +48,16 @@ function AboutView() {
 
         <section className="about-page__section">
           <h2>Un proyecto en evolución</h2>
+
           <p>
-            WOD Explorer se desarrolla de forma iterativa. Las mejoras futuras
-            se incorporarán cuando estén definidas y disponibles, sin
-            presentarlas como funciones actuales.
+            WOD Explorer 2.0 es un proyecto en desarrollo continuo, con el
+            objetivo de incorporar mejoras, optimizar la experiencia de usuario
+            y ampliar progresivamente sus funcionalidades.
+          </p>
+
+          <p>
+            La intención es construir una herramienta cada vez más completa,
+            manteniendo la sencillez y la utilidad como prioridades.
           </p>
         </section>
       </div>

@@ -107,3 +107,15 @@
     padding: var(--space-5);
   }
 }
+
+/* Mantener el contenido agrupado arriba */
+.privacy-page__section {
+  align-content: start;
+}
+
+/* Última tarjeta a ancho completo en escritorio y tablet */
+@media (min-width: 600px) {
+  .privacy-page__sections > .privacy-page__section:last-child {
+    grid-column: 1 / -1;
+  }
+}
