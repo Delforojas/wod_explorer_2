@@ -28,6 +28,13 @@ function AuthActions({
     return (
       <div className={classes}>
         <NavLink
+          className="auth-actions-register"
+          to="/register"
+          onClick={onNavigate}
+        >
+          Crear cuenta
+        </NavLink>
+        <NavLink
           className={({ isActive }) =>
             `nav-link${isActive ? " nav-link-active" : ""}`
           }

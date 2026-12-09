@@ -58,9 +58,44 @@ describe("navigation user menu placement", () => {
     authState.username = null;
 
     const markup = renderNavigation(<Navbar />);
+    const navListMarkup = markup.slice(
+      markup.indexOf('<ul class="nav-list"'),
+      markup.indexOf("</ul>") + 5,
+    );
+    const desktopAuthMarkup = markup.slice(
+      markup.indexOf('class="auth-actions desktop-auth-actions"'),
+    );
 
-    expect(markup).toContain("Iniciar sesión");
+    expect(navListMarkup).not.toContain("Entrar");
+    expect(desktopAuthMarkup).toContain("Iniciar sesión");
+    expect(desktopAuthMarkup).toContain("Crear cuenta");
+    expect(markup).toContain("navbar-brand-dot");
     expect(markup).not.toContain("user-menu");
+  });
+
+  it("previews the locked personal shortcuts in the desktop sidebar for guests", () => {
+    authState.isAuthenticated = false;
+    authState.username = null;
+
+    const markup = renderNavigation(<Navbar />);
+
+    expect(markup.match(/class="nav-link nav-link-locked"/g)).toHaveLength(3);
+    expect(markup.match(/href="\/register"/g)?.length).toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(markup).toContain('aria-label="Mis WODs (requiere cuenta)"');
+    expect(markup).toContain('aria-label="Benchmarks (requiere cuenta)"');
+    expect(markup).toContain('aria-label="Historial (requiere cuenta)"');
+    expect(markup).not.toContain("auth-actions-guest");
+    expect(markup).not.toContain("Modo invitado");
+  });
+
+  it("keeps the authenticated sidebar free of locked shortcuts and guest mode", () => {
+    const markup = renderNavigation(<Navbar />);
+
+    expect(markup).not.toContain("nav-link-locked");
+    expect(markup).not.toContain("auth-actions-guest");
+    expect(markup).not.toContain("Modo invitado");
   });
 
   it("labels the exercise results navigation as Benchmarks", () => {
