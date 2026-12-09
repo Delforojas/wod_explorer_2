@@ -37,6 +37,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5174}
+      # Opcional: orígenes CORS separados por comas (por defecto, FRONTEND_URL)
+      # CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       GOOGLE_OAUTH_HANDOFF_TTL_SECONDS: ${GOOGLE_OAUTH_HANDOFF_TTL_SECONDS:-300}
 
 volumes:

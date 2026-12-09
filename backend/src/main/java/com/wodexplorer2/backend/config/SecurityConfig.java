@@ -20,6 +20,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -29,20 +31,24 @@ public class SecurityConfig {
         private final ApiErrorWriter apiErrorWriter;
         private final OAuth2AuthenticationSuccessHandler oauth2AuthenticationSuccessHandler;
         private final OAuth2AuthenticationFailureHandler oauth2AuthenticationFailureHandler;
-        private final String frontendUrl;
+        private final List<String> allowedOrigins;
 
         public SecurityConfig(
                         JwtAuthenticationFilter jwtAuthenticationFilter,
                         ApiErrorWriter apiErrorWriter,
                         OAuth2AuthenticationSuccessHandler oauth2AuthenticationSuccessHandler,
                         OAuth2AuthenticationFailureHandler oauth2AuthenticationFailureHandler,
-                        @Value("${app.frontend-url}") String frontendUrl) {
+                        @Value("${app.cors.allowed-origins}") String allowedOrigins) {
 
                 this.jwtAuthenticationFilter = jwtAuthenticationFilter;
                 this.apiErrorWriter = apiErrorWriter;
                 this.oauth2AuthenticationSuccessHandler = oauth2AuthenticationSuccessHandler;
                 this.oauth2AuthenticationFailureHandler = oauth2AuthenticationFailureHandler;
-                this.frontendUrl = frontendUrl.replaceAll("/+$", "");
+                this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
+                                .map(String::trim)
+                                .map(origin -> origin.replaceAll("/+$", ""))
+                                .filter(origin -> !origin.isEmpty())
+                                .toList();
         }
 
         @Bean
@@ -112,7 +118,11 @@ public class SecurityConfig {
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
 
-                configuration.setAllowedOrigins(List.of(frontendUrl, "http://localhost:4173"));
+                List<String> origins = new ArrayList<>(allowedOrigins);
+                if (!origins.contains("http://localhost:4173")) {
+                        origins.add("http://localhost:4173");
+                }
+                configuration.setAllowedOrigins(origins);
 
                 configuration.setAllowedMethods(
                                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));

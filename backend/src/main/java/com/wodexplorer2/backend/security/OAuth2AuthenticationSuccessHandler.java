@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -33,6 +34,25 @@ public class OAuth2AuthenticationSuccessHandler
 
     this.googleOAuthService = googleOAuthService;
     this.frontendUrl = frontendUrl.replaceAll("/+$", "");
+    validateFrontendUrl(this.frontendUrl);
+  }
+
+  /** La URL debe ser https absoluta o http://localhost (desarrollo local). */
+  private static void validateFrontendUrl(String url) {
+    URI uri;
+    try {
+      uri = URI.create(url);
+    } catch (IllegalArgumentException exception) {
+      throw new IllegalStateException("app.frontend-url no es una URL válida.");
+    }
+    String host = uri.getHost();
+    boolean https = "https".equalsIgnoreCase(uri.getScheme()) && host != null;
+    boolean localHttp = "http".equalsIgnoreCase(uri.getScheme())
+        && ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host));
+    if (!https && !localHttp) {
+      throw new IllegalStateException(
+          "app.frontend-url debe ser una URL https:// absoluta (o http://localhost en local).");
+    }
   }
 
   @Override
@@ -63,6 +83,9 @@ public class OAuth2AuthenticationSuccessHandler
       response.sendRedirect(
           frontendUrl + "/auth/google/callback?code="
               + URLEncoder.encode(handoff, StandardCharsets.UTF_8));
+      LOGGER.info(
+          "Google OAuth handoff redirect; targetHost={}",
+          URI.create(frontendUrl).getHost());
     } catch (RuntimeException exception) {
       LOGGER.error(
           "Google OAuth handoff creation failed; exceptionType={}",
