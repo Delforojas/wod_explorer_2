@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import NavigationLinks, { NavigationIcon } from "./NavigationLinks";
-import {
-  mobilePrimaryNavigation,
-  mobilePublicNavigation,
-} from "./navigation";
+import { mobileAuthNavigation, mobilePublicNavigation } from "./navigation";
 
 interface MobileNavigationProps {
   isAuthenticated: boolean;
@@ -21,6 +24,29 @@ function getActiveIndex(pathname: string): number {
     item.to === "/"
       ? pathname === "/"
       : pathname === item.to || pathname.startsWith(`${item.to}/`),
+  );
+}
+
+/* Rutas en las que cada hueco del dock con sesión se marca activo (0..4;
+   el hueco 2 es el botón «+», que no navega). */
+const AUTH_ACTIVE_PATHS: readonly (readonly string[])[] = [
+  ["/"],
+  ["/wods", "/exercises"],
+  [],
+  ["/my-exercise-results", "/personal-bests", "/history"],
+  ["/my-wods", "/create-wod"],
+];
+const AUTH_ADD_SLOT = 2;
+
+function matchesPath(pathname: string, path: string): boolean {
+  return path === "/"
+    ? pathname === "/"
+    : pathname === path || pathname.startsWith(`${path}/`);
+}
+
+function getAuthActiveSlot(pathname: string): number {
+  return AUTH_ACTIVE_PATHS.findIndex((paths) =>
+    paths.some((path) => matchesPath(pathname, path)),
   );
 }
 
@@ -224,18 +250,183 @@ function GuestMobileNavigation() {
 }
 
 function AuthenticatedMobileNavigation() {
-  const hidden = useHideOnScrollDirection(false);
+  const { pathname } = useLocation();
+  /* El panel guarda la ruta en la que se abrió: al navegar se cierra solo. */
+  const [sheetPath, setSheetPath] = useState<string | null>(null);
+  const isSheetOpen = sheetPath === pathname;
+  const hidden = useHideOnScrollDirection(isSheetOpen);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
+  const activeSlot = getAuthActiveSlot(pathname);
+
+  useEffect(() => {
+    if (isSheetOpen) {
+      sheetRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      addButtonRef.current?.focus();
+    }
+
+    wasOpenRef.current = isSheetOpen;
+  }, [isSheetOpen]);
+
+  useEffect(() => {
+    if (!isSheetOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSheetPath(null);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isSheetOpen]);
+
+  function closeSheet() {
+    setSheetPath(null);
+  }
+
+  function handleSheetKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab" || !sheetRef.current) {
+      return;
+    }
+
+    const focusable = sheetRef.current.querySelectorAll<HTMLElement>("a, button");
+
+    if (focusable.length === 0) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement !== last) {
+      if (document.activeElement === first || document.activeElement === sheetRef.current) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  const classNames = [
+    "mobile-navigation",
+    "mobile-navigation-integrated",
+    "mobile-navigation-auth",
+    activeSlot === -1 ? "mobile-navigation-no-active" : "",
+    hidden ? "mobile-navigation-hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <nav
-      className={`mobile-navigation mobile-navigation-integrated mobile-navigation-items-${mobilePrimaryNavigation.length}${hidden ? " mobile-navigation-hidden" : ""}`}
-      aria-label="Navegación móvil"
-    >
-      <NavigationLinks
-        items={mobilePrimaryNavigation}
-        listClassName="mobile-nav-list"
-      />
-    </nav>
+    <>
+      <nav
+        className={classNames}
+        style={
+          {
+            "--dock-active-index": Math.max(activeSlot, 0),
+          } as CSSProperties
+        }
+        aria-label="Navegación móvil"
+      >
+        <ul className="mobile-nav-list" aria-label="Navegación móvil">
+          {mobileAuthNavigation.map((item, index) => {
+            const slot = index < AUTH_ADD_SLOT ? index : index + 1;
+            const isActive = slot === activeSlot;
+
+            return [
+              <li key={item.to} className="mobile-dock-item">
+                <Link
+                  to={item.to}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={isActive ? "nav-link nav-link-active" : "nav-link"}
+                >
+                  <NavigationIcon icon={item.icon} />
+                  <span className="mobile-dock-label">{item.label}</span>
+                </Link>
+              </li>,
+              index === AUTH_ADD_SLOT - 1 ? (
+                <li key="add" className="mobile-dock-item">
+                  <button
+                    ref={addButtonRef}
+                    type="button"
+                    className="mobile-dock-add"
+                    aria-label="Registrar resultado"
+                    aria-haspopup="dialog"
+                    aria-expanded={isSheetOpen}
+                    onClick={() => setSheetPath(isSheetOpen ? null : pathname)}
+                  >
+                    <NavigationIcon icon="plus" />
+                  </button>
+                </li>
+              ) : null,
+            ];
+          })}
+        </ul>
+      </nav>
+
+      {isSheetOpen ? (
+        <div className="mobile-dock-sheet-layer">
+          <div
+            className="mobile-dock-scrim"
+            onClick={closeSheet}
+            aria-hidden="true"
+          />
+          <div
+            ref={sheetRef}
+            className="mobile-dock-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-dock-sheet-title"
+            tabIndex={-1}
+            onKeyDown={handleSheetKeyDown}
+          >
+            <h2 id="mobile-dock-sheet-title">¿Qué quieres registrar?</h2>
+            <Link
+              className="mobile-dock-sheet-option"
+              to="/my-wod-results/new"
+              onClick={closeSheet}
+            >
+              <span className="mobile-dock-sheet-icon" aria-hidden="true">
+                <NavigationIcon icon="stopwatch" />
+              </span>
+              <span>
+                <strong>Un WOD</strong>
+                <small>Tiempo, rondas o repeticiones</small>
+              </span>
+            </Link>
+            <Link
+              className="mobile-dock-sheet-option"
+              to="/exercise-results/new"
+              onClick={closeSheet}
+            >
+              <span className="mobile-dock-sheet-icon" aria-hidden="true">
+                <NavigationIcon icon="barbell" />
+              </span>
+              <span>
+                <strong>Un ejercicio</strong>
+                <small>Carga o marca de un movimiento</small>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className="mobile-dock-sheet-cancel"
+              onClick={closeSheet}
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
 

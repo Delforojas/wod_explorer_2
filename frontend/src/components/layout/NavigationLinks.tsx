@@ -21,6 +21,7 @@ export function NavigationIcon({ icon }: { icon: NavigationIconName }) {
     home: "m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10Z",
     plus: "M12 5v14m-7-7h14",
     progress: "M3 17l6-6 4 4 8-8m-6 0h6v6",
+    search: "m21 21-4.3-4.3M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z",
     stopwatch:
       "M10 2h4m-2 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3v5l3 2",
     trophy:

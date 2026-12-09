@@ -220,18 +220,18 @@ describe("home presentation", () => {
     const markup = renderHome(authenticatedProps);
 
     expect(markup).toContain("Hola, <span>Rogue</span>");
-    expect(markup).toContain("Registrar resultado de WOD");
+    expect(markup).toContain("Registrar resultado");
     expect(markup).toContain('href="/my-wod-results/new"');
-    expect(markup).toContain("Registrar resultado de ejercicio");
     expect(markup).toContain('href="/exercise-results/new"');
     expect(markup).toContain("Mis WODs");
-    expect(markup).toContain("Benchmarks");
+    expect(markup).toContain("Mis marcas");
     expect(markup).toContain('href="/my-exercise-results"');
-    expect(markup).toContain("Crear WOD personal");
-    expect(markup).toContain("Tu siguiente movimiento");
-    expect(markup).toContain("Elige tu reto de hoy");
+    expect(markup).toContain("Crear WOD");
+    expect(markup).toContain("Historial");
+    expect(markup).toContain("Explorar");
     expect(markup).toContain('href="/wods?category=CROSSTRAINING"');
     expect(markup).toContain('href="/wods?category=HYBRID"');
+    expect(markup).toContain('href="/exercises"');
     expect(markup).toContain("Actividad reciente");
     expect(markup).toContain("home-activity-kind");
     expect(markup).toContain(">WOD</span>");
@@ -239,6 +239,8 @@ describe("home presentation", () => {
     expect(markup).not.toContain("Crear cuenta");
     expect(markup).not.toContain("home-guest-page");
     expect(markup).not.toContain("memoria");
+    expect(markup).not.toContain("home-dashboard-mark");
+    expect(markup).not.toContain("Benchmarks");
   });
 
   it("wraps long authenticated display names without changing the guest home", () => {
@@ -248,7 +250,7 @@ describe("home presentation", () => {
     });
 
     expect(markup).toContain("usuario-de-pruebas-con-un-nombre-muy-largo");
-    expect(markup).toContain("home-dashboard-hero-copy");
+    expect(markup).toContain("home-dashboard-hero");
     expect(markup).not.toContain("Crear cuenta");
   });
 
@@ -269,7 +271,8 @@ describe("home presentation", () => {
       activityError: "No se pudo cargar la actividad.",
     });
 
-    expect(emptyMarkup).toContain("No hay resultados aún");
+    expect(emptyMarkup).toContain("Aún no has registrado nada");
+    expect(emptyMarkup).toContain('href="/my-wod-results/new"');
     expect(loadingMarkup).toContain("Cargando tu actividad");
     expect(errorMarkup).toContain("No se pudo cargar la actividad.");
     expect(errorMarkup).toContain("Reintentar");
