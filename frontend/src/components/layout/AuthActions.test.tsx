@@ -33,6 +33,13 @@ describe("AuthActions", () => {
     expect(markup.indexOf("Crear cuenta")).toBeLessThan(
       markup.indexOf("Iniciar sesión"),
     );
+    expect(markup).toContain('aria-label="Iniciar sesión"');
+    expect(markup).toContain(
+      '<span class="auth-label-short" aria-hidden="true">Entrar</span>',
+    );
+    expect(markup).toMatch(
+      /<span class="auth-label-long">Iniciar sesión<\/span>/,
+    );
     expect(markup).not.toContain("user-menu");
     expect(markup).not.toContain("Cerrar sesión");
   });
@@ -49,6 +56,7 @@ describe("AuthActions", () => {
     expect(markup).toContain('data-placement="bottom"');
     expect(markup).not.toContain("Opciones de cuenta");
     expect(markup).not.toContain("Iniciar sesión");
+    expect(markup).not.toContain("auth-label-short");
     expect(markup).not.toContain("auth-actions-guest");
     expect(markup).not.toContain("Modo invitado");
   });

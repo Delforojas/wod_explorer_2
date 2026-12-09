@@ -69,6 +69,10 @@ describe("navigation user menu placement", () => {
     expect(navListMarkup).not.toContain("Entrar");
     expect(desktopAuthMarkup).toContain("Iniciar sesión");
     expect(desktopAuthMarkup).toContain("Crear cuenta");
+    expect(desktopAuthMarkup).toContain('aria-label="Iniciar sesión"');
+    expect(desktopAuthMarkup).toContain(
+      '<span class="auth-label-short" aria-hidden="true">Entrar</span>',
+    );
     expect(markup).toContain("navbar-brand-dot");
     expect(markup).not.toContain("user-menu");
   });

@@ -40,13 +40,18 @@ function AuthActions({
           }
           to="/login"
           onClick={onNavigate}
-          aria-label={withTextRoll ? "Iniciar sesión" : undefined}
+          aria-label="Iniciar sesión"
         >
-          {withTextRoll ? (
-            <TextRoll label="Iniciar sesión" />
-          ) : (
-            "Iniciar sesión"
-          )}
+          <span className="auth-label-long">
+            {withTextRoll ? (
+              <TextRoll label="Iniciar sesión" />
+            ) : (
+              "Iniciar sesión"
+            )}
+          </span>
+          <span className="auth-label-short" aria-hidden="true">
+            Entrar
+          </span>
         </NavLink>
       </div>
     );
