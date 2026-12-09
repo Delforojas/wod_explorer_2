@@ -8,15 +8,15 @@ type GuestLandingViewProps = Pick<
   "featuredStatus" | "featuredWods" | "featuredError" | "onRetryFeatured"
 >;
 
-const iconProps = {
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
+const tickerMovements = [
+  "THRUSTERS",
+  "PULL-UPS",
+  "WALL BALLS",
+  "DOUBLE UNDERS",
+  "BURPEES",
+  "ROWING",
+  "DEADLIFT",
+] as const;
 
 function GuestLandingView({
   featuredStatus,
@@ -29,7 +29,10 @@ function GuestLandingView({
       <div className="home-guest">
         <header className="home-guest-hero">
           <div className="home-guest-hero-copy">
-            <p className="home-eyebrow">WOD EXPLORER 2.0</p>
+            <p className="home-eyebrow home-guest-pill">
+              <span className="home-guest-pill-dot" aria-hidden="true" />
+              Gratis · Explora sin registro
+            </p>
             <h1>
               No entrenes de <span>memoria.</span>
             </h1>
@@ -48,40 +51,96 @@ function GuestLandingView({
             </div>
             <p className="home-guest-note">Puedes explorar sin registrarte.</p>
           </div>
+
+          <div className="home-guest-visual" aria-hidden="true">
+            <div className="home-guest-phone">
+              <p className="home-guest-phone-label">
+                <b>EJEMPLO</b> · TU PROGRESO EN FRAN
+              </p>
+              <div className="home-guest-phone-time">
+                <strong>3:48</strong>
+                <span>−24 s</span>
+              </div>
+              <svg
+                className="home-guest-chart"
+                viewBox="0 0 240 90"
+                preserveAspectRatio="none"
+              >
+                <polyline
+                  className="home-guest-chart-line"
+                  pathLength="1"
+                  points="4,78 48,66 92,70 136,44 180,38 236,12"
+                />
+              </svg>
+              <div className="home-guest-phone-row">
+                <span>Back squat · 120 kg</span>
+                <b>PR</b>
+              </div>
+              <div className="home-guest-phone-row">
+                <span>Cindy · 18 rondas</span>
+              </div>
+            </div>
+            <span className="home-guest-visual-tag">¡Nueva marca personal!</span>
+          </div>
         </header>
+
+        <div className="home-guest-ticker" aria-hidden="true">
+          <div className="home-guest-ticker-track">
+            {[0, 1].map((copy) => (
+              <div className="home-guest-ticker-group" key={copy}>
+                {tickerMovements.map((movement) => (
+                  <span className="home-guest-ticker-item" key={movement}>
+                    {movement}
+                    <span className="home-guest-ticker-sep">✦</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         <section
           className="home-guest-benefits"
           aria-labelledby="home-benefits-title"
         >
-          <h2 id="home-benefits-title">
-            Para los que quieren saber si están mejorando
-          </h2>
+          <div className="home-guest-benefits-heading">
+            <p className="home-eyebrow">CÓMO FUNCIONA</p>
+            <h2 id="home-benefits-title">
+              Para los que quieren saber si están mejorando
+            </h2>
+          </div>
           <ul>
             <li>
-              <svg {...iconProps}>
-                <path d="M9 11l3 3 8-8" />
-                <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" />
-              </svg>
+              <div className="home-guest-mini home-guest-mini--form" aria-hidden="true">
+                <span><small>Tiempo</small><b>12:34</b></span>
+                <span><small>Rondas</small><b>5 + 12</b></span>
+                <span><small>Carga</small><b>60 kg</b></span>
+              </div>
               <div>
                 <h3>Que no se te escape ninguna marca</h3>
                 <p>Registra tiempos, rondas, repeticiones, cargas y resultados.</p>
               </div>
             </li>
             <li>
-              <svg {...iconProps}>
-                <path d="M3 17l6-6 4 4 8-8" />
-                <path d="M15 7h6v6" />
-              </svg>
+              <div className="home-guest-mini home-guest-mini--bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
               <div>
                 <h3>Descubre cuánto has mejorado</h3>
                 <p>Consulta tu historial y tus mejores marcas.</p>
               </div>
             </li>
             <li>
-              <svg {...iconProps}>
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+              <div className="home-guest-mini home-guest-mini--wod" aria-hidden="true">
+                <b>Mi AMRAP 20'</b>
+                <span>10 Thrusters</span>
+                <span>15 Pull-ups</span>
+                <span>20 Wall balls</span>
+              </div>
               <div>
                 <h3>Entrena también a tu manera</h3>
                 <p>Crea y guarda tus propios WODs personales.</p>
@@ -100,24 +159,24 @@ function GuestLandingView({
               className="home-category-card home-category-card--cross"
               to="/wods?category=CROSSTRAINING"
             >
-              <span className="home-category-card-index" aria-hidden="true">01</span>
-              <div>
+              <div className="home-category-card-top">
+                <span className="home-category-card-index" aria-hidden="true">01 ·</span>
                 <p>CROSSTRAINING</p>
-                <h3>Fuerza, técnica e intensidad</h3>
-                <span>Explorar sesiones <b aria-hidden="true">→</b></span>
+                <b aria-hidden="true">→</b>
               </div>
+              <h3>Fuerza, técnica e intensidad</h3>
             </Link>
 
             <Link
               className="home-category-card home-category-card--hybrid"
               to="/wods?category=HYBRID"
             >
-              <span className="home-category-card-index" aria-hidden="true">02</span>
-              <div>
+              <div className="home-category-card-top">
+                <span className="home-category-card-index" aria-hidden="true">02 ·</span>
                 <p>HYBRID</p>
-                <h3>Carrera, resistencia y estaciones funcionales</h3>
-                <span>Explorar sesiones <b aria-hidden="true">→</b></span>
+                <b aria-hidden="true">→</b>
               </div>
+              <h3>Carrera, resistencia y estaciones funcionales</h3>
             </Link>
           </div>
         </section>

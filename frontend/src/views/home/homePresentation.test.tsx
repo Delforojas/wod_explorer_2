@@ -160,6 +160,33 @@ describe("home presentation", () => {
     expect(markup.match(/href="\/register"/g) ?? []).toHaveLength(2);
   });
 
+  it("renders the hero illustration and the exercise ticker as decorative markup", () => {
+    const markup = renderHome({
+      ...authenticatedProps,
+      isAuthenticated: false,
+      activityStatus: "idle",
+      activityResults: [],
+    });
+    const tickerStart = markup.indexOf('class="home-guest-ticker"');
+    const tickerBlock = markup.slice(
+      tickerStart,
+      markup.indexOf("home-guest-benefits"),
+    );
+
+    expect(markup).not.toContain("WOD EXPLORER 2.0");
+    expect(markup).toContain("Gratis · Explora sin registro");
+    expect(markup).toContain(
+      '<div class="home-guest-visual" aria-hidden="true">',
+    );
+    expect(markup).toContain("EJEMPLO");
+    expect(tickerStart).toBeGreaterThan(-1);
+    expect(markup).toContain(
+      '<div class="home-guest-ticker" aria-hidden="true">',
+    );
+    expect(tickerBlock).toContain("THRUSTERS");
+    expect(tickerBlock).not.toContain("<li");
+  });
+
   it("shows three distinct benefits before the catalog and closes with registration", () => {
     const markup = renderHome({
       ...authenticatedProps,
