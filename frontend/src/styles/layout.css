@@ -167,6 +167,17 @@
 }
 
 /* =========================================================
+   MÓVIL Y TABLET — HUECO PARA EL DOCK (< 900px)
+   Altura del dock (68px) + 24px + área segura de iOS.
+========================================================= */
+
+@media (max-width: 899px) {
+  .app-main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+/* =========================================================
    ESCRITORIO — DESDE 900px
 ========================================================= */
 

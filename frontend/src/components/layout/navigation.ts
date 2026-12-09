@@ -11,6 +11,8 @@ export type NavigationIconName =
   | "document"
   | "home"
   | "plus"
+  | "progress"
+  | "stopwatch"
   | "trophy"
   | "user";
 
@@ -23,6 +25,17 @@ export const publicNavigation: readonly NavigationItem[] = [
   { label: "Ejercicios", to: "/exercises", icon: "activity" },
   { label: "WODs", to: "/wods", icon: "barbell" },
   { label: "Entrar", to: "/login", icon: "user" },
+];
+
+/* ========================================
+   DOCK MÓVIL PÚBLICO — 3 DESTINOS
+   La pestaña «Progreso» bloqueada y «Entrar» los añade MobileNavigation.
+   ======================================== */
+
+export const mobilePublicNavigation: readonly NavigationItem[] = [
+  { label: "Inicio", to: "/", icon: "home" },
+  { label: "Ejercicios", to: "/exercises", icon: "barbell" },
+  { label: "WODs", to: "/wods", icon: "stopwatch" },
 ];
 
 /* ========================================

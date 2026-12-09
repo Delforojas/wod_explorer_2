@@ -1,416 +1,412 @@
 /* ==========================================================
+   WOD EXPLORER 2.0 — DOCK MÓVIL (cápsula de cristal)
 
-   WOD EXPLORER 2.0
-
-   MOBILE NAVIGATION — MACOS INSPIRED DOCK — BOTONES UNIFORMES
-
-   \========================================================== */
+   - La cápsula es `.mobile-nav-list`; «Entrar» vive en el <nav> pero fuera
+     de ella.
+   - El dock es `sticky` en el flujo (Issue #262): el footer sigue siendo el
+     último bloque y nunca queda tapado.
+   - Solo se muestra por debajo de 900px.
+   ========================================================== */
 
 /* ==========================================================
-
-   1\. CONTENEDOR PRINCIPAL
-
-   \========================================================== */
+   1. CONTENEDOR
+   ========================================================== */
 
 .mobile-navigation {
-  position: fixed;
+  --dock-tab-width: 60px;
+  --dock-tab-height: 56px;
+  --dock-gap: 2px;
+  --dock-pad: 6px;
 
+  position: sticky;
   bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 50%;
-  right: auto;
-
   z-index: 1000;
 
   display: flex;
   align-items: center;
   justify-content: center;
+  align-self: center;
+  flex: none;
 
-  /* Caja naranja más pequeña que los botones */
-  width: max-content;
+  gap: 10px;
   max-width: calc(100% - 12px);
-
-  height: 42px;
-  min-height: 0;
-
-  gap: 2px;
-  padding: 0 2px;
+  margin: 8px 0 16px;
 
   box-sizing: border-box;
 
-  background: #ff7a1a;
-  border: 1px solid #292929;
-  border-radius: 8px;
-
-  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
-
-  transform: translateX(-50%);
-
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-
-  overflow: visible;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    visibility 0s;
 }
 
 /* ==========================================================
-
-   2\. ESTRUCTURA INTERNA
-
-   \========================================================== */
-
-/*
-
- * Los wrappers internos no participan en el flex.
-
- * Los enlaces se distribuyen como elementos del dock.
-
- */
+   2. CÁPSULA DE CRISTAL
+   ========================================================== */
 
 .mobile-navigation .mobile-nav-list {
-  display: contents;
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: var(--dock-gap);
+  min-width: 0;
+  margin: 0;
+  padding: var(--dock-pad);
+
+  box-sizing: border-box;
+  list-style: none;
+
+  background: var(--color-mobile-dock-glass);
+  border: 1px solid var(--color-mobile-dock-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-mobile-dock);
+
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
-.mobile-nav-list {
-  width: auto;
-}
-
-/* Los li intermedios tampoco deben alterar el reparto equitativo. */
+/* Los <li> no participan en el reparto: los enlaces son los items flex. */
 
 .mobile-navigation .mobile-nav-list > li {
   display: contents;
 }
 
 /* ==========================================================
-
-   3\. BOTONES DEL DOCK
-
-   \========================================================== */
+   3. PESTAÑAS
+   ========================================================== */
 
 .mobile-navigation .mobile-nav-list .nav-link {
   position: relative;
+  z-index: 1;
 
   display: flex;
+  flex: 0 1 var(--dock-tab-width);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+  width: var(--dock-tab-width);
+  min-width: 0;
+  height: var(--dock-tab-height);
+  min-height: var(--dock-tab-height);
+  padding: 0;
 
   box-sizing: border-box;
 
-  flex: 0 0 64px;
-
-  flex-direction: column;
-
-  align-items: center;
-
-  justify-content: center;
-
-  gap: 1px;
-
-  width: 4px;
-
-  min-width: 64px;
-
-  max-width: 4px;
-
-  height: 56px;
-
-  min-height: 56px;
-
-  max-height: 56px;
-
-  padding: 1px 1px;
-
-  background: #242424;
-
-  border: 1px solid #303030;
-
-  border-radius: 200px;
-
-  color: #d4d4d8;
-
-  font-size: 10px;
-
-  font-weight: 500;
-
-  line-height: 14px;
-
-  text-align: center;
-
-  text-decoration: none;
-
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
   box-shadow: none;
 
+  color: #a1a1aa;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  text-decoration: none;
+
   cursor: pointer;
-
-  transform-origin: center bottom;
-
-  -webkit-backdrop-filter: none;
-
-  backdrop-filter: none;
+  -webkit-tap-highlight-color: transparent;
 
   transition:
-    background-color 220ms ease,
-    border-color 220ms ease,
-    color 220ms ease,
-    box-shadow 220ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.2s ease;
 }
 
-/* ==========================================================
-
-   4\. ICONOS
-
-   \========================================================== */
-
-.mobile-navigation .nav-icon {
-  width: 20px;
-
-  height: 20px;
-
+.mobile-navigation .nav-link .nav-icon {
+  width: 22px;
+  height: 22px;
   flex: none;
 
-  color: #e4e4e7;
+  color: currentColor;
+}
 
-  transform-origin: center bottom;
+.mobile-navigation .mobile-dock-label {
+  max-width: 100%;
+  overflow: hidden;
 
-  transition:
-    color 220ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ==========================================================
+   4. PESTAÑA ACTIVA
+   Con sesión: la propia pestaña lleva la píldora turquesa.
+   ========================================================== */
 
-   5\. HOVER — ESTILO MACOS
+.mobile-navigation .mobile-nav-list .nav-link-active {
+  background: var(--color-accent-teal);
+  border-color: transparent;
 
-   \========================================================== */
-
-@media (hover: hover) and (pointer: fine) {
-  .mobile-navigation .mobile-nav-list .nav-link:hover {
-    z-index: 10;
-
-    background: #343434;
-
-    border-color: #454545;
-
-    color: #ffffff;
-
-    box-shadow: 0 8px 20px rgb(0 0 0 / 30%);
-
-    transform: translateY(-8px) scale(1.12);
-  }
-
-  /* Ampliación de los iconos */
-
-  .mobile-navigation .nav-link:hover .nav-icon {
-    transform: scale(1.12);
-  }
-}
-
-/* ==========================================================
-
-   6\. ESTADO ACTIVO
-
-   \========================================================== */
-
-.mobile-navigation .nav-link-active {
-  background: #382417;
-
-  border-color: #a94d10;
-
-  color: #ff7a1a;
-
-  box-shadow: inset 0 1px 0 rgb(255 122 26 / 10%);
+  color: #0b0b0c;
 }
 
 .mobile-navigation .nav-link-active .nav-icon {
-  color: #ff7a1a;
+  color: currentColor;
 }
 
-/* Mantener el naranja incluso durante el hover */
+/* Visitante: una única píldora que se desliza entre las pestañas. */
 
-@media (hover: hover) and (pointer: fine) {
-  .mobile-navigation .nav-link-active:hover {
-    background: #49301d;
+.mobile-navigation-guest .mobile-nav-list::before {
+  position: absolute;
+  top: var(--dock-pad);
+  left: var(--dock-pad);
+  z-index: 0;
 
-    border-color: #ff7a1a;
+  width: var(--dock-tab-width);
+  height: var(--dock-tab-height);
 
-    color: #ff8c35;
+  background: var(--color-accent-teal);
+  border-radius: 999px;
+
+  transform: translateX(
+    calc(var(--dock-active-index, 0) * (var(--dock-tab-width) + var(--dock-gap)))
+  );
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.2s ease;
+
+  content: "";
+  pointer-events: none;
+}
+
+.mobile-navigation-guest.mobile-navigation-no-active .mobile-nav-list::before {
+  opacity: 0;
+}
+
+.mobile-navigation-guest .mobile-nav-list .nav-link-active {
+  background: transparent;
+}
+
+/* ==========================================================
+   5. PESTAÑA «PROGRESO» BLOQUEADA
+   ========================================================== */
+
+.mobile-navigation .mobile-dock-locked {
+  position: relative;
+}
+
+.mobile-navigation .mobile-dock-lock {
+  position: absolute;
+  top: 5px;
+  right: 9px;
+
+  width: 12px;
+  height: 12px;
+
+  color: currentColor;
+  opacity: 0.85;
+}
+
+/* ==========================================================
+   6. AVISO DE REGISTRO
+   ========================================================== */
+
+.mobile-navigation .mobile-dock-notice-region {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  left: 0;
+
+  display: flex;
+  justify-content: center;
+
+  pointer-events: none;
+}
+
+.mobile-navigation .mobile-dock-notice {
+  display: grid;
+  gap: 8px;
+
+  width: min(100%, 320px);
+  padding: 12px 16px;
+  box-sizing: border-box;
+
+  background: rgb(22 22 24 / 94%);
+  border: 1px solid var(--color-mobile-dock-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-mobile-dock);
+
+  color: #e4e4e7;
+  font-size: 13px;
+  line-height: 1.4;
+
+  pointer-events: auto;
+  animation: mobile-dock-notice-in 0.25s ease both;
+
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.mobile-navigation .mobile-dock-notice p {
+  margin: 0;
+}
+
+.mobile-navigation .mobile-dock-notice strong {
+  color: #ffffff;
+}
+
+.mobile-navigation .mobile-dock-notice a {
+  width: fit-content;
+  padding-block: 4px;
+
+  color: var(--color-orange-300);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@keyframes mobile-dock-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 
-  .mobile-navigation .nav-link-active:hover .nav-icon {
-    color: #ff8c35;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 /* ==========================================================
+   7. «ENTRAR» — ACCIÓN DE CONVERSIÓN (fuera de la cápsula)
+   ========================================================== */
 
-   7\. INDICADOR DE NAVEGACIÓN ACTIVA
+.mobile-navigation .mobile-dock-enter {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 
-   \========================================================== */
+  gap: 2px;
+  width: 64px;
+  height: 64px;
+  min-height: 0;
+  padding: 0;
 
-.mobile-navigation-integrated .nav-link {
-  position: relative;
+  box-sizing: border-box;
+
+  background: var(--color-orange-500);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 12px 32px rgb(255 106 19 / 40%);
+
+  color: #080808;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-decoration: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition: transform 0.2s ease;
 }
 
-.mobile-navigation-integrated .nav-link-active::after {
-  position: absolute;
+.mobile-navigation .mobile-dock-enter.nav-link-active {
+  background: var(--color-orange-500);
+  box-shadow:
+    0 0 0 3px var(--color-orange-300),
+    0 12px 32px rgb(255 106 19 / 40%);
 
-  bottom: 3px;
+  color: #080808;
+}
 
-  left: 50%;
+/* ==========================================================
+   8. INTERACCIÓN Y ACCESIBILIDAD
+   ========================================================== */
 
-  width: 16px;
+.mobile-navigation .mobile-nav-list .nav-link:active,
+.mobile-navigation .mobile-dock-enter:active {
+  transform: scale(0.92);
+}
 
-  height: 2px;
+.mobile-navigation .nav-link:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
 
-  background: #ff7a1a;
+/* ==========================================================
+   9. OCULTAR AL BAJAR, MOSTRAR AL SUBIR
+   `MobileNavigation` añade esta clase al bajar más de 8px (JS controla el
+   umbral, el inicio/final de página, el foco y el aviso de Progreso
+   abierto). Se oculta del todo (no solo se desplaza) para que, al final de
+   la página, no se superponga al footer ni reciba el foco.
+   ========================================================== */
 
-  border-radius: 999px;
+.mobile-navigation-hidden:not(:focus-within) {
+  visibility: hidden;
+  opacity: 0;
 
-  box-shadow: none;
-
-  transform: translateX(-50%);
-
-  content: "";
+  transform: translateY(calc(100% + 32px));
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
 
   pointer-events: none;
 }
 
 /* ==========================================================
+   10. PANTALLAS ESTRECHAS
+   ========================================================== */
 
-   10\. INTERACCIÓN TÁCTIL
+@media (max-width: 359px) {
+  .mobile-navigation {
+    --dock-tab-width: 55px;
 
-   \========================================================== */
+    gap: 8px;
+  }
 
-.mobile-navigation .mobile-nav-list .nav-link:active {
-  transform: scale(0.96);
+  .mobile-navigation .mobile-nav-list .nav-link {
+    font-size: 10px;
+  }
+
+  .mobile-navigation .mobile-dock-enter {
+    width: 60px;
+    height: 60px;
+  }
 }
 
 /* ==========================================================
-
-   11\. ACCESIBILIDAD
-
-   \========================================================== */
-
-.mobile-navigation .nav-link:focus-visible {
-  outline: 2px solid #ff7a1a;
-
-  outline-offset: 3px;
-}
-
-/* ==========================================================
-
-   12\. MOVIMIENTO REDUCIDO
-
-   \========================================================== */
+   11. MOVIMIENTO REDUCIDO
+   Sin deslizamiento, sin animación de ocultar/mostrar (el dock queda
+   siempre visible) y sin animación del aviso.
+   ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .mobile-navigation,
   .mobile-navigation .nav-link,
-  .mobile-navigation .mobile-nav-list .nav-link,
-  .mobile-navigation .nav-icon {
+  .mobile-navigation .mobile-dock-enter,
+  .mobile-navigation-guest .mobile-nav-list::before {
     transition: none;
   }
 
-  .mobile-navigation .nav-link:hover,
-  .mobile-navigation .mobile-nav-list .nav-link:hover,
-  .mobile-navigation .nav-link:active,
-  .mobile-navigation .nav-link:hover .nav-icon {
+  .mobile-navigation .mobile-dock-notice {
+    animation: none;
+  }
+
+  .mobile-navigation.mobile-navigation-hidden:not(:focus-within) {
+    visibility: visible;
+    opacity: 1;
+
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .mobile-navigation .mobile-nav-list .nav-link:active,
+  .mobile-navigation .mobile-dock-enter:active {
     transform: none;
   }
 }
 
 /* ==========================================================
-
-   13\. ADAPTACIÓN A PANTALLAS PEQUEÑAS
-
-   \========================================================== */
-
-@media (max-width: 599px) {
-  .mobile-navigation .mobile-nav-list .nav-link {
-    flex: 0 0 56px;
-    width: 56px;
-    min-width: 56px;
-    max-width: 56px;
-  }
-}
-
-@media (max-width: 380px) {
-  .mobile-navigation {
-    display: block;
-    width: calc(100% - 12px);
-    max-width: calc(100% - 12px);
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 3px;
-    border-radius: 10px;
-  }
-
-  .mobile-navigation .mobile-nav-list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 2px;
-    width: 100%;
-  }
-
-  .mobile-navigation.mobile-navigation-items-4 .mobile-nav-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .mobile-navigation .mobile-nav-list > li {
-    display: block;
-    min-width: 0;
-  }
-
-  .mobile-navigation .mobile-nav-list .nav-link {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    height: 52px;
-    min-height: 52px;
-    max-height: 52px;
-    padding: 4px 1px;
-    font-size: 9px;
-    line-height: 12px;
-  }
-
-  .mobile-navigation .mobile-dock-label {
-    overflow-wrap: anywhere;
-  }
-}
-
-/* ==========================================================
-
-   13b\. CONVIVENCIA CON EL FOOTER (< 900px)
-
-   El dock deja de ser fixed: en sticky permanece al pie del viewport mientras
-   queda contenido por recorrer, pero ocupa su lugar en el flujo antes del
-   footer, de modo que al final de la página queda encima y el footer es el
-   último bloque visual.
-
-   \========================================================== */
-
-@media (max-width: 899px) {
-  .mobile-navigation {
-    position: sticky;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    left: auto;
-
-    align-self: center;
-    flex: none;
-
-    margin: 8px 0 16px;
-
-    transform: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .mobile-navigation {
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    margin: 8px 6px 10px;
-  }
-}
-
-/* ==========================================================
-
-   14\. OCULTAR DOCK EN ESCRITORIO
-
-   \========================================================== */
+   12. OCULTAR DOCK EN ESCRITORIO
+   ========================================================== */
 
 @media (min-width: 900px) {
   .mobile-navigation {
