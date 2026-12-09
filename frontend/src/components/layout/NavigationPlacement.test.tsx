@@ -70,7 +70,8 @@ describe("navigation user menu placement", () => {
     expect(desktopMarkup).toContain('href="/my-exercise-results"');
     expect(desktopMarkup).toContain(">Benchmarks</span>");
     expect(mobileMarkup).toContain('href="/my-exercise-results"');
-    expect(mobileMarkup).toContain(">Benchmarks</span>");
+    expect(mobileMarkup).toContain(">Progreso</span>");
+    expect(mobileMarkup).not.toContain("Benchmarks");
   });
 
   it("shows the three public destinations, a locked Progreso tab and a separate Entrar for guests", () => {
@@ -134,7 +135,7 @@ describe("navigation user menu placement", () => {
     const markup = renderNavigation(<MobileNavigation isAuthenticated />);
 
     expect(markup).not.toContain("mobile-navigation-guest");
-    expect(markup).not.toContain("Progreso");
+    expect(markup).not.toContain("Progreso (requiere cuenta)");
     expect(markup).not.toContain('aria-label="Entrar"');
   });
 
@@ -147,16 +148,16 @@ describe("navigation user menu placement", () => {
     expect(getLinkMarkup(markup, "/login")).toContain("nav-link-active");
   });
 
-  it("shows the six requested primary destinations after authentication", () => {
+  it("shows the four destinations and the register button after authentication", () => {
     const markup = renderNavigation(<MobileNavigation isAuthenticated />);
 
     expect(markup).toContain('href="/"');
-    expect(markup).toContain('href="/exercises"');
     expect(markup).toContain('href="/wods"');
-    expect(markup).toContain('href="/my-wods"');
     expect(markup).toContain('href="/my-exercise-results"');
-    expect(markup).toContain('href="/history"');
+    expect(markup).toContain('href="/my-wods"');
+    expect(markup).toContain('aria-label="Registrar resultado"');
     expect(markup).not.toContain('href="/login"');
+    expect(markup).not.toContain('href="/history"');
   });
 
   it("marks Inicio active only for the exact root pathname", () => {

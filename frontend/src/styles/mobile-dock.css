@@ -331,6 +331,236 @@
 }
 
 /* ==========================================================
+   8b. VARIANTE CON SESIÓN (5 huecos: Inicio, Explorar, «+», Progreso,
+   Mis WODs). Reutiliza la cápsula y la píldora deslizante del visitante.
+   ========================================================== */
+
+.mobile-navigation-auth .mobile-nav-list::before {
+  position: absolute;
+  top: var(--dock-pad);
+  left: var(--dock-pad);
+  z-index: 0;
+
+  width: var(--dock-tab-width);
+  height: var(--dock-tab-height);
+
+  background: var(--color-accent-teal);
+  border-radius: 999px;
+
+  transform: translateX(
+    calc(var(--dock-active-index, 0) * (var(--dock-tab-width) + var(--dock-gap)))
+  );
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.2s ease;
+
+  content: "";
+  pointer-events: none;
+}
+
+.mobile-navigation-auth.mobile-navigation-no-active .mobile-nav-list::before {
+  opacity: 0;
+}
+
+.mobile-navigation-auth .mobile-nav-list .nav-link-active {
+  background: transparent;
+}
+
+/* Botón «+»: 56px de diámetro dentro de un hueco de ancho de pestaña. */
+
+.mobile-navigation .mobile-dock-add {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+
+  width: 56px;
+  height: 56px;
+  margin-inline: calc((var(--dock-tab-width) - 56px) / 2);
+  padding: 0;
+
+  background: var(--color-orange-500);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgb(255 106 19 / 40%);
+
+  color: #080808;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: transform 0.2s ease;
+}
+
+.mobile-navigation .mobile-dock-add .nav-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.mobile-navigation .mobile-dock-add:active {
+  transform: scale(0.92);
+}
+
+.mobile-navigation .mobile-dock-add:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   8c. PANEL INFERIOR «¿QUÉ QUIERES REGISTRAR?»
+   ========================================================== */
+
+.mobile-dock-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mobile-dock-scrim {
+  position: absolute;
+  inset: 0;
+
+  background: rgb(0 0 0 / 60%);
+  animation: mobile-dock-fade-in 0.2s ease both;
+}
+
+.mobile-dock-sheet {
+  position: relative;
+
+  display: grid;
+  gap: 12px;
+
+  width: min(100%, 480px);
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+
+  background: #141416;
+  border: 1px solid #2a2a2e;
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--shadow-mobile-dock);
+
+  color: #efeded;
+  animation: mobile-dock-sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mobile-dock-sheet:focus {
+  outline: none;
+}
+
+.mobile-dock-sheet h2 {
+  margin: 0 0 4px;
+
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.mobile-dock-sheet-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-height: 64px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+
+  background: #1b1b1e;
+  border: 1px solid #2a2a2e;
+  border-radius: 20px;
+
+  color: #efeded;
+  text-decoration: none;
+}
+
+.mobile-dock-sheet-option > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.mobile-dock-sheet-option strong {
+  font-size: 16px;
+}
+
+.mobile-dock-sheet-option small {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.mobile-dock-sheet-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  background: rgb(255 107 0 / 16%);
+  border-radius: 14px;
+
+  color: var(--color-orange-300);
+}
+
+.mobile-dock-sheet-option:nth-of-type(2) .mobile-dock-sheet-icon {
+  background: rgb(45 212 191 / 16%);
+
+  color: var(--color-accent-teal);
+}
+
+.mobile-dock-sheet-icon .nav-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.mobile-dock-sheet-cancel {
+  min-height: 48px;
+  padding: 0;
+
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+
+  color: #a1a1aa;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-dock-sheet-option:focus-visible,
+.mobile-dock-sheet-cancel:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+@keyframes mobile-dock-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobile-dock-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================
    9. OCULTAR AL BAJAR, MOSTRAR AL SUBIR
    `MobileNavigation` añade esta clase al bajar más de 8px (JS controla el
    umbral, el inicio/final de página, el foco y el aviso de Progreso
@@ -382,11 +612,15 @@
   .mobile-navigation,
   .mobile-navigation .nav-link,
   .mobile-navigation .mobile-dock-enter,
-  .mobile-navigation-guest .mobile-nav-list::before {
+  .mobile-navigation-guest .mobile-nav-list::before,
+  .mobile-navigation-auth .mobile-nav-list::before,
+  .mobile-navigation .mobile-dock-add {
     transition: none;
   }
 
-  .mobile-navigation .mobile-dock-notice {
+  .mobile-navigation .mobile-dock-notice,
+  .mobile-dock-sheet,
+  .mobile-dock-scrim {
     animation: none;
   }
 
@@ -399,7 +633,8 @@
   }
 
   .mobile-navigation .mobile-nav-list .nav-link:active,
-  .mobile-navigation .mobile-dock-enter:active {
+  .mobile-navigation .mobile-dock-enter:active,
+  .mobile-navigation .mobile-dock-add:active {
     transform: none;
   }
 }
@@ -409,7 +644,8 @@
    ========================================================== */
 
 @media (min-width: 900px) {
-  .mobile-navigation {
+  .mobile-navigation,
+  .mobile-dock-sheet-layer {
     display: none;
   }
 }

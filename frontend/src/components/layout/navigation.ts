@@ -12,6 +12,7 @@ export type NavigationIconName =
   | "home"
   | "plus"
   | "progress"
+  | "search"
   | "stopwatch"
   | "trophy"
   | "user";
@@ -36,6 +37,18 @@ export const mobilePublicNavigation: readonly NavigationItem[] = [
   { label: "Inicio", to: "/", icon: "home" },
   { label: "Ejercicios", to: "/exercises", icon: "barbell" },
   { label: "WODs", to: "/wods", icon: "stopwatch" },
+];
+
+/* ========================================
+   DOCK MÓVIL CON SESIÓN — 4 DESTINOS
+   El botón central «+» lo añade MobileNavigation entre Explorar y Progreso.
+   ======================================== */
+
+export const mobileAuthNavigation: readonly NavigationItem[] = [
+  { label: "Inicio", to: "/", icon: "home" },
+  { label: "Explorar", to: "/wods", icon: "search" },
+  { label: "Progreso", to: "/my-exercise-results", icon: "progress" },
+  { label: "Mis WODs", to: "/my-wods", icon: "document" },
 ];
 
 /* ========================================
