@@ -73,19 +73,69 @@ describe("navigation user menu placement", () => {
     expect(mobileMarkup).toContain(">Benchmarks</span>");
   });
 
-  it("shows the four public destinations for guests and omits private destinations", () => {
+  it("shows the three public destinations, a locked Progreso tab and a separate Entrar for guests", () => {
     const markup = renderNavigation(<MobileNavigation isAuthenticated={false} />);
+    const listMarkup = markup.slice(
+      markup.indexOf('<ul class="mobile-nav-list"'),
+      markup.indexOf("</ul>") + 5,
+    );
 
-    expect(markup.match(/class="mobile-dock-item"/g)).toHaveLength(4);
+    expect(listMarkup.match(/class="mobile-dock-item"/g)).toHaveLength(4);
+    expect(listMarkup.match(/<a[^>]*href=/g)).toHaveLength(3);
     expect(markup.indexOf('href="/"')).toBeLessThan(
       markup.indexOf('href="/exercises"'),
     );
-    expect(markup).toContain('aria-label="Inicio"');
-    expect(markup).toContain('href="/wods"');
-    expect(markup).toContain('href="/login"');
+    expect(listMarkup).toContain('aria-label="Inicio"');
+    expect(listMarkup).toContain('href="/exercises"');
+    expect(listMarkup).toContain('href="/wods"');
+    expect(listMarkup).toContain('aria-label="Progreso (requiere cuenta)"');
+    expect(listMarkup).toMatch(/<button[^>]*type="button"/);
+    expect(listMarkup).not.toContain('href="/login"');
+    expect(markup.indexOf('href="/login"')).toBeGreaterThan(
+      markup.indexOf("</ul>"),
+    );
     expect(markup).toContain('aria-label="Entrar"');
     expect(markup).not.toContain('href="/my-wods"');
     expect(markup).not.toContain('href="/history"');
+  });
+
+  it("slides the guest pill to the active tab and hides it without an active tab", () => {
+    const exercises = renderNavigation(
+      <MobileNavigation isAuthenticated={false} />,
+      "/exercises",
+    );
+    const wods = renderNavigation(
+      <MobileNavigation isAuthenticated={false} />,
+      "/wods/12",
+    );
+    const login = renderNavigation(
+      <MobileNavigation isAuthenticated={false} />,
+      "/login",
+    );
+
+    expect(exercises).toContain("--dock-active-index:1");
+    expect(wods).toContain("--dock-active-index:2");
+    expect(exercises).not.toContain("mobile-navigation-no-active");
+    expect(login).toContain("mobile-navigation-no-active");
+  });
+
+  it("keeps the registration notice closed until Progreso is pressed", () => {
+    const markup = renderNavigation(<MobileNavigation isAuthenticated={false} />);
+
+    expect(markup).toContain('aria-expanded="false"');
+    expect(markup).toContain('id="mobile-dock-notice"');
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain('aria-live="polite"');
+    expect(markup).not.toContain("Tu progreso te espera.");
+    expect(markup).not.toContain('href="/register"');
+  });
+
+  it("does not add the guest-only tabs to the authenticated dock", () => {
+    const markup = renderNavigation(<MobileNavigation isAuthenticated />);
+
+    expect(markup).not.toContain("mobile-navigation-guest");
+    expect(markup).not.toContain("Progreso");
+    expect(markup).not.toContain('aria-label="Entrar"');
   });
 
   it("marks Entrar active on the login route for guests", () => {

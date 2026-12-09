@@ -58,6 +58,9 @@
   --color-sidebar-background: var(--color-background-50);
   --color-nav-hover-background: #ffffff0d;
   --color-mobile-nav-background: var(--color-background-50);
+  --color-accent-teal: #2dd4bf;
+  --color-mobile-dock-glass: rgb(28 28 31 / 72%);
+  --color-mobile-dock-border: rgb(255 255 255 / 8%);
   --color-state-error-background: #ef444426;
   --color-state-success-background: #22c55e26;
   --color-glass-background: rgb(30 38 52 / 72%);
@@ -89,6 +92,7 @@
     0 4px 8px -2px rgb(16 24 40 / 10%), 0 2px 4px -2px rgb(16 24 40 / 6%);
   --shadow-modal: 0 32px 64px rgb(16 24 40 / 14%);
   --shadow-mobile-navigation: 0 -8px 20px rgb(3 7 18 / 60%);
+  --shadow-mobile-dock: 0 12px 40px rgb(0 0 0 / 55%);
   --shadow-glass:
     0 12px 32px rgb(3 7 18 / 28%), inset 0 1px 0 var(--color-glass-highlight),
     inset 0 -1px 0 rgb(3 7 18 / 24%);
