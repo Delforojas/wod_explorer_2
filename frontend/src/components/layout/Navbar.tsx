@@ -11,8 +11,13 @@ function Navbar() {
   return (
     <header className="site-navbar">
       <div className="navbar-header">
-        <NavLink className="navbar-brand" to="/">
-          WOD EXPLORER
+        <NavLink
+          className="navbar-brand"
+          to="/"
+          aria-label="WOD Explorer, inicio"
+        >
+          WOD<span className="navbar-brand-dot" aria-hidden="true">·</span>
+          EXPLORER
         </NavLink>
 
         <DesktopNavigation isAuthenticated={isAuthenticated} />

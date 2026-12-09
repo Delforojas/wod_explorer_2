@@ -24,6 +24,15 @@ describe("AuthActions", () => {
     const markup = renderAuthActions(false);
 
     expect(markup).toContain("Iniciar sesión");
+    expect(markup).toContain("Crear cuenta");
+    expect(markup).not.toContain("auth-actions-guest");
+    expect(markup).not.toContain("Modo invitado");
+    expect(markup).toMatch(
+      /<a class="auth-actions-register" href="\/register"[^>]*>Crear cuenta<\/a>/,
+    );
+    expect(markup.indexOf("Crear cuenta")).toBeLessThan(
+      markup.indexOf("Iniciar sesión"),
+    );
     expect(markup).not.toContain("user-menu");
     expect(markup).not.toContain("Cerrar sesión");
   });
@@ -35,8 +44,20 @@ describe("AuthActions", () => {
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toMatch(/aria-controls="[^"]+"/);
     expect(markup).toContain("Mi cuenta");
+    expect(markup).toContain('<span class="user-menu-avatar">R</span>');
+    expect(markup).not.toContain("Crear cuenta");
     expect(markup).toContain('data-placement="bottom"');
     expect(markup).not.toContain("Opciones de cuenta");
     expect(markup).not.toContain("Iniciar sesión");
+    expect(markup).not.toContain("auth-actions-guest");
+    expect(markup).not.toContain("Modo invitado");
+  });
+
+  it("shows the user icon instead of an empty initial without a username", () => {
+    const markup = renderAuthActions(true, null);
+
+    expect(markup).toContain('aria-label="Mi cuenta"');
+    expect(markup).toMatch(/<span class="user-menu-avatar"><svg/);
+    expect(markup).not.toContain('<span class="user-menu-avatar"></span>');
   });
 });

@@ -34,7 +34,12 @@ function ChevronIcon() {
   );
 }
 
+function getInitial(username?: string | null): string {
+  return username?.trim().charAt(0).toLocaleUpperCase("es-ES") ?? "";
+}
+
 function UserMenu({ username, onLogout, placement }: UserMenuProps) {
+  const initial = getInitial(username);
   const [isOpen, setIsOpen] = useState(false);
   const menuId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -97,7 +102,7 @@ function UserMenu({ username, onLogout, placement }: UserMenuProps) {
         onClick={() => setIsOpen((current) => !current)}
       >
         <span className="user-menu-avatar">
-          <UserIcon />
+          {initial ? initial : <UserIcon />}
         </span>
         <span className="user-menu-label">Mi cuenta</span>
         <span className="user-menu-chevron">

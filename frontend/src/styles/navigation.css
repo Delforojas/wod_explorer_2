@@ -9,18 +9,26 @@
    ========================================================== */
 
 .site-navbar {
-  border-bottom: 1px solid #262626;
-  background: #e64906;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+
+  border-bottom: 1px solid #1f1f23;
+  background: rgb(11 11 12 / 85%);
+
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .navbar-header {
   display: flex;
   min-height: 64px;
   align-items: center;
+  flex-wrap: nowrap;
   justify-content: space-between;
 
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: 12px 20px;
 }
 
 /* ==========================================================
@@ -28,14 +36,22 @@
    ========================================================== */
 
 .navbar-brand {
-  color: #ffffff;
+  color: #f5f5f4;
 
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.navbar-brand-dot {
+  margin-inline: 1px;
+
+  color: var(--color-orange-500);
 
   transition: color 180ms ease;
 }
@@ -104,8 +120,8 @@
    ========================================================== */
 
 @media (hover: hover) and (pointer: fine) {
-  .navbar-brand:hover {
-    color: var(--color-orange-500);
+  .navbar-brand:hover .navbar-brand-dot {
+    color: var(--color-accent-teal);
   }
 
   .desktop-navigation .nav-link:hover {
@@ -197,20 +213,20 @@
 
 .user-menu-trigger {
   display: inline-flex;
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
 
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: var(--space-2);
 
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
+  padding: 0;
 
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border: 1px solid #2a2a2e;
+  border-radius: 50%;
 
-  background: transparent;
-  color: var(--color-foreground-soft);
+  background: #1c1c1f;
+  color: #f5f5f4;
 
   font: inherit;
   font-size: 13px;
@@ -225,18 +241,19 @@
 
 .user-menu-avatar {
   display: inline-flex;
-  width: 28px;
-  height: 28px;
+  width: 100%;
+  height: 100%;
 
   flex: none;
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgb(255 107 0 / 65%);
   border-radius: 50%;
 
-  background: rgb(255 107 0 / 14%);
-  color: var(--color-orange-300);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .user-menu-avatar svg,
@@ -252,8 +269,23 @@
   stroke-width: 1.8;
 }
 
+.user-menu-label {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+
+  border: 0;
+
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .user-menu-chevron {
-  display: inline-flex;
+  display: none;
   margin-left: auto;
 
   transition: transform 180ms ease;
@@ -277,11 +309,14 @@
   width: min(220px, calc(100vw - 32px));
   padding: var(--space-2);
 
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-mobile-dock-border);
+  border-radius: 16px;
 
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-modal);
+  background: var(--color-mobile-dock-glass);
+  box-shadow: var(--shadow-mobile-dock);
+
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
 .user-menu[data-placement="bottom"] .user-menu-panel {
@@ -316,12 +351,13 @@
     color 180ms ease;
 }
 
+.user-menu-trigger[aria-expanded="true"] {
+  border-color: var(--color-accent-teal);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .user-menu-trigger:hover,
-  .user-menu-trigger[aria-expanded="true"] {
-    border-color: rgb(255 107 0 / 35%);
-    background: rgb(255 107 0 / 10%);
-    color: #ffffff;
+  .user-menu-trigger:hover {
+    border-color: var(--color-accent-teal);
   }
 
   .user-menu-logout:hover {
@@ -356,19 +392,84 @@
 .auth-actions {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
 
-  gap: var(--space-2);
+  gap: 8px;
+}
+
+.auth-actions .nav-link {
+  display: inline-flex;
+  min-height: 40px;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 14px;
+
+  border: 1px solid #3f3f46;
+  border-radius: 999px;
+
+  color: #f5f5f4;
+
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  transition: border-color 180ms ease;
+}
+
+.auth-actions-register {
+  display: inline-flex;
+  min-height: 44px;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px 18px;
+
+  border-radius: 999px;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .auth-actions .nav-link:hover {
+    border-color: #a1a1aa;
+  }
+
+  .auth-actions-register:hover {
+    box-shadow: 0 8px 24px rgb(255 107 0 / 35%);
+    transform: translateY(-1px);
+  }
 }
 
 /* ==========================================================
    10. ACCESIBILIDAD
 ========================================================== */
 
-.navbar-brand:focus-visible,
 .nav-link:focus-visible,
-.user-menu-trigger:focus-visible,
 .user-menu-logout:focus-visible {
   outline: 2px solid var(--color-orange-500);
+  outline-offset: 3px;
+}
+
+.navbar-brand:focus-visible,
+.auth-actions .nav-link:focus-visible,
+.auth-actions-register:focus-visible,
+.user-menu-trigger:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 3px;
 }
 
@@ -382,10 +483,15 @@
     display: block;
   }
 
-  /* Navegación lateral */
+  /* Navegación lateral: zona central, centrada en el espacio libre. */
 
   .desktop-navigation {
-    margin-top: var(--space-6);
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 0;
   }
 
   .nav-list {
@@ -393,9 +499,13 @@
     gap: 6px;
   }
 
+  .desktop-navigation .nav-list {
+    gap: 4px;
+  }
+
   .desktop-navigation .nav-link {
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
   }
 
   /* Iconos */
@@ -408,20 +518,129 @@
     color: var(--color-orange-500);
   }
 
+  /* Invitados: vista previa de accesos personales, con el mismo separador
+     que la vista con sesión usa antes del bloque de cuenta. */
+
+  .desktop-nav-divider {
+    margin: var(--space-3) 0;
+    border: 0;
+    border-top: 1px solid #1f1f23;
+  }
+
+  .nav-list-locked .nav-link-locked {
+    color: #71717a;
+  }
+
+  .nav-list-locked .nav-link-locked .nav-icon {
+    color: #52525b;
+  }
+
+  .nav-lock-icon {
+    width: 14px;
+    height: 14px;
+
+    margin-left: auto;
+
+    flex: none;
+    color: #52525b;
+  }
+
+  .nav-list-locked .nav-link-locked:focus-visible {
+    outline-color: var(--color-accent-teal);
+  }
+
   /* Acciones de usuario */
 
   .desktop-auth-actions {
-    margin-top: auto;
+    flex: none;
+    margin-top: 0;
+
+    padding-top: var(--space-5);
+
+    border-top: 1px solid #1f1f23;
   }
 
   .desktop-auth-actions .auth-actions {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .desktop-auth-actions .auth-actions .nav-link,
+  .desktop-auth-actions .auth-actions-register {
+    width: 100%;
+    min-height: 44px;
+
+    justify-content: center;
+
+    border-radius: 999px;
+
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .desktop-auth-actions .auth-actions .nav-link {
+    padding: 0;
+
+    border-color: #3f3f46;
+
+    background: transparent;
+    color: #f5f5f4;
   }
 
   .desktop-auth-actions .user-menu,
   .desktop-auth-actions .user-menu-trigger {
     width: 100%;
+  }
+
+  /* Con sesión: círculo con la inicial, «Mi cuenta» y flecha visibles. */
+
+  .desktop-auth-actions .user-menu-trigger {
+    height: auto;
+    min-height: 44px;
+
+    justify-content: flex-start;
+
+    padding: var(--space-2) var(--space-3);
+
+    border-color: transparent;
+    border-radius: var(--radius-md);
+
+    background: transparent;
+  }
+
+  .desktop-auth-actions .user-menu-avatar {
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid #2a2a2e;
+
+    background: #1c1c1f;
+
+    transition: border-color 180ms ease;
+  }
+
+  .desktop-auth-actions .user-menu-label {
+    position: static;
+
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+
+    clip: auto;
+  }
+
+  .desktop-auth-actions .user-menu-chevron {
+    display: inline-flex;
+  }
+
+  .desktop-auth-actions .user-menu-trigger[aria-expanded="true"] {
+    border-color: transparent;
+  }
+
+  .desktop-auth-actions .user-menu-trigger[aria-expanded="true"] .user-menu-avatar {
+    border-color: var(--color-accent-teal);
   }
 
   /* Sidebar principal */
@@ -433,29 +652,52 @@
     z-index: 20;
 
     width: 248px;
+    height: 100vh;
+    height: 100dvh;
 
+    box-sizing: border-box;
     background: #000000;
 
     border-right: 1px solid #262626;
     border-bottom: 0;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
-  /* Estructura interior */
+  /* Estructura interior: logo arriba, menús centrados y cuenta abajo. */
 
   .navbar-header {
-    min-height: 100%;
+    height: 100%;
 
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
 
-    padding: var(--space-6);
+    box-sizing: border-box;
+    padding: var(--space-6) var(--space-5);
+
+    /* Red de seguridad: en pantallas muy bajas, no se corta el contenido. */
+    overflow-y: auto;
   }
 
   /* Marca */
 
   .navbar-brand {
     padding: var(--space-2) var(--space-3);
+
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .nav-list-locked .nav-link-locked:hover {
+    color: #d4d4d8;
+  }
+
+  .nav-list-locked .nav-link-locked:hover .nav-lock-icon {
+    color: var(--color-orange-500);
   }
 }
 
@@ -470,34 +712,38 @@
     right: 0;
     left: auto;
   }
+
+  /* Píldora proporcionada al logo, siempre en una sola fila. */
+
+  .auth-actions-register {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  /* Orden visual: «Iniciar sesión» a la izquierda, «Crear cuenta» a la
+     derecha, aunque en el marcado vaya primero «Crear cuenta». */
+
+  .auth-actions > .nav-link {
+    order: 1;
+  }
+
+  .auth-actions > .auth-actions-register {
+    order: 2;
+  }
 }
 
 @media (max-width: 380px) {
   .navbar-header {
     gap: var(--space-2);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
   }
 
-  .navbar-brand {
-    min-width: 0;
+  /* El hero ya tiene «Crear cuenta gratis»: en la cabecera solo queda
+     «Iniciar sesión». */
 
-    overflow: hidden;
-
-    font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .desktop-auth-actions .user-menu-trigger {
-    gap: var(--space-1);
-    padding-inline: var(--space-2);
-
-    font-size: 12px;
-  }
-
-  .desktop-auth-actions .user-menu-avatar {
-    width: 24px;
-    height: 24px;
+  .auth-actions-register {
+    display: none;
   }
 }
 
@@ -507,12 +753,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nav-link,
-  .navbar-brand,
+  .navbar-brand-dot,
+  .auth-actions-register,
   .user-menu-trigger,
+  .user-menu-avatar,
   .user-menu-chevron,
   .user-menu-logout,
   .text-roll-character {
     transition: none;
+  }
+
+  .auth-actions-register:hover {
+    transform: none;
   }
 
   .text-roll-line-primary .text-roll-character,
