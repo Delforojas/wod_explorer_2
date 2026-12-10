@@ -9,14 +9,18 @@ import type { WodResultResponse } from "../../types/WodResult";
 const api = vi.hoisted(() => ({
   getWodResults: vi.fn(),
   getExerciseResults: vi.fn(),
+  deleteWodResult: vi.fn(),
+  deleteExerciseResult: vi.fn(),
 }));
 
 vi.mock("../../api/wodsResultsApi", () => ({
   getWodResults: api.getWodResults,
+  deleteWodResult: api.deleteWodResult,
 }));
 
 vi.mock("../../api/exerciseResultsApi", () => ({
   getExerciseResults: api.getExerciseResults,
+  deleteExerciseResult: api.deleteExerciseResult,
 }));
 
 import { useHistory } from "./useHistory";
@@ -81,6 +85,8 @@ function deferred<T>() {
 beforeEach(() => {
   api.getWodResults.mockReset();
   api.getExerciseResults.mockReset();
+  api.deleteWodResult.mockReset();
+  api.deleteExerciseResult.mockReset();
 
   api.getWodResults.mockResolvedValue([]);
   api.getExerciseResults.mockResolvedValue([]);
@@ -387,5 +393,151 @@ describe("useHistory filters", () => {
     );
 
     expect(wodNames).toEqual(["Filtered WOD"]);
+  });
+});
+
+describe("useHistory delete", () => {
+  async function renderLoaded() {
+    api.getWodResults.mockResolvedValue([createWodResult(1)]);
+    api.getExerciseResults.mockResolvedValue([createExerciseResult(2)]);
+
+    const hook = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(hook.result.current.wodLoading).toBe(false);
+      expect(hook.result.current.exerciseLoading).toBe(false);
+    });
+
+    return hook;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("deletes a WOD result after confirming and removes only that entry", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.deleteWodResult.mockResolvedValue(undefined);
+    const { result } = await renderLoaded();
+    const wodEntry = result.current.entries.find((e) => e.kind === "WOD")!;
+
+    await act(async () => {
+      await result.current.onDeleteEntry(wodEntry);
+    });
+
+    expect(confirm).toHaveBeenCalledWith("¿Quieres eliminar este resultado?");
+    expect(api.deleteWodResult).toHaveBeenCalledWith(1);
+    expect(api.deleteExerciseResult).not.toHaveBeenCalled();
+    expect(
+      result.current.entries.map((entry) => `${entry.kind}-${entry.result.id}`),
+    ).toEqual(["EXERCISE-2"]);
+    expect(result.current.deleteError).toBeNull();
+    expect(result.current.deletingEntryKey).toBeNull();
+    expect(api.getWodResults).toHaveBeenCalledTimes(1);
+    expect(api.getExerciseResults).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes an exercise result with the exercise API", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.deleteExerciseResult.mockResolvedValue(undefined);
+    const { result } = await renderLoaded();
+    const exerciseEntry = result.current.entries.find(
+      (e) => e.kind === "EXERCISE",
+    )!;
+
+    await act(async () => {
+      await result.current.onDeleteEntry(exerciseEntry);
+    });
+
+    expect(api.deleteExerciseResult).toHaveBeenCalledWith(2);
+    expect(api.deleteWodResult).not.toHaveBeenCalled();
+    expect(
+      result.current.entries.map((entry) => `${entry.kind}-${entry.result.id}`),
+    ).toEqual(["WOD-1"]);
+  });
+
+  it("does nothing when the confirmation is cancelled", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const { result } = await renderLoaded();
+
+    await act(async () => {
+      await result.current.onDeleteEntry(result.current.entries[0]);
+    });
+
+    expect(api.deleteWodResult).not.toHaveBeenCalled();
+    expect(api.deleteExerciseResult).not.toHaveBeenCalled();
+    expect(result.current.entries).toHaveLength(2);
+    expect(result.current.deletingEntryKey).toBeNull();
+  });
+
+  it("keeps the entry and reports the error when the API fails", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.deleteWodResult.mockRejectedValue(new Error("boom"));
+    const { result } = await renderLoaded();
+    const wodEntry = result.current.entries.find((e) => e.kind === "WOD")!;
+
+    await act(async () => {
+      await result.current.onDeleteEntry(wodEntry);
+    });
+
+    expect(result.current.deleteError).toBe(
+      "No se pudo eliminar el resultado. Inténtalo de nuevo.",
+    );
+    expect(result.current.entries).toHaveLength(2);
+    expect(result.current.deletingEntryKey).toBeNull();
+  });
+
+  it("marks the entry as deleting and ignores a second delete meanwhile", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const pending = deferred<void>();
+    api.deleteWodResult.mockReturnValue(pending.promise);
+    const { result } = await renderLoaded();
+    const [first, second] = [
+      result.current.entries.find((e) => e.kind === "WOD")!,
+      result.current.entries.find((e) => e.kind === "EXERCISE")!,
+    ];
+
+    let firstDelete!: Promise<void>;
+    act(() => {
+      firstDelete = result.current.onDeleteEntry(first);
+    });
+
+    await waitFor(() => {
+      expect(result.current.deletingEntryKey).toBe("WOD-1");
+    });
+
+    await act(async () => {
+      await result.current.onDeleteEntry(second);
+    });
+
+    expect(api.deleteExerciseResult).not.toHaveBeenCalled();
+
+    await act(async () => {
+      pending.resolve();
+      await firstDelete;
+    });
+
+    expect(result.current.deletingEntryKey).toBeNull();
+  });
+
+  it("clears a previous delete error on the next attempt", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.deleteWodResult
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce(undefined);
+    const { result } = await renderLoaded();
+    const wodEntry = result.current.entries.find((e) => e.kind === "WOD")!;
+
+    await act(async () => {
+      await result.current.onDeleteEntry(wodEntry);
+    });
+    expect(result.current.deleteError).not.toBeNull();
+
+    await act(async () => {
+      await result.current.onDeleteEntry(wodEntry);
+    });
+
+    expect(result.current.deleteError).toBeNull();
+    expect(result.current.entries).toHaveLength(1);
   });
 });

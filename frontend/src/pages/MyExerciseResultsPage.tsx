@@ -45,7 +45,7 @@ function MyExerciseResultsPage() {
   >(initialPersonalBestsState);
   const [exercisesState, setExercisesState] =
     useState<ResourceState<ExerciseResponse[]>>(initialExercisesState);
-  const [mode, setMode] = useState<ExerciseResultsMode>("all");
+  const [mode, setMode] = useState<ExerciseResultsMode>("best");
   const [resultsReloadKey, setResultsReloadKey] = useState(0);
   const [personalBestsReloadKey, setPersonalBestsReloadKey] = useState(0);
   const [exercisesReloadKey, setExercisesReloadKey] = useState(0);

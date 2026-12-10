@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
+import DeleteIconButton from "../../components/DeleteIconButton";
 import { ProgressHeader } from "../../components/layout/NavigationLinks";
 import type { HistoryEntry, HistoryViewProps } from "./HistoryView.Types";
 import {
@@ -104,6 +105,9 @@ function HistoryView({
   exerciseLoading,
   wodError,
   exerciseError,
+  deletingEntryKey,
+  deleteError,
+  onDeleteEntry,
   onFilterChange,
   onModeChange,
   onToggleDateFilters,
@@ -362,6 +366,12 @@ function HistoryView({
           </div>
         )}
 
+        {deleteError && (
+          <p className="history-delete-error" role="alert">
+            {deleteError}
+          </p>
+        )}
+
         {loading ? (
           <p className="ui-loading" role="status">
             Cargando historial...
@@ -423,14 +433,26 @@ function HistoryView({
                     const fullDate = formatExerciseResultDate(
                       entry.result.performedAt,
                     );
+                    const entryKey = `${entry.kind}-${entry.result.id}`;
+                    const entryName =
+                      entry.kind === "WOD"
+                        ? entry.result.wodName
+                        : entry.result.exerciseName;
                     const time = (
-                      <p className="history-entry-time" title={fullDate}>
-                        <ClockIcon />
-                        <span className="history-sr-only">{fullDate}</span>
-                        <span aria-hidden="true">
-                          {formatEntryTime(entry.result.performedAt)}
-                        </span>
-                      </p>
+                      <footer className="history-entry-footer">
+                        <p className="history-entry-time" title={fullDate}>
+                          <ClockIcon />
+                          <span className="history-sr-only">{fullDate}</span>
+                          <span aria-hidden="true">
+                            {formatEntryTime(entry.result.performedAt)}
+                          </span>
+                        </p>
+                        <DeleteIconButton
+                          label={`Eliminar resultado de ${entryName}`}
+                          deleting={deletingEntryKey === entryKey}
+                          onClick={() => onDeleteEntry(entry)}
+                        />
+                      </footer>
                     );
 
                     return entry.kind === "WOD" ? (

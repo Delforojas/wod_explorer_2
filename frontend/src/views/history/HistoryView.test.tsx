@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import HistoryView from "./HistoryView";
 import type { HistoryViewProps } from "./HistoryView.Types";
@@ -59,6 +59,9 @@ function renderView(overrides: Partial<HistoryViewProps> = {}, pathname = "/hist
     exerciseLoading: false,
     wodError: null,
     exerciseError: null,
+    deletingEntryKey: null,
+    deleteError: null,
+    onDeleteEntry: () => undefined,
     onFilterChange: () => undefined,
     onModeChange: () => undefined,
     onToggleDateFilters: () => undefined,
@@ -271,6 +274,74 @@ describe("history view", () => {
     expect(markup).toContain('href="/exercise-results/new"');
   });
 
+  it("paints a delete button per entry with a descriptive label", () => {
+    const markup = renderView();
+
+    expect(markup).toContain('aria-label="Eliminar resultado de Fran"');
+    expect(markup).toContain('aria-label="Eliminar resultado de Back Squat"');
+    expect(markup.match(/delete-icon-button/g)).toHaveLength(2);
+    expect(markup).toContain('class="history-entry-footer"');
+  });
+
+  it("disables only the entry being deleted", () => {
+    const markup = renderView({ deletingEntryKey: "WOD-1" });
+
+    expect(markup).toContain('aria-label="Eliminando..."');
+    expect(markup.match(/aria-busy="true"/g)).toHaveLength(1);
+    expect(markup).toContain('aria-label="Eliminar resultado de Back Squat"');
+  });
+
+  it("shows the delete error as an alert without hiding the entries", () => {
+    const markup = renderView({
+      deleteError: "No se pudo eliminar el resultado. Inténtalo de nuevo.",
+    });
+
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain(
+      "No se pudo eliminar el resultado. Inténtalo de nuevo.",
+    );
+    expect(markup).toContain("Fran");
+    expect(markup).toContain("Back Squat");
+  });
+
+  it("calls onDeleteEntry with the entry when the trash is pressed", () => {
+    const onDeleteEntry = vi.fn();
+
+    render(
+      <MemoryRouter initialEntries={["/history"]}>
+        <HistoryView
+          entries={entries}
+          mode="ALL"
+          filters={{ from: "", to: "" }}
+          appliedFilters={{ from: "", to: "" }}
+          dateFiltersOpen={false}
+          dateFiltersMounted={false}
+          wodLoading={false}
+          exerciseLoading={false}
+          wodError={null}
+          exerciseError={null}
+          deletingEntryKey={null}
+          deleteError={null}
+          onDeleteEntry={onDeleteEntry}
+          onFilterChange={() => undefined}
+          onModeChange={() => undefined}
+          onToggleDateFilters={() => undefined}
+          onDateFiltersAnimationEnd={() => undefined}
+          onApplyFilters={() => undefined}
+          onClearFilters={() => undefined}
+          onRetryWods={() => undefined}
+          onRetryExercises={() => undefined}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Eliminar resultado de Fran" }),
+    );
+
+    expect(onDeleteEntry).toHaveBeenCalledWith(entries[0]);
+  });
+
   it("opens the + Registrar menu with both options and closes it with Escape", () => {
     render(
       <MemoryRouter initialEntries={["/history"]}>
@@ -285,6 +356,9 @@ describe("history view", () => {
           exerciseLoading={false}
           wodError={null}
           exerciseError={null}
+          deletingEntryKey={null}
+          deleteError={null}
+          onDeleteEntry={() => undefined}
           onFilterChange={() => undefined}
           onModeChange={() => undefined}
           onToggleDateFilters={() => undefined}

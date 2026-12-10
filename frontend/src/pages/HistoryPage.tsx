@@ -13,6 +13,9 @@ function HistoryPage() {
     exerciseLoading,
     wodError,
     exerciseError,
+    deletingEntryKey,
+    deleteError,
+    onDeleteEntry,
     onFilterChange,
     onModeChange,
     onToggleDateFilters,
@@ -35,6 +38,9 @@ function HistoryPage() {
       exerciseLoading={exerciseLoading}
       wodError={wodError}
       exerciseError={exerciseError}
+      deletingEntryKey={deletingEntryKey}
+      deleteError={deleteError}
+      onDeleteEntry={onDeleteEntry}
       onFilterChange={onFilterChange}
       onModeChange={onModeChange}
       onToggleDateFilters={onToggleDateFilters}
