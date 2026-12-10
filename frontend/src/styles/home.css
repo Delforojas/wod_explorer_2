@@ -1239,8 +1239,9 @@
 
 .home-dashboard {
   display: grid;
-  width: min(100%, 880px);
-  margin: 0 auto;
+  /* El panel de inicio ocupa todo el ancho disponible del main. */
+  width: 100%;
+  margin: 0;
   gap: var(--space-8);
 }
 
