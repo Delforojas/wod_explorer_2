@@ -7,51 +7,78 @@ import type { ExercisesViewProps } from "../../views/exercises/ExercisesView.Typ
 import {
   filterExercises,
   hasActiveExerciseFilters,
-  sortExercises,
-  type ExerciseSort,
 } from "../../views/exercises/exerciseFilters";
 
-type ExercisesListProps = Pick<
-  ExercisesViewProps,
-  "exercises"
->;
+type ExercisesListProps = Pick<ExercisesViewProps, "exercises">;
+
+type CategoryTone =
+  | "weightlifting"
+  | "gymnastics"
+  | "cardio"
+  | "strongman"
+  | "other";
+
+// Etiquetas de presentación en español; un valor no previsto se muestra tal cual.
+const categoryInfo: Record<string, { label: string; tone: CategoryTone }> = {
+  WEIGHTLIFTING: { label: "Halterofilia", tone: "weightlifting" },
+  GYMNASTICS: { label: "Gimnásticos", tone: "gymnastics" },
+  CARDIO: { label: "Cardio", tone: "cardio" },
+  STRONGMAN: { label: "Strongman", tone: "strongman" },
+  OTHER: { label: "Otros", tone: "other" },
+};
+
+const measurementLabels: Record<string, string> = {
+  WEIGHT: "Peso",
+  REPS: "Repeticiones",
+  TIME: "Tiempo",
+  DISTANCE: "Distancia",
+  WEIGHT_DISTANCE: "Peso y distancia",
+  DISTANCE_TIME: "Distancia y tiempo",
+};
+
+function pluralizeCharacterCount(count: number) {
+  return count === 1 ? "1 carácter" : `${count} caracteres`;
+}
 
 function ExercisesList({ exercises }: ExercisesListProps) {
   const { isAuthenticated } = useAuth();
 
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<ExerciseSort>("default");
   const hasActiveFilters = hasActiveExerciseFilters(search);
 
   const filteredExercises = useMemo(
     () => filterExercises(exercises, search),
     [exercises, search],
   );
-  const visibleExercises = useMemo(
-    () => sortExercises(filteredExercises, sort),
-    [filteredExercises, sort],
-  );
 
   return (
-    <>
+    <div className="exercise-catalog">
       {/* ENCABEZADO */}
 
-      <header className="exercise-header">
-        <h1>Ejercicios</h1>
+      <header className="exercise-catalog-header">
+        <p className="exercise-catalog-eyebrow">Catálogo de ejercicios</p>
 
-        <p className="exercise-description">
-          Explora los ejercicios disponibles en WOD Explorer y consulta sus
-          características.
+        <h1>
+          Aprende cada <span>movimiento.</span>
+        </h1>
+
+        <p className="exercise-catalog-subtitle">
+          Busca un ejercicio y registra tus marcas.
         </p>
       </header>
 
       {/* BUSCADOR */}
 
-      <div className="exercise-search">
-        <label htmlFor="exercise-search-input">Buscar ejercicios</label>
+      <div className="exercise-catalog-search">
+        <label
+          className="exercise-catalog-sr-only"
+          htmlFor="exercise-search-input"
+        >
+          Buscar ejercicios
+        </label>
 
-        <div className="catalog-search-control">
-          <span className="catalog-search-icon" aria-hidden="true">
+        <div className="exercise-catalog-search-control">
+          <span className="exercise-catalog-search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false">
               <circle cx="11" cy="11" r="6" />
               <path d="m16 16 4 4" />
@@ -61,7 +88,7 @@ function ExercisesList({ exercises }: ExercisesListProps) {
           <input
             id="exercise-search-input"
             type="search"
-            placeholder="Buscar ejercicio..."
+            placeholder="Back squat, pull-up, remo…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -75,7 +102,7 @@ function ExercisesList({ exercises }: ExercisesListProps) {
           {hasActiveFilters && (
             <button
               type="button"
-              className="catalog-search-clear"
+              className="exercise-catalog-search-clear"
               aria-label="Limpiar búsqueda de ejercicios"
               onClick={() => setSearch("")}
             >
@@ -86,82 +113,79 @@ function ExercisesList({ exercises }: ExercisesListProps) {
           )}
         </div>
 
-        <p className="exercise-search-char-count">
-          {search.length} {search.length === 1 ? "carácter" : "caracteres"}
-        </p>
+        {search.length > 0 && (
+          <p className="exercise-catalog-char-count">
+            {pluralizeCharacterCount(search.length)}
+          </p>
+        )}
       </div>
 
-      {/* CONTADOR */}
+      {/* CONTADOR (solo para lectores de pantalla) */}
 
-      <p className="exercise-count">
+      <p className="exercise-catalog-count" role="status" aria-live="polite">
         {hasActiveFilters
           ? `${filteredExercises.length} de ${exercises.length} ejercicios`
           : `${exercises.length} ejercicios disponibles`}
       </p>
 
-      {exercises.length > 0 && (
-        <div className="exercise-sort">
-          <label htmlFor="exercise-sort">Ordenar por</label>
-          <select
-            id="exercise-sort"
-            value={sort}
-            onChange={(event) =>
-              setSort(
-                event.target.value === "name-desc" ? "name-desc" : "default",
-              )
-            }
-          >
-            <option value="default">Orden habitual</option>
-            <option value="name-desc">Nombre (Z-A)</option>
-          </select>
-        </div>
-      )}
-
       {/* LISTADO */}
 
-      {visibleExercises.length === 0 ? (
-        <p className="exercise-empty">
+      {filteredExercises.length === 0 ? (
+        <p className="exercise-catalog-empty">
           {exercises.length === 0
             ? "No hay ejercicios disponibles."
             : "No se encontraron ejercicios con ese nombre."}
         </p>
       ) : (
-        <div className="my-wods-list exercise-catalog-list">
-          {visibleExercises.map((exercise) => (
-            <article
-              key={exercise.id}
-              className="my-wod-row exercise-catalog-row"
-            >
-              <div className="my-wod-content">
-                <h2>
-                  <span>{exercise.name}</span>
-                </h2>
+        <div className="exercise-catalog-grid">
+          {filteredExercises.map((exercise) => {
+            const category = categoryInfo[exercise.category] ?? {
+              label: exercise.category,
+              tone: "other" as const,
+            };
 
-                <div className="my-wod-meta">
-                  <span>{exercise.category}</span>
-                  <span>{exercise.measurementType}</span>
-                </div>
-              </div>
+            return (
+              <article key={exercise.id} className="exercise-catalog-card">
+                <h2 className="exercise-catalog-card-name">{exercise.name}</h2>
 
-              {isAuthenticated && (
-                <div className="my-wods-actions catalog-row-actions">
-                  <Link
-                    to={`/exercise-results/new?exerciseId=${exercise.id}`}
-                    className="my-wods-action catalog-register-action"
-                    aria-label={`Registrar resultado de ${exercise.name}`}
-                  >
-                    <span className="catalog-register-icon" aria-hidden="true">
-                      +
-                    </span>
-                    <span>Registrar</span>
-                  </Link>
+                <p
+                  className={`exercise-catalog-category exercise-catalog-category--${category.tone}`}
+                >
+                  <span
+                    className="exercise-catalog-dot"
+                    aria-hidden="true"
+                  />
+                  {category.label}
+                </p>
+
+                <div className="exercise-catalog-card-footer">
+                  <span className="exercise-catalog-measure">
+                    {measurementLabels[exercise.measurementType] ??
+                      exercise.measurementType}
+                  </span>
+
+                  {isAuthenticated && (
+                    <Link
+                      to={`/exercise-results/new?exerciseId=${exercise.id}`}
+                      className="catalog-register-action exercise-catalog-register"
+                      aria-label={`Registrar resultado de ${exercise.name}`}
+                    >
+                      <span
+                        className="catalog-register-icon"
+                        aria-hidden="true"
+                      >
+                        +
+                      </span>
+                      <span>Registrar</span>
+                    </Link>
+                  )}
                 </div>
-              )}
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
