@@ -2,9 +2,14 @@ import { useEffect, useState } from "react";
 
 import {
   deleteExerciseResult,
+  getExercisePersonalBests,
   getExerciseResults,
 } from "../../api/exerciseResultsApi";
-import { deleteWodResult, getWodResults } from "../../api/wodsResultsApi";
+import {
+  deleteWodResult,
+  getPersonalBests,
+  getWodResults,
+} from "../../api/wodsResultsApi";
 import { createSubmissionGuard } from "../../utils/submissionGuard";
 
 import type { ExerciseResultResponse } from "../../types/ExerciseResult";
@@ -69,6 +74,39 @@ export function useHistory() {
   const [deletingEntryKey, setDeletingEntryKey] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteGuard] = useState(createSubmissionGuard);
+  const [personalBestKeys, setPersonalBestKeys] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [personalBestsReloadKey, setPersonalBestsReloadKey] = useState(0);
+
+  // Récords vigentes para la insignia PR. Es información extra: si falla,
+  // el conjunto queda vacío y el Diario no muestra ningún error.
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([getExercisePersonalBests(), getPersonalBests()])
+      .then(([exerciseBests, wodBests]) => {
+        if (!active) {
+          return;
+        }
+
+        setPersonalBestKeys(
+          new Set([
+            ...exerciseBests.map((result) => `EXERCISE-${result.id}`),
+            ...wodBests.map((result) => `WOD-${result.id}`),
+          ]),
+        );
+      })
+      .catch(() => {
+        if (active) {
+          setPersonalBestKeys(new Set());
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [personalBestsReloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -170,6 +208,9 @@ export function useHistory() {
           data: current.data.filter((result) => result.id !== id),
         }));
       }
+
+      // El siguiente mejor resultado puede pasar a ser el récord vigente.
+      setPersonalBestsReloadKey((current) => current + 1);
     } catch {
       setDeleteError("No se pudo eliminar el resultado. Inténtalo de nuevo.");
     } finally {
@@ -235,6 +276,7 @@ export function useHistory() {
   return {
     entries,
     modeCounts,
+    personalBestKeys,
     mode,
     filters,
     appliedFilters,

@@ -11,16 +11,20 @@ const api = vi.hoisted(() => ({
   getExerciseResults: vi.fn(),
   deleteWodResult: vi.fn(),
   deleteExerciseResult: vi.fn(),
+  getExercisePersonalBests: vi.fn(),
+  getPersonalBests: vi.fn(),
 }));
 
 vi.mock("../../api/wodsResultsApi", () => ({
   getWodResults: api.getWodResults,
   deleteWodResult: api.deleteWodResult,
+  getPersonalBests: api.getPersonalBests,
 }));
 
 vi.mock("../../api/exerciseResultsApi", () => ({
   getExerciseResults: api.getExerciseResults,
   deleteExerciseResult: api.deleteExerciseResult,
+  getExercisePersonalBests: api.getExercisePersonalBests,
 }));
 
 import { useHistory } from "./useHistory";
@@ -87,6 +91,10 @@ beforeEach(() => {
   api.getExerciseResults.mockReset();
   api.deleteWodResult.mockReset();
   api.deleteExerciseResult.mockReset();
+  api.getExercisePersonalBests.mockReset();
+  api.getPersonalBests.mockReset();
+  api.getExercisePersonalBests.mockResolvedValue([]);
+  api.getPersonalBests.mockResolvedValue([]);
 
   api.getWodResults.mockResolvedValue([]);
   api.getExerciseResults.mockResolvedValue([]);
@@ -617,5 +625,92 @@ describe("useHistory modeCounts", () => {
       WODS: 1,
       EXERCISES: 2,
     });
+  });
+});
+
+describe("useHistory personal best keys", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("exposes EXERCISE-<id> and WOD-<id> keys from both record APIs", async () => {
+    api.getExercisePersonalBests.mockResolvedValue([createExerciseResult(7)]);
+    api.getPersonalBests.mockResolvedValue([createWodResult(3)]);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.personalBestKeys.size).toBe(2);
+    });
+
+    expect(result.current.personalBestKeys.has("EXERCISE-7")).toBe(true);
+    expect(result.current.personalBestKeys.has("WOD-3")).toBe(true);
+  });
+
+  it("leaves the set empty without errors when a record API fails", async () => {
+    api.getExercisePersonalBests.mockRejectedValue(new Error("down"));
+    api.getPersonalBests.mockResolvedValue([createWodResult(3)]);
+    api.getWodResults.mockResolvedValue([createWodResult(3)]);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.wodLoading).toBe(false);
+      expect(api.getExercisePersonalBests).toHaveBeenCalled();
+    });
+
+    expect(result.current.personalBestKeys.size).toBe(0);
+    expect(result.current.wodError).toBeNull();
+    expect(result.current.exerciseError).toBeNull();
+    expect(result.current.deleteError).toBeNull();
+    expect(result.current.entries).toHaveLength(1);
+  });
+
+  it("reloads the records after a successful delete", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    api.getWodResults.mockResolvedValue([createWodResult(1)]);
+    api.deleteWodResult.mockResolvedValue(undefined);
+    api.getPersonalBests
+      .mockResolvedValueOnce([createWodResult(1)])
+      .mockResolvedValueOnce([]);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.personalBestKeys.has("WOD-1")).toBe(true);
+    });
+
+    await act(async () => {
+      await result.current.onDeleteEntry(result.current.entries[0]);
+    });
+
+    await waitFor(() => {
+      expect(api.getPersonalBests).toHaveBeenCalledTimes(2);
+      expect(result.current.personalBestKeys.size).toBe(0);
+    });
+  });
+
+  it("does not reload the records when the delete fails or is cancelled", async () => {
+    api.getWodResults.mockResolvedValue([createWodResult(1)]);
+    api.deleteWodResult.mockRejectedValue(new Error("boom"));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.wodLoading).toBe(false);
+    });
+
+    await act(async () => {
+      await result.current.onDeleteEntry(result.current.entries[0]);
+    });
+
+    confirm.mockReturnValue(false);
+
+    await act(async () => {
+      await result.current.onDeleteEntry(result.current.entries[0]);
+    });
+
+    expect(api.getPersonalBests).toHaveBeenCalledTimes(1);
   });
 });

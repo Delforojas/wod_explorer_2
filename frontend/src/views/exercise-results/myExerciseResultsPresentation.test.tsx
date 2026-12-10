@@ -313,7 +313,10 @@ describe("personal bests (Benchmarks tab) presentation", () => {
     expect(markup).toContain("personal-best-type--amrap");
     expect(markup).toContain("2:05");
     expect(markup).toContain("7 rondas + 3 reps");
-    expect(markup).toContain("Mejor marca");
+    // «Mejor marca» se sustituyó por la insignia común «PR» (#283).
+    expect(markup).toContain('aria-label="Récord personal"');
+    expect(markup).toContain(">PR</span>");
+    expect(markup).not.toContain("Mejor marca");
     expect(markup).not.toContain("Versión ID");
     expect(markup).not.toContain("Una marca derivada por versión y modalidad.");
   });

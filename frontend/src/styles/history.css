@@ -781,6 +781,33 @@
   color: #a1a1aa;
 }
 
+/* Insignia PR (PersonalBestBadge): píldora ámbar y tarjeta con borde y brillo
+   ámbar suaves, los mismos valores que las tarjetas de Récords. */
+
+.history-page .exercise-result-personal-best,
+.personal-bests-page .exercise-result-personal-best {
+  flex: none;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-color: rgb(251 191 36 / 45%);
+  border-radius: 999px;
+  background: rgb(251 191 36 / 14%);
+  color: #fbbf24;
+}
+
+.history-page .history-entry-heading {
+  width: 100%;
+}
+
+.history-page .history-entry-heading .exercise-result-personal-best {
+  margin-left: auto;
+}
+
+.history-page .history-entry--pr {
+  border-color: rgb(251 191 36 / 35%);
+  box-shadow: 0 0 24px rgb(251 191 36 / 8%);
+}
+
 .history-entry-footer {
   display: flex;
   align-items: center;
@@ -901,6 +928,10 @@
   .history-page .history-entry:hover {
     border-color: #3f3f46;
     transform: translateY(-3px);
+  }
+
+  .history-page .history-entry--pr:hover {
+    border-color: rgb(251 191 36 / 55%);
   }
 }
 
@@ -1099,30 +1130,6 @@
   border-top: 1px solid #232327;
   color: #a1a1aa;
   font-size: 13px;
-}
-
-.personal-best-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 4px 10px;
-  border: 1px solid rgb(251 191 36 / 45%);
-  border-radius: 999px;
-  background: rgb(251 191 36 / 14%);
-  color: #fbbf24;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.personal-best-badge svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
 }
 
 .personal-bests-empty {

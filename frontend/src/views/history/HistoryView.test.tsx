@@ -51,6 +51,7 @@ function renderView(overrides: Partial<HistoryViewProps> = {}, pathname = "/hist
   const props: HistoryViewProps = {
     entries,
     modeCounts: { ALL: 2, WODS: 1, EXERCISES: 1 },
+    personalBestKeys: new Set<string>(),
     mode: "ALL",
     filters: { from: "", to: "" },
     appliedFilters: { from: "", to: "" },
@@ -237,6 +238,37 @@ describe("history view", () => {
     expect(markup).not.toContain("history-entry-time");
   });
 
+  it("marks the current records with the PR badge and amber card", () => {
+    const markup = renderView({
+      personalBestKeys: new Set(["WOD-1", "EXERCISE-4"]),
+    });
+
+    expect(markup.match(/aria-label="Récord personal"/g)).toHaveLength(2);
+    expect(markup.match(/>PR<\/span>/g)).toHaveLength(2);
+    expect(markup).toContain("history-entry history-entry--wod history-entry--pr");
+    expect(markup).toContain(
+      "history-entry history-entry--exercise history-entry--pr",
+    );
+  });
+
+  it("marks only the cards whose key is a current record", () => {
+    const markup = renderView({ personalBestKeys: new Set(["EXERCISE-4"]) });
+
+    expect(markup.match(/aria-label="Récord personal"/g)).toHaveLength(1);
+    expect(markup).toContain(
+      "history-entry history-entry--exercise history-entry--pr",
+    );
+    expect(markup).not.toContain("history-entry--wod history-entry--pr");
+    expect(markup).toContain('class="history-entry history-entry--wod"');
+  });
+
+  it("shows no PR badge without records", () => {
+    const markup = renderView();
+
+    expect(markup).not.toContain("Récord personal");
+    expect(markup).not.toContain("history-entry--pr");
+  });
+
   it("filters by type with the shared pills, colored dots and counters", () => {
     const markup = renderView({
       modeCounts: { ALL: 7, WODS: 3, EXERCISES: 4 },
@@ -342,6 +374,7 @@ describe("history view", () => {
         <HistoryView
           entries={entries}
           modeCounts={{ ALL: 2, WODS: 1, EXERCISES: 1 }}
+          personalBestKeys={new Set<string>()}
           mode="ALL"
           filters={{ from: "", to: "" }}
           appliedFilters={{ from: "", to: "" }}
@@ -379,6 +412,7 @@ describe("history view", () => {
         <HistoryView
           entries={entries}
           modeCounts={{ ALL: 2, WODS: 1, EXERCISES: 1 }}
+          personalBestKeys={new Set<string>()}
           mode="ALL"
           filters={{ from: "", to: "" }}
           appliedFilters={{ from: "", to: "" }}
