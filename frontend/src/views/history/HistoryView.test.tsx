@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import HistoryView from "./HistoryView";
 import type { HistoryViewProps } from "./HistoryView.Types";
@@ -45,7 +47,7 @@ const entries: HistoryViewProps["entries"] = [
   },
 ];
 
-function renderView(overrides: Partial<HistoryViewProps> = {}): string {
+function renderView(overrides: Partial<HistoryViewProps> = {}, pathname = "/history"): string {
   const props: HistoryViewProps = {
     entries,
     mode: "ALL",
@@ -69,11 +71,13 @@ function renderView(overrides: Partial<HistoryViewProps> = {}): string {
   };
 
   return renderToStaticMarkup(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[pathname]}>
       <HistoryView {...props} />
     </MemoryRouter>,
   );
 }
+
+afterEach(cleanup);
 
 describe("history view", () => {
   it("renders mixed WOD and exercise entries with explicit types", () => {
@@ -81,8 +85,8 @@ describe("history view", () => {
 
     expect(markup).toContain('class="exercise-results-page history-page"');
     expect(markup).toContain('class="exercise-results-container history-container"');
-    expect(markup).toContain('class="exercise-results-eyebrow"');
-    expect(markup).toContain('class="exercise-results-description"');
+    expect(markup).toContain('class="progress-eyebrow"');
+    expect(markup).toContain('class="progress-description"');
     expect(markup).toContain('class="exercise-results-mode-toggle"');
     expect(markup).toContain('class="exercise-results-mode-button"');
     expect(markup).toContain('aria-expanded="false"');
@@ -196,14 +200,22 @@ describe("history view", () => {
     expect(markup).toContain('tabindex="-1"');
   });
 
-  it("offers the register actions with the primary one for WODs", () => {
+  it("uses the common Progreso header with the Diario tab active", () => {
     const markup = renderView();
 
-    expect(markup).toContain('aria-label="Registrar actividad"');
-    expect(markup).toContain('href="/my-wod-results/new"');
-    expect(markup).toContain('href="/exercise-results/new"');
-    expect(markup).toContain("+ Registrar WOD");
-    expect(markup).toContain("+ Registrar ejercicio");
+    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).toContain("Todo lo que has entrenado, día a día.");
+    expect(markup).toContain("+ Registrar");
+    expect(markup).toContain('aria-label="Secciones de Progreso"');
+    expect(markup).toMatch(
+      /<a(?=[^>]*href="\/history")(?=[^>]*aria-current="page")[^>]*>/,
+    );
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).toContain('href="/my-exercise-results"');
+    expect(markup).toContain('href="/personal-bests"');
+    expect(markup).toContain(">Diario</span>");
+    expect(markup).toContain(">Récords</span>");
+    expect(markup).toContain(">Benchmarks</span>");
   });
 
   it("summarizes the visible entries by kind", () => {
@@ -255,7 +267,55 @@ describe("history view", () => {
       "Cada WOD y cada marca que registres aparecerá aquí, ordenada por día.",
     );
     expect(markup).toContain('class="history-empty"');
-    expect(markup.match(/href="\/my-wod-results\/new"/g)).toHaveLength(2);
-    expect(markup.match(/href="\/exercise-results\/new"/g)).toHaveLength(2);
+    expect(markup).toContain('href="/my-wod-results/new"');
+    expect(markup).toContain('href="/exercise-results/new"');
+  });
+
+  it("opens the + Registrar menu with both options and closes it with Escape", () => {
+    render(
+      <MemoryRouter initialEntries={["/history"]}>
+        <HistoryView
+          entries={entries}
+          mode="ALL"
+          filters={{ from: "", to: "" }}
+          appliedFilters={{ from: "", to: "" }}
+          dateFiltersOpen={false}
+          dateFiltersMounted={false}
+          wodLoading={false}
+          exerciseLoading={false}
+          wodError={null}
+          exerciseError={null}
+          onFilterChange={() => undefined}
+          onModeChange={() => undefined}
+          onToggleDateFilters={() => undefined}
+          onDateFiltersAnimationEnd={() => undefined}
+          onApplyFilters={() => undefined}
+          onClearFilters={() => undefined}
+          onRetryWods={() => undefined}
+          onRetryExercises={() => undefined}
+        />
+      </MemoryRouter>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "+ Registrar" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Resultado de WOD")).toBeNull();
+
+    fireEvent.click(trigger);
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      screen.getByText("Resultado de WOD").getAttribute("href"),
+    ).toBe("/my-wod-results/new");
+    expect(
+      screen.getByText("Marca de ejercicio").getAttribute("href"),
+    ).toBe("/exercise-results/new");
+    expect(document.activeElement).toBe(screen.getByText("Resultado de WOD"));
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Resultado de WOD")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

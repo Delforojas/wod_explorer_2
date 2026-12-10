@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ExerciseResponse } from "../../types/Exercise";
 import type { ExerciseResultResponse } from "../../types/ExerciseResult";
+import PersonalBestsView from "../personal-bests/PersonalBestsView";
+import type { WodResultResponse } from "../../types/WodResult";
 import MyExerciseResultsView from "./MyExerciseResultsView";
 import type { MyExerciseResultsViewProps } from "./MyExerciseResultsView.Types";
 
@@ -40,6 +42,7 @@ const results = [createResult(1, 10)];
 
 function renderView(
   overrides: Partial<MyExerciseResultsViewProps> = {},
+  pathname = "/my-exercise-results",
 ): string {
   const props: MyExerciseResultsViewProps = {
     results,
@@ -62,7 +65,7 @@ function renderView(
   };
 
   return renderToStaticMarkup(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[pathname]}>
       <MyExerciseResultsView {...props} />
     </MemoryRouter>,
   );
@@ -72,9 +75,12 @@ describe("my exercise results presentation", () => {
   it("renders the mode toggle, search input, and preserves registration", () => {
     const markup = renderView();
 
-    expect(markup).toContain("<h1>Benchmarks</h1>");
-    expect(markup).toContain("+ Add Score");
-    expect(markup).toContain('aria-label="Secciones de Benchmarks"');
+    // La cabecera propia y «+ Add Score» se sustituyen por la cabecera común
+    // de Progreso con «+ Registrar» (#279).
+    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).not.toContain("+ Add Score");
+    expect(markup).toContain("+ Registrar");
+    expect(markup).toContain('aria-label="Secciones de Progreso"');
     expect(markup).toContain('aria-label="Modo de Benchmarks"');
     expect(markup).toContain("Buscar ejercicio");
     expect(markup).toContain('type="search"');
@@ -86,7 +92,6 @@ describe("my exercise results presentation", () => {
     expect(markup).not.toContain(">Mejores marcas</button>");
     expect(markup).toContain('aria-pressed="true"');
     expect(markup).not.toContain("<select");
-    expect(markup).toContain('href="/exercise-results/new"');
     expect(markup).toContain('aria-label="Eliminar resultado de Back Squat"');
     expect(markup).not.toContain(">Eliminar</button>");
   });
@@ -247,5 +252,130 @@ describe("my exercise results presentation", () => {
     );
     expect(markup).not.toContain("Registrar mi primera marca");
     expect(markup).not.toContain('href="/exercises"');
+  });
+
+  it("shows the three Progreso tabs with Récords as the active one", () => {
+    const markup = renderView();
+
+    expect(markup).toContain("Tu mejor marca en cada ejercicio.");
+    expect(markup).toContain('href="/history"');
+    expect(markup).toContain('href="/personal-bests"');
+    expect(markup).toMatch(
+      /<a(?=[^>]*href="\/my-exercise-results")(?=[^>]*aria-current="page")[^>]*>/,
+    );
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).toContain(">Diario</span>");
+    expect(markup).toContain(">Récords</span>");
+    expect(markup).toContain(">Benchmarks</span>");
+  });
+});
+
+function createWodBest(
+  id: number,
+  wodName: string,
+  origin: WodResultResponse["origin"],
+  type: WodResultResponse["type"] = "FOR_TIME",
+): WodResultResponse {
+  return {
+    id,
+    wodId: id,
+    wodName,
+    origin,
+    wodVersionId: 900 + id,
+    type,
+    performedAt: "2026-01-10T10:00:00",
+    completed: true,
+    timeSeconds: 125,
+    progressRounds: null,
+    progressItemId: null,
+    progressReps: null,
+    progressDistanceM: null,
+    progressDurationSeconds: null,
+    amrapRounds: type === "AMRAP" ? 7 : null,
+    amrapExtraReps: type === "AMRAP" ? 3 : null,
+    createdAt: "2026-01-10T10:00:00",
+  };
+}
+
+function renderBests(
+  props: Partial<Parameters<typeof PersonalBestsView>[0]> = {},
+): string {
+  return renderToStaticMarkup(
+    <MemoryRouter initialEntries={["/personal-bests"]}>
+      <PersonalBestsView
+        results={[]}
+        loading={false}
+        error={null}
+        {...props}
+      />
+    </MemoryRouter>,
+  );
+}
+
+describe("personal bests (Benchmarks tab) presentation", () => {
+  it("shows the common header with the Benchmarks tab active", () => {
+    const markup = renderBests();
+
+    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).toContain(
+      "Tus mejores resultados en cada WOD. Repite y supérate.",
+    );
+    expect(markup).toMatch(
+      /<a(?=[^>]*href="\/personal-bests")(?=[^>]*aria-current="page")[^>]*>/,
+    );
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+
+  it("separates catalog benchmarks from own WODs and hides technical data", () => {
+    const markup = renderBests({
+      results: [
+        createWodBest(1, "Fran", "GENERIC"),
+        createWodBest(2, "Mi WOD", "PERSONAL", "AMRAP"),
+      ],
+    });
+
+    expect(markup).toContain("Benchmarks del catálogo");
+    expect(markup).toContain("Tus WODs");
+    expect(markup.indexOf("Fran")).toBeLessThan(markup.indexOf("Tus WODs"));
+    expect(markup.indexOf("Tus WODs")).toBeLessThan(markup.indexOf("Mi WOD"));
+    expect(markup).toContain("personal-best-type--for_time");
+    expect(markup).toContain("personal-best-type--amrap");
+    expect(markup).toContain("2:05");
+    expect(markup).toContain("7 rondas + 3 reps");
+    expect(markup).toContain("Mejor marca");
+    expect(markup).not.toContain("Versión ID");
+    expect(markup).not.toContain("Una marca derivada por versión y modalidad.");
+  });
+
+  it("omits a group without results", () => {
+    const markup = renderBests({
+      results: [createWodBest(1, "Fran", "GENERIC")],
+    });
+
+    expect(markup).toContain("Benchmarks del catálogo");
+    expect(markup).not.toContain("Tus WODs");
+  });
+
+  it("guides an empty state to explore or register a WOD", () => {
+    const markup = renderBests();
+
+    expect(markup).toContain(
+      "Todavía no tienes mejores marcas de WOD registradas.",
+    );
+    expect(markup).toContain("Elige un benchmark como Fran o Cindy");
+    expect(markup).toContain('href="/wods"');
+    expect(markup).toContain("Explorar WODs");
+    expect(markup).toContain('href="/my-wod-results/new"');
+    expect(markup).toContain("Registrar resultado de WOD");
+  });
+
+  it("keeps the loading and error messages with the header visible", () => {
+    const loading = renderBests({ loading: true });
+    const failed = renderBests({ error: "Fallo de red" });
+
+    expect(loading).toContain("Cargando tus mejores marcas...");
+    expect(loading).toContain("<h1>Progreso</h1>");
+    expect(failed).toContain('role="alert"');
+    expect(failed).toContain("Fallo de red");
   });
 });

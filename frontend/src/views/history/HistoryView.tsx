@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
+import { ProgressHeader } from "../../components/layout/NavigationLinks";
 import type { HistoryEntry, HistoryViewProps } from "./HistoryView.Types";
 import {
   formatExerciseResultDate,
@@ -142,28 +143,7 @@ function HistoryView({
   return (
     <section className="exercise-results-page history-page">
       <div className="exercise-results-container history-container">
-        <div className="history-hero">
-          <header className="exercise-results-header">
-            <p className="exercise-results-eyebrow">Registro personal</p>
-            <h1>Historial</h1>
-            <p className="exercise-results-description">
-              Todo lo que has entrenado, en orden. Filtra por tipo o por
-              fechas.
-            </p>
-          </header>
-
-          <nav className="history-actions" aria-label="Registrar actividad">
-            <Link
-              to="/my-wod-results/new"
-              className="history-action history-action--primary"
-            >
-              + Registrar WOD
-            </Link>
-            <Link to="/exercise-results/new" className="history-action">
-              + Registrar ejercicio
-            </Link>
-          </nav>
-        </div>
+        <ProgressHeader description="Todo lo que has entrenado, día a día." />
 
         {!loading && entries.length > 0 && (
           <div className="history-summary">
