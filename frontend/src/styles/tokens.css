@@ -30,6 +30,8 @@
   --color-warning-500: #eab308;
   --color-info-500: #0ea5e9;
   --color-bg: #000000;
+  --color-header-bg: #0b0b0c;
+  --color-footer-bg: #080a0c;
   --color-bg-raised: var(--color-background-100);
   --color-surface: var(--color-card-100);
   --color-surface-raised: var(--color-background-soft-200);
