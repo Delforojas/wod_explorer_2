@@ -441,10 +441,582 @@
   }
 }
 
+/* ==========================================
+   BENCHMARKS — PANEL DE PROGRESO
+   Todo anidado bajo .benchmarks-page: Historial (que comparte
+   .exercise-results-page) no cambia.
+========================================== */
+
+.exercise-results-page.benchmarks-page {
+  align-items: stretch;
+  padding: var(--space-6) 0 110px;
+}
+
+.benchmarks-page .exercise-results-container {
+  align-items: stretch;
+  gap: var(--space-5);
+  padding-inline: var(--space-4);
+  box-sizing: border-box;
+}
+
+.benchmarks-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Cabecera y acción principal */
+
+.benchmarks-top {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.benchmarks-page .exercise-results-header {
+  margin: 0;
+  padding: 0;
+
+  text-align: left;
+}
+
+.benchmarks-page .exercise-results-eyebrow {
+  margin: 0 0 var(--space-2);
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.benchmarks-page .exercise-results-header h1 {
+  margin: 0 0 var(--space-2);
+
+  color: #f5f5f4;
+
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.benchmarks-page .exercise-results-description {
+  max-width: 520px;
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.benchmarks-page .exercise-results-navigation {
+  justify-content: flex-start;
+
+  padding: 0;
+}
+
+/* En móvil y tablet el botón principal ocupa todo el ancho. */
+
+.benchmarks-page .exercise-results-nav-link {
+  flex: 1;
+}
+
+.benchmarks-page .exercise-results-nav-action,
+.benchmarks-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  box-sizing: border-box;
+
+  border: 1px solid var(--color-orange-500);
+  border-radius: 999px;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.benchmarks-page .exercise-results-nav-link:focus-visible,
+.benchmarks-page .exercise-results-mode-button:focus-visible,
+.benchmarks-page .exercise-results-search-clear:focus-visible,
+.benchmarks-page .exercise-results-retry:focus-visible,
+.benchmarks-cta:focus-visible,
+.benchmarks-empty-link:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
+}
+
+/* Resumen de progreso */
+
+.benchmarks-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  margin: 0;
+}
+
+.benchmarks-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+
+  min-width: 0;
+  margin: 0;
+  padding: 14px 12px;
+  box-sizing: border-box;
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+}
+
+.benchmarks-stat dt {
+  color: #a1a1aa;
+
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.benchmarks-stat dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.benchmarks-stat--records svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+
+  fill: none;
+  stroke: #fbbf24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* Barra de herramientas: modo + búsqueda */
+
+.benchmarks-toolbar {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.benchmarks-page .exercise-results-mode-toggle {
+  width: 100%;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+
+  background: #141416;
+}
+
+.benchmarks-page .exercise-results-mode-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 0 var(--space-4);
+
+  border-radius: 999px;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+}
+
+.benchmarks-page .exercise-results-mode-button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.benchmarks-page .exercise-results-mode-button[aria-pressed="true"] {
+  border-color: rgb(255 107 0 / 45%);
+
+  background: rgb(255 107 0 / 18%);
+  color: #ffffff;
+}
+
+.benchmarks-page .exercise-results-filter {
+  width: 100%;
+  min-width: 0;
+}
+
+.benchmarks-page .exercise-results-search-control input {
+  min-height: 48px;
+  padding: 0 48px;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 14px;
+
+  background: #141416;
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.benchmarks-page .exercise-results-search-control input:focus-visible {
+  border-color: var(--color-orange-500);
+  box-shadow: 0 0 0 3px rgb(255 107 0 / 20%);
+}
+
+.benchmarks-page .exercise-results-search-clear {
+  right: 2px;
+
+  width: 44px;
+  height: 44px;
+}
+
+/* Tarjetas de marca */
+
+.benchmarks-page .exercise-results-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  padding: 0;
+}
+
+.benchmarks-page .exercise-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+}
+
+.benchmarks-page .exercise-result-card:hover,
+.benchmarks-page .exercise-result-card:focus-within {
+  background: #141416;
+}
+
+.benchmarks-page .exercise-result-card-header h2,
+.benchmarks-page .exercise-result-card:hover .exercise-result-card-header h2,
+.benchmarks-page
+  .exercise-result-card:focus-within
+  .exercise-result-card-header
+  h2 {
+  color: #d4d4d8;
+
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.benchmarks-page .exercise-result-card > .result-value {
+  margin-top: 0;
+
+  color: #ffffff;
+
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.benchmarks-page .exercise-result-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+
+  border-top: 1px solid #232327;
+}
+
+.benchmarks-page .exercise-result-card-footer .resource-meta {
+  color: #a1a1aa;
+
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Récord personal destacado */
+
+.benchmarks-page .exercise-result-personal-best {
+  min-height: 28px;
+  padding: 4px 10px;
+
+  border-color: rgb(251 191 36 / 45%);
+  border-radius: 999px;
+
+  background: rgb(251 191 36 / 14%);
+  color: #fbbf24;
+}
+
+.benchmarks-page .exercise-result-card:has(.exercise-result-personal-best) {
+  border-color: rgb(251 191 36 / 35%);
+
+  box-shadow: 0 0 24px rgb(251 191 36 / 8%);
+}
+
+/* Estados: vacío guiado, búsqueda sin resultados, carga y error */
+
+.benchmarks-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+
+  padding: var(--space-8) var(--space-5);
+  box-sizing: border-box;
+
+  border: 1px dashed #2a2a2e;
+  border-radius: 24px;
+
+  background: #141416;
+  text-align: center;
+}
+
+.benchmarks-empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 64px;
+  height: 64px;
+
+  border-radius: 50%;
+
+  background: rgb(255 107 0 / 14%);
+  color: var(--color-orange-500);
+}
+
+.benchmarks-empty-icon svg {
+  width: 30px;
+  height: 30px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.benchmarks-empty-title {
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.benchmarks-empty-text {
+  max-width: 480px;
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.benchmarks-cta {
+  align-self: stretch;
+}
+
+.benchmarks-empty-link {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 44px;
+
+  color: var(--color-accent-teal);
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.benchmarks-page .exercise-results-empty,
+.benchmarks-page .exercise-results-error,
+.benchmarks-page .exercise-results-loading {
+  padding: var(--space-5);
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+  color: #a1a1aa;
+}
+
+.benchmarks-page .exercise-results-error {
+  color: #fca5a5;
+}
+
+.benchmarks-page .exercise-results-retry {
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+
+  background: transparent;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .benchmarks-page .exercise-results-nav-action:hover,
+  .benchmarks-cta:hover {
+    border-color: var(--color-orange-500);
+
+    background: var(--color-orange-500);
+    box-shadow: 0 8px 24px rgb(255 107 0 / 35%);
+  }
+
+  .benchmarks-page .exercise-results-retry:hover {
+    border-color: var(--color-accent-teal);
+  }
+
+  .benchmarks-page .exercise-result-card {
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .benchmarks-page .exercise-result-card:hover {
+    border-color: #3f3f46;
+    transform: translateY(-3px);
+  }
+
+  .benchmarks-page .exercise-result-card:has(.exercise-result-personal-best):hover {
+    border-color: rgb(251 191 36 / 55%);
+  }
+}
+
+@media (min-width: 400px) {
+  .benchmarks-stats {
+    gap: 12px;
+  }
+
+  .benchmarks-stat {
+    padding: 16px;
+  }
+
+  .benchmarks-stat dd {
+    font-size: 30px;
+  }
+}
+
+@media (min-width: 600px) {
+  .benchmarks-page .exercise-results-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .benchmarks-empty {
+    padding: 40px var(--space-8);
+  }
+
+  .benchmarks-cta {
+    align-self: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .exercise-results-page.benchmarks-page {
+    padding: var(--space-8) var(--space-6) 110px;
+  }
+
+  .benchmarks-page .exercise-results-container {
+    gap: var(--space-6);
+    padding-inline: 0;
+  }
+
+  .benchmarks-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .benchmarks-page .exercise-results-header h1 {
+    font-size: 52px;
+  }
+
+  .benchmarks-page .exercise-results-navigation {
+    width: auto;
+  }
+
+  .benchmarks-page .exercise-results-nav-link {
+    flex: 0 0 auto;
+  }
+
+  .benchmarks-stat dd {
+    font-size: 32px;
+  }
+
+  .benchmarks-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .benchmarks-page .exercise-results-mode-toggle {
+    width: auto;
+  }
+
+  .benchmarks-page .exercise-results-filter {
+    flex: 1;
+    max-width: 420px;
+  }
+
+  .benchmarks-page .exercise-results-list {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+}
+
 /* MOVIMIENTO REDUCIDO */
 
 @media (prefers-reduced-motion: reduce) {
-  .exercise-results-nav-link {
+  .exercise-results-nav-link,
+  .benchmarks-page .exercise-result-card {
     transition: none;
+  }
+
+  .benchmarks-page .exercise-result-card:hover {
+    transform: none;
   }
 }
