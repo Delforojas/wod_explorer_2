@@ -17,7 +17,7 @@
       rgba(206, 121, 24, 0.14),
       transparent 55%
     ),
-    #080a0c;
+    var(--color-footer-bg);
 
   color: var(--color-foreground);
 

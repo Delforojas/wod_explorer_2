@@ -182,14 +182,14 @@ function PulsarGridBackground() {
        * IMPORTANTE:
        *
        * El ancho corresponde al contenido principal.
-       * La altura corresponde únicamente al viewport.
+       * La altura corresponde a la capa CSS estable del canvas.
        *
        * No utilizamos bounds.height porque en
        * Ejercicios puede superar los 30.000 px.
        */
 
       const nextWidth = Math.max(1, bounds.width);
-      const nextHeight = Math.max(1, window.innerHeight);
+      const nextHeight = Math.max(1, canvas.getBoundingClientRect().height);
 
       /*
        * Mantener el Canvas alineado con .app-main.

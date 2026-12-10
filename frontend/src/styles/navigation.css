@@ -23,7 +23,7 @@
   padding-left: env(safe-area-inset-left);
 
   border-bottom: 1px solid #1f1f23;
-  background: #0b0b0c;
+  background: var(--color-header-bg);
 }
 
 .navbar-header {

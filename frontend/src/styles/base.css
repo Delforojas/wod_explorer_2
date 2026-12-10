@@ -5,7 +5,11 @@
 }
 
 html {
-  background: var(--color-bg);
+  background: linear-gradient(
+    to bottom,
+    var(--color-header-bg) 0 50%,
+    var(--color-footer-bg) 50% 100%
+  );
 }
 
 body {
