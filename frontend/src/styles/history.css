@@ -261,6 +261,12 @@
     box-shadow 180ms ease;
 }
 
+@media (max-width: 899px) {
+  .history-filter-field input {
+    font-size: 16px;
+  }
+}
+
 .history-filter-field input[type="date"] {
   color-scheme: dark;
 }

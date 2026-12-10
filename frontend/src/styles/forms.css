@@ -7,6 +7,8 @@ textarea {
   padding: var(--space-3);
   background: var(--color-input-background);
   color: var(--color-text);
+  /* iOS Safari amplía la página al enfocar campos con menos de 16 px. */
+  font-size: max(16px, 1rem);
 }
 
 textarea {
@@ -201,6 +203,19 @@ textarea:focus-visible {
     border-color 180ms ease,
     background-color 180ms ease,
     box-shadow 180ms ease;
+}
+
+@media (max-width: 899px) {
+  .for-time-result-field input,
+  .for-time-result-field select,
+  .wod-configuration-field input,
+  .wod-configuration-field select,
+  .wod-exercise-card-field input,
+  .wod-exercise-card-field select,
+  .wod-register-form-field input,
+  .wod-register-form-field select {
+    font-size: 16px;
+  }
 }
 
 .for-time-result-field select,
