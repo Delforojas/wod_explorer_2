@@ -478,8 +478,10 @@
   line-height: 1.5;
 }
 
+/* En móvil el dock ya tiene el «+» central para registrar. */
 .progress-register {
   position: relative;
+  display: none;
 }
 
 .progress-register-button {
@@ -618,6 +620,10 @@
     font-size: 52px;
   }
 
+  .progress-register {
+    display: block;
+  }
+
   .progress-register-button {
     width: auto;
   }
@@ -733,54 +739,11 @@
   stroke-width: 2;
 }
 
-/* Barra de herramientas: modo + búsqueda */
+/* Barra de herramientas: búsqueda */
 
 .benchmarks-toolbar {
   display: grid;
   gap: var(--space-3);
-}
-
-.benchmarks-page .exercise-results-mode-toggle {
-  width: 100%;
-
-  border: 1px solid #2a2a2e;
-  border-radius: 999px;
-
-  background: #141416;
-}
-
-.benchmarks-page .exercise-results-mode-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-
-  padding: 0 var(--space-4);
-
-  border-radius: 999px;
-
-  color: #a1a1aa;
-
-  font-size: 14px;
-}
-
-.benchmarks-page .exercise-results-mode-button svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
-.benchmarks-page .exercise-results-mode-button[aria-pressed="true"] {
-  border-color: rgb(255 107 0 / 45%);
-
-  background: rgb(255 107 0 / 18%);
-  color: #ffffff;
 }
 
 .benchmarks-page .exercise-results-filter {
@@ -1080,10 +1043,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-  }
-
-  .benchmarks-page .exercise-results-mode-toggle {
-    width: auto;
   }
 
   .benchmarks-page .exercise-results-filter {

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { getExerciseResults } from "../../api/exerciseResultsApi";
-import { getWodResults } from "../../api/wodsResultsApi";
+import {
+  deleteExerciseResult,
+  getExerciseResults,
+} from "../../api/exerciseResultsApi";
+import { deleteWodResult, getWodResults } from "../../api/wodsResultsApi";
+import { createSubmissionGuard } from "../../utils/submissionGuard";
 
 import type { ExerciseResultResponse } from "../../types/ExerciseResult";
 import type { WodResultResponse } from "../../types/WodResult";
@@ -9,7 +13,11 @@ import {
   filterHistoryEntries,
   normalizeHistoryResults,
 } from "../history/historyPresentation";
-import type { HistoryFilterValues, HistoryMode } from "../history/HistoryView.Types";
+import type {
+  HistoryEntry,
+  HistoryFilterValues,
+  HistoryMode,
+} from "../history/HistoryView.Types";
 
 const initialFilters: HistoryFilterValues = {
   from: "",
@@ -58,6 +66,9 @@ export function useHistory() {
     useState<HistoryFilterValues>(initialFilters);
   const [dateFiltersOpen, setDateFiltersOpen] = useState(false);
   const [dateFiltersMounted, setDateFiltersMounted] = useState(false);
+  const [deletingEntryKey, setDeletingEntryKey] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteGuard] = useState(createSubmissionGuard);
 
   useEffect(() => {
     let active = true;
@@ -126,6 +137,47 @@ export function useHistory() {
       });
   }
 
+  async function handleDeleteEntry(entry: HistoryEntry) {
+    if (deletingEntryKey !== null) {
+      return;
+    }
+
+    if (!deleteGuard.tryAcquire()) {
+      return;
+    }
+
+    if (!window.confirm("¿Quieres eliminar este resultado?")) {
+      deleteGuard.release();
+      return;
+    }
+
+    const { id } = entry.result;
+
+    setDeleteError(null);
+    setDeletingEntryKey(`${entry.kind}-${id}`);
+
+    try {
+      if (entry.kind === "WOD") {
+        await deleteWodResult(id);
+        setWodState((current) => ({
+          ...current,
+          data: current.data.filter((result) => result.id !== id),
+        }));
+      } else {
+        await deleteExerciseResult(id);
+        setExerciseState((current) => ({
+          ...current,
+          data: current.data.filter((result) => result.id !== id),
+        }));
+      }
+    } catch {
+      setDeleteError("No se pudo eliminar el resultado. Inténtalo de nuevo.");
+    } finally {
+      deleteGuard.release();
+      setDeletingEntryKey(null);
+    }
+  }
+
   function handleModeChange(nextMode: HistoryMode) {
     setMode(nextMode);
   }
@@ -185,6 +237,9 @@ export function useHistory() {
     exerciseLoading: exerciseState.loading,
     wodError: wodState.error,
     exerciseError: exerciseState.error,
+    deletingEntryKey,
+    deleteError,
+    onDeleteEntry: handleDeleteEntry,
     onFilterChange: handleFilterChange,
     onModeChange: handleModeChange,
     onToggleDateFilters: toggleDateFilters,

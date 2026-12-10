@@ -72,7 +72,7 @@ function renderView(
 }
 
 describe("my exercise results presentation", () => {
-  it("renders the mode toggle, search input, and preserves registration", () => {
+  it("renders the search input and the records without an internal mode selector", () => {
     const markup = renderView();
 
     // La cabecera propia y «+ Add Score» se sustituyen por la cabecera común
@@ -81,82 +81,58 @@ describe("my exercise results presentation", () => {
     expect(markup).not.toContain("+ Add Score");
     expect(markup).toContain("+ Registrar");
     expect(markup).toContain('aria-label="Secciones de Progreso"');
-    expect(markup).toContain('aria-label="Modo de Benchmarks"');
     expect(markup).toContain("Buscar ejercicio");
     expect(markup).toContain('type="search"');
     expect(markup).toContain('placeholder="Buscar ejercicio..."');
     expect(markup).toContain("exercise-results-search-icon");
-    expect(markup).toContain("All Scores");
-    expect(markup).toContain("Personal Records");
-    expect(markup).not.toContain(">Todas las marcas</button>");
-    expect(markup).not.toContain(">Mejores marcas</button>");
-    expect(markup).toContain('aria-pressed="true"');
+    // El selector «All Scores / Personal Records» se eliminó a propósito (#280):
+    // Récords muestra solo récords.
+    expect(markup).not.toContain("All Scores");
+    expect(markup).not.toContain("Personal Records");
+    expect(markup).not.toContain('aria-label="Modo de Benchmarks"');
+    expect(markup).not.toContain("exercise-results-mode-toggle");
     expect(markup).not.toContain("<select");
     expect(markup).toContain('aria-label="Eliminar resultado de Back Squat"');
     expect(markup).not.toContain(">Eliminar</button>");
   });
 
-  it("renders loading, error with recovery, and empty states", () => {
-    const loadingMarkup = renderView({ resultsLoading: true });
+  it("renders loading, error with recovery, and empty states of the records", () => {
+    const loadingMarkup = renderView({ personalBestsLoading: true });
     const errorMarkup = renderView({
-      resultsError: "No se pudieron cargar tus marcas",
-    });
-    const emptyMarkup = renderView({ results: [] });
-
-    expect(loadingMarkup).toContain("Cargando tus marcas...");
-    expect(errorMarkup).toContain("No se pudieron cargar tus marcas");
-    expect(errorMarkup).toContain("Reintentar");
-    expect(emptyMarkup).toContain("Todavía no has registrado ninguna marca.");
-  });
-
-  it("keeps the personal-bests state independent from the history state", () => {
-    const historyMarkup = renderView({
-      resultsError: "No se pudieron cargar tus marcas",
-      personalBestsError: null,
-    });
-    const personalBestsMarkup = renderView({
-      mode: "best",
-      resultsError: null,
       personalBestsError: "No se pudieron cargar tus mejores marcas",
     });
+    const emptyMarkup = renderView({ personalBests: [] });
 
-    expect(historyMarkup).toContain("No se pudieron cargar tus marcas");
-    expect(historyMarkup).not.toContain("No se pudieron cargar tus mejores marcas");
-    expect(personalBestsMarkup).toContain("No se pudieron cargar tus mejores marcas");
-    expect(personalBestsMarkup).not.toContain("No se pudieron cargar tus marcas");
+    expect(loadingMarkup).toContain("Cargando tus mejores marcas...");
+    expect(errorMarkup).toContain("No se pudieron cargar tus mejores marcas");
+    expect(errorMarkup).toContain("Reintentar");
+    expect(emptyMarkup).toContain(
+      "Todavía no tienes mejores marcas calculables.",
+    );
   });
 
-  it("uses independent loading messages for each mode", () => {
-    const historyMarkup = renderView({ resultsLoading: true });
-    const personalBestsMarkup = renderView({
-      mode: "best",
-      personalBestsLoading: true,
+  it("ignores the results state for the list and uses the records state only", () => {
+    const markup = renderView({
+      resultsError: "No se pudieron cargar tus marcas",
+      mode: "all",
     });
 
-    expect(historyMarkup).toContain("Cargando tus marcas...");
-    expect(personalBestsMarkup).toContain("Cargando tus mejores marcas...");
+    expect(markup).not.toContain("No se pudieron cargar tus marcas");
+    expect(markup).toContain("Back Squat");
+    expect(renderView({ resultsLoading: true })).not.toContain(
+      "Cargando tus marcas...",
+    );
   });
 
-  it("shows backend-selected personal bests in both modes", () => {
-    const allMarkup = renderView({ results, personalBests: results });
-    const bestMarkup = renderView({
-      mode: "best",
-      results: [],
-      personalBests: results,
-    });
+  it("always paints the personal bests with PR badge and delete button, whatever the mode prop", () => {
+    for (const mode of ["all", "best"] as const) {
+      const markup = renderView({ mode, results: [], personalBests: results });
 
-    expect(allMarkup).toContain('aria-label="Récord personal"');
-    expect(bestMarkup).toContain('aria-label="Récord personal"');
-  });
-
-  it("renders the same delete action in All Scores and Personal Records", () => {
-    const allMarkup = renderView({ mode: "all" });
-    const bestMarkup = renderView({ mode: "best" });
-
-    expect(allMarkup).toContain('aria-label="Eliminar resultado de Back Squat"');
-    expect(bestMarkup).toContain('aria-label="Eliminar resultado de Back Squat"');
-    expect(allMarkup).toContain("delete-icon-button");
-    expect(bestMarkup).toContain("delete-icon-button");
+      expect(markup).toContain(">PR</span>");
+      expect(markup).toContain('aria-label="Récord personal"');
+      expect(markup).toContain('aria-label="Eliminar resultado de Back Squat"');
+      expect(markup).toContain("delete-icon-button");
+    }
   });
 
   it("communicates a delete error without replacing the current list", () => {
@@ -173,24 +149,6 @@ describe("my exercise results presentation", () => {
     expect(markup).toContain('aria-label="Eliminando..."');
     expect(markup).toContain('aria-busy="true"');
     expect(markup).toContain("disabled");
-  });
-
-  it("shows PR in the initial all-results mode without switching tabs", () => {
-    const markup = renderView({
-      mode: "all",
-      results,
-      personalBests: results,
-    });
-
-    expect(markup).toContain(">PR</span>");
-    expect(markup).toContain('aria-label="Récord personal"');
-  });
-
-  it("exposes an empty state for a mode without personal bests", () => {
-    const markup = renderView({ results, personalBests: [] });
-
-    expect(markup).toContain("All Scores");
-    expect(markup).toContain("Personal Records");
   });
 
   it("marks the section with benchmarks-page so Historial keeps its own styles", () => {
@@ -228,30 +186,20 @@ describe("my exercise results presentation", () => {
     );
   });
 
-  it("guides the first mark from the All Scores empty state", () => {
+  it("guides the first record from the empty state with a call to action", () => {
     const markup = renderView({ results: [], personalBests: [] });
 
-    expect(markup).toContain("Todavía no has registrado ninguna marca.");
+    expect(markup).toContain("Todavía no tienes mejores marcas calculables.");
     expect(markup).toContain('role="status"');
-    expect(markup).toContain("Registrar mi primera marca");
+    expect(markup).toContain(
+      "Registra una marca y aquí verás tu mejor resultado en cada ejercicio.",
+    );
+    expect(markup).toContain("+ Registrar mi primera marca");
     expect(markup).toContain('href="/exercise-results/new"');
-    expect(markup).toContain("Ver ejercicios");
-    expect(markup).toContain('href="/exercises"');
   });
 
-  it("explains the Personal Records empty state without a duplicate call to action", () => {
-    const markup = renderView({
-      mode: "best",
-      results: [],
-      personalBests: [],
-    });
-
-    expect(markup).toContain("Todavía no tienes mejores marcas calculables.");
-    expect(markup).toContain(
-      "Registra marcas y tus mejores resultados aparecerán aquí.",
-    );
-    expect(markup).not.toContain("Registrar mi primera marca");
-    expect(markup).not.toContain('href="/exercises"');
+  it("does not show the first-record call to action when records exist", () => {
+    expect(renderView()).not.toContain("Registrar mi primera marca");
   });
 
   it("shows the three Progreso tabs with Récords as the active one", () => {

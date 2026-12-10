@@ -7,7 +7,6 @@ import type { MyExerciseResultsViewProps } from "./MyExerciseResultsView.Types";
 
 import ExerciseResultsList from "./components/ExerciseResultsList";
 import { filterExerciseResults } from "./exerciseResultsFilter";
-import { getResultsForMode } from "./exerciseResultsMode";
 
 function TrophyIcon() {
   return (
@@ -21,14 +20,11 @@ function MyExerciseResultsView({
   results,
   personalBests,
   exercises,
-  mode,
   resultsLoading,
   personalBestsLoading,
   resultsError,
   personalBestsError,
   exercisesError,
-  onModeChange,
-  onRetryResults,
   onRetryPersonalBests,
   onRetryExercises,
   deleteError,
@@ -36,13 +32,10 @@ function MyExerciseResultsView({
   onDelete,
 }: MyExerciseResultsViewProps) {
   const [search, setSearch] = useState("");
-  const activeResults = getResultsForMode(results, personalBests, mode);
-  const visibleResults = filterExerciseResults(activeResults, exercises, search);
+  // Récords muestra siempre los récords personales; `results` solo alimenta
+  // el resumen.
+  const visibleResults = filterExerciseResults(personalBests, exercises, search);
   const personalBestIds = new Set(personalBests.map((result) => result.id));
-  const activeLoading = mode === "best" ? personalBestsLoading : resultsLoading;
-  const activeError = mode === "best" ? personalBestsError : resultsError;
-  const activeErrorRetry =
-    mode === "best" ? onRetryPersonalBests : onRetryResults;
 
   // Resumen de progreso: solo presentación, calculado con las props.
   const showSummary =
@@ -86,33 +79,9 @@ function MyExerciseResultsView({
           </dl>
         )}
 
-        {/* HERRAMIENTAS: MODO + BÚSQUEDA */}
+        {/* BÚSQUEDA */}
 
         <div className="benchmarks-toolbar">
-          <div
-            className="exercise-results-mode-toggle"
-            role="group"
-            aria-label="Modo de Benchmarks"
-          >
-            <button
-              type="button"
-              className="exercise-results-mode-button"
-              aria-pressed={mode === "all"}
-              onClick={() => onModeChange("all")}
-            >
-              All Scores
-            </button>
-            <button
-              type="button"
-              className="exercise-results-mode-button"
-              aria-pressed={mode === "best"}
-              onClick={() => onModeChange("best")}
-            >
-              <TrophyIcon />
-              Personal Records
-            </button>
-          </div>
-
           <div className="exercise-results-filter">
             <label
               className="benchmarks-sr-only"
@@ -176,27 +145,25 @@ function MyExerciseResultsView({
           </p>
         )}
 
-        {activeLoading ? (
+        {personalBestsLoading ? (
           <p className="exercise-results-loading" role="status">
-            {mode === "best"
-              ? "Cargando tus mejores marcas..."
-              : "Cargando tus marcas..."}
+            Cargando tus mejores marcas...
           </p>
-        ) : activeError ? (
+        ) : personalBestsError ? (
           <div className="exercise-results-state">
             <p className="exercise-results-error" role="alert">
-              {activeError}
+              {personalBestsError}
             </p>
             <button
               className="exercise-results-retry"
               type="button"
-              onClick={activeErrorRetry}
+              onClick={onRetryPersonalBests}
             >
               Reintentar
             </button>
           </div>
         ) : visibleResults.length === 0 ? (
-          activeResults.length === 0 ? (
+          personalBests.length === 0 ? (
             <div className="benchmarks-empty">
               <span className="benchmarks-empty-icon" aria-hidden="true">
                 <TrophyIcon />
@@ -207,31 +174,17 @@ function MyExerciseResultsView({
                 role="status"
                 aria-live="polite"
               >
-                {mode === "best"
-                  ? "Todavía no tienes mejores marcas calculables."
-                  : "Todavía no has registrado ninguna marca."}
+                Todavía no tienes mejores marcas calculables.
               </p>
 
               <p className="benchmarks-empty-text">
-                {mode === "best"
-                  ? "Registra marcas y tus mejores resultados aparecerán aquí."
-                  : "Registra tu primera marca —peso, repeticiones, tiempo o distancia— y aquí verás tu evolución y tus récords personales."}
+                Registra una marca y aquí verás tu mejor resultado en cada
+                ejercicio.
               </p>
 
-              {mode !== "best" && (
-                <>
-                  <Link
-                    to="/exercise-results/new"
-                    className="benchmarks-cta"
-                  >
-                    + Registrar mi primera marca
-                  </Link>
-
-                  <Link to="/exercises" className="benchmarks-empty-link">
-                    Ver ejercicios →
-                  </Link>
-                </>
-              )}
+              <Link to="/exercise-results/new" className="benchmarks-cta">
+                + Registrar mi primera marca
+              </Link>
             </div>
           ) : (
             <p

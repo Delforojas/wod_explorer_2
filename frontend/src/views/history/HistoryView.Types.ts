@@ -29,6 +29,9 @@ export interface HistoryViewProps {
   exerciseLoading: boolean;
   wodError: string | null;
   exerciseError: string | null;
+  deletingEntryKey: string | null;
+  deleteError: string | null;
+  onDeleteEntry: (entry: HistoryEntry) => void;
   onFilterChange: (
     field: keyof HistoryFilterValues,
     value: string,
