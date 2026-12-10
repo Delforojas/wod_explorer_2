@@ -134,6 +134,12 @@
     box-shadow 180ms ease;
 }
 
+@media (max-width: 899px) {
+  .exercise-results-search-control input {
+    font-size: 16px;
+  }
+}
+
 .exercise-results-search-control input::placeholder {
   color: var(--color-text-muted);
 }
