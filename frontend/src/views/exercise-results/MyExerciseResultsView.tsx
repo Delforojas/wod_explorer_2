@@ -1,11 +1,19 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 import type { MyExerciseResultsViewProps } from "./MyExerciseResultsView.Types";
 
 import ExerciseResultsList from "./components/ExerciseResultsList";
 import { filterExerciseResults } from "./exerciseResultsFilter";
 import { getResultsForMode } from "./exerciseResultsMode";
+
+function TrophyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />
+    </svg>
+  );
+}
 
 function MyExerciseResultsView({
   results,
@@ -34,94 +42,137 @@ function MyExerciseResultsView({
   const activeErrorRetry =
     mode === "best" ? onRetryPersonalBests : onRetryResults;
 
+  // Resumen de progreso: solo presentación, calculado con las props.
+  const showSummary =
+    !resultsLoading &&
+    !personalBestsLoading &&
+    !resultsError &&
+    !personalBestsError &&
+    results.length > 0;
+  const workedExercises = new Set(results.map((result) => result.exerciseId))
+    .size;
+
   return (
-    <section className="exercise-results-page">
+    <section className="exercise-results-page benchmarks-page">
       <div className="exercise-results-container">
 
-        {/* ENCABEZADO */}
+        {/* ENCABEZADO Y ACCIÓN PRINCIPAL */}
 
-        <header className="exercise-results-header">
-          <p className="exercise-results-eyebrow">
-            Seguimiento personal
-          </p>
+        <div className="benchmarks-top">
+          <header className="exercise-results-header benchmarks-header">
+            <p className="exercise-results-eyebrow">
+              Seguimiento personal
+            </p>
 
-          <h1>Benchmarks</h1>
+            <h1>Benchmarks</h1>
 
-          <p className="exercise-results-description">
-            Registra tus resultados, consulta tus marcas y sigue tus progresos.
-          </p>
-        </header>
+            <p className="exercise-results-description">
+              Tus marcas en cada ejercicio y tus récords personales, en un solo
+              sitio.
+            </p>
+          </header>
 
-        {/* NAVEGACIÓN SECUNDARIA */}
-
-        <nav
-          className="exercise-results-navigation"
-          aria-label="Secciones de Benchmarks"
-        >
-          <NavLink
-            to="/exercise-results/new"
-            className="exercise-results-nav-link exercise-results-nav-action"
+          <nav
+            className="exercise-results-navigation"
+            aria-label="Secciones de Benchmarks"
           >
-            + Add Score
-          </NavLink>
-        </nav>
-
-        <div
-          className="exercise-results-mode-toggle"
-          role="group"
-          aria-label="Modo de Benchmarks"
-        >
-          <button
-            type="button"
-            className="exercise-results-mode-button"
-            aria-pressed={mode === "all"}
-            onClick={() => onModeChange("all")}
-          >
-            All Scores
-          </button>
-          <button
-            type="button"
-            className="exercise-results-mode-button"
-            aria-pressed={mode === "best"}
-            onClick={() => onModeChange("best")}
-          >
-            Personal Records
-          </button>
+            <NavLink
+              to="/exercise-results/new"
+              className="exercise-results-nav-link exercise-results-nav-action"
+            >
+              + Add Score
+            </NavLink>
+          </nav>
         </div>
 
-        <div className="exercise-results-filter">
-          <label htmlFor="exercise-results-exercise-filter">
-            Buscar ejercicio
-          </label>
-          <div className="exercise-results-search-control">
-            <span className="exercise-results-search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <circle cx="11" cy="11" r="6" />
-                <path d="m16 16 4 4" />
-              </svg>
-            </span>
+        {/* RESUMEN DE PROGRESO */}
 
-            <input
-              id="exercise-results-exercise-filter"
-              type="search"
-              placeholder="Buscar ejercicio..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              autoComplete="off"
-            />
+        {showSummary && (
+          <dl className="benchmarks-stats">
+            <div className="benchmarks-stat">
+              <dt>Marcas registradas</dt>
+              <dd>{results.length}</dd>
+            </div>
 
-            {search.length > 0 && (
-              <button
-                type="button"
-                className="exercise-results-search-clear"
-                aria-label="Limpiar búsqueda de ejercicio"
-                onClick={() => setSearch("")}
-              >
-                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                  <path d="m7 7 10 10M17 7 7 17" />
+            <div className="benchmarks-stat benchmarks-stat--records">
+              <dt>Récords personales</dt>
+              <dd>
+                <TrophyIcon />
+                {personalBests.length}
+              </dd>
+            </div>
+
+            <div className="benchmarks-stat">
+              <dt>Ejercicios trabajados</dt>
+              <dd>{workedExercises}</dd>
+            </div>
+          </dl>
+        )}
+
+        {/* HERRAMIENTAS: MODO + BÚSQUEDA */}
+
+        <div className="benchmarks-toolbar">
+          <div
+            className="exercise-results-mode-toggle"
+            role="group"
+            aria-label="Modo de Benchmarks"
+          >
+            <button
+              type="button"
+              className="exercise-results-mode-button"
+              aria-pressed={mode === "all"}
+              onClick={() => onModeChange("all")}
+            >
+              All Scores
+            </button>
+            <button
+              type="button"
+              className="exercise-results-mode-button"
+              aria-pressed={mode === "best"}
+              onClick={() => onModeChange("best")}
+            >
+              <TrophyIcon />
+              Personal Records
+            </button>
+          </div>
+
+          <div className="exercise-results-filter">
+            <label
+              className="benchmarks-sr-only"
+              htmlFor="exercise-results-exercise-filter"
+            >
+              Buscar ejercicio
+            </label>
+            <div className="exercise-results-search-control">
+              <span className="exercise-results-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="m16 16 4 4" />
                 </svg>
-              </button>
-            )}
+              </span>
+
+              <input
+                id="exercise-results-exercise-filter"
+                type="search"
+                placeholder="Buscar ejercicio..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                autoComplete="off"
+              />
+
+              {search.length > 0 && (
+                <button
+                  type="button"
+                  className="exercise-results-search-clear"
+                  aria-label="Limpiar búsqueda de ejercicio"
+                  onClick={() => setSearch("")}
+                >
+                  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="m7 7 10 10M17 7 7 17" />
+                  </svg>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -168,13 +219,52 @@ function MyExerciseResultsView({
             </button>
           </div>
         ) : visibleResults.length === 0 ? (
-          <p className="exercise-results-empty" role="status" aria-live="polite">
-            {activeResults.length === 0
-              ? mode === "best"
-                ? "Todavía no tienes mejores marcas calculables."
-                : "Todavía no has registrado ninguna marca."
-              : `No se encontraron marcas para "${search.trim()}".`}
-          </p>
+          activeResults.length === 0 ? (
+            <div className="benchmarks-empty">
+              <span className="benchmarks-empty-icon" aria-hidden="true">
+                <TrophyIcon />
+              </span>
+
+              <p
+                className="benchmarks-empty-title"
+                role="status"
+                aria-live="polite"
+              >
+                {mode === "best"
+                  ? "Todavía no tienes mejores marcas calculables."
+                  : "Todavía no has registrado ninguna marca."}
+              </p>
+
+              <p className="benchmarks-empty-text">
+                {mode === "best"
+                  ? "Registra marcas y tus mejores resultados aparecerán aquí."
+                  : "Registra tu primera marca —peso, repeticiones, tiempo o distancia— y aquí verás tu evolución y tus récords personales."}
+              </p>
+
+              {mode !== "best" && (
+                <>
+                  <Link
+                    to="/exercise-results/new"
+                    className="benchmarks-cta"
+                  >
+                    + Registrar mi primera marca
+                  </Link>
+
+                  <Link to="/exercises" className="benchmarks-empty-link">
+                    Ver ejercicios →
+                  </Link>
+                </>
+              )}
+            </div>
+          ) : (
+            <p
+              className="exercise-results-empty"
+              role="status"
+              aria-live="polite"
+            >
+              {`No se encontraron marcas para "${search.trim()}".`}
+            </p>
+          )
         ) : (
           <ExerciseResultsList
             results={visibleResults}

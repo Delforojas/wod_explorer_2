@@ -187,4 +187,65 @@ describe("my exercise results presentation", () => {
     expect(markup).toContain("All Scores");
     expect(markup).toContain("Personal Records");
   });
+
+  it("marks the section with benchmarks-page so Historial keeps its own styles", () => {
+    const markup = renderView();
+
+    expect(markup).toContain(
+      '<section class="exercise-results-page benchmarks-page">',
+    );
+    expect(markup).toContain('class="benchmarks-sr-only"');
+  });
+
+  it("shows the progress summary with counts derived from the props", () => {
+    const markup = renderView({
+      results: [createResult(1, 10), createResult(2, 10), createResult(3, 20)],
+      personalBests: [createResult(1, 10), createResult(3, 20)],
+    });
+
+    expect(markup).toContain("<dt>Marcas registradas</dt><dd>3</dd>");
+    expect(markup).toMatch(/<dt>Récords personales<\/dt><dd><svg[^>]*>.*<\/svg>2<\/dd>/);
+    expect(markup).toContain("<dt>Ejercicios trabajados</dt><dd>2</dd>");
+  });
+
+  it("hides the summary while loading, on error and without results", () => {
+    expect(renderView({ resultsLoading: true })).not.toContain(
+      "Marcas registradas",
+    );
+    expect(renderView({ personalBestsLoading: true })).not.toContain(
+      "Marcas registradas",
+    );
+    expect(renderView({ resultsError: "Fallo" })).not.toContain(
+      "Marcas registradas",
+    );
+    expect(renderView({ results: [], personalBests: [] })).not.toContain(
+      "Marcas registradas",
+    );
+  });
+
+  it("guides the first mark from the All Scores empty state", () => {
+    const markup = renderView({ results: [], personalBests: [] });
+
+    expect(markup).toContain("Todavía no has registrado ninguna marca.");
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain("Registrar mi primera marca");
+    expect(markup).toContain('href="/exercise-results/new"');
+    expect(markup).toContain("Ver ejercicios");
+    expect(markup).toContain('href="/exercises"');
+  });
+
+  it("explains the Personal Records empty state without a duplicate call to action", () => {
+    const markup = renderView({
+      mode: "best",
+      results: [],
+      personalBests: [],
+    });
+
+    expect(markup).toContain("Todavía no tienes mejores marcas calculables.");
+    expect(markup).toContain(
+      "Registra marcas y tus mejores resultados aparecerán aquí.",
+    );
+    expect(markup).not.toContain("Registrar mi primera marca");
+    expect(markup).not.toContain('href="/exercises"');
+  });
 });
