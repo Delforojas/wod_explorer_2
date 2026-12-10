@@ -220,14 +220,21 @@ export function useHistory() {
     setDateFiltersOpen(false);
   }
 
-  const entries = filterHistoryEntries(
-    normalizeHistoryResults(wodState.data, exerciseState.data),
-    mode,
-    appliedFilters,
-  );
+  const allEntries = normalizeHistoryResults(wodState.data, exerciseState.data);
+  const entries = filterHistoryEntries(allEntries, mode, appliedFilters);
+
+  // Recuentos por tipo: respetan las fechas aplicadas, no el tipo elegido.
+  const datedEntries = filterHistoryEntries(allEntries, "ALL", appliedFilters);
+  const wodCount = datedEntries.filter((entry) => entry.kind === "WOD").length;
+  const modeCounts: Record<HistoryMode, number> = {
+    ALL: datedEntries.length,
+    WODS: wodCount,
+    EXERCISES: datedEntries.length - wodCount,
+  };
 
   return {
     entries,
+    modeCounts,
     mode,
     filters,
     appliedFilters,

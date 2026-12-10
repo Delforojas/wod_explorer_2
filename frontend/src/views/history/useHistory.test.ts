@@ -541,3 +541,81 @@ describe("useHistory delete", () => {
     expect(result.current.entries).toHaveLength(1);
   });
 });
+
+describe("useHistory modeCounts", () => {
+  it("counts entries by type respecting the applied dates, not the selected type", async () => {
+    api.getWodResults.mockResolvedValue([
+      createWodResult(1),
+      createWodResult(2, { performedAt: "2026-02-10T10:00:00" }),
+    ]);
+    api.getExerciseResults.mockResolvedValue([
+      createExerciseResult(3),
+      createExerciseResult(4, { performedAt: "2026-02-11T10:00:00" }),
+      createExerciseResult(5, { performedAt: "2026-02-12T10:00:00" }),
+    ]);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.wodLoading).toBe(false);
+      expect(result.current.exerciseLoading).toBe(false);
+    });
+
+    expect(result.current.modeCounts).toEqual({
+      ALL: 5,
+      WODS: 2,
+      EXERCISES: 3,
+    });
+
+    act(() => {
+      result.current.onModeChange("WODS");
+    });
+
+    expect(result.current.entries).toHaveLength(2);
+    expect(result.current.modeCounts).toEqual({
+      ALL: 5,
+      WODS: 2,
+      EXERCISES: 3,
+    });
+  });
+
+  it("applies the date range to the counters", async () => {
+    const wods = [
+      createWodResult(1),
+      createWodResult(2, { performedAt: "2026-02-10T10:00:00" }),
+    ];
+    const exercises = [
+      createExerciseResult(3),
+      createExerciseResult(4, { performedAt: "2026-02-11T10:00:00" }),
+      createExerciseResult(5, { performedAt: "2026-02-12T10:00:00" }),
+    ];
+    api.getWodResults.mockResolvedValue(wods);
+    api.getExerciseResults.mockResolvedValue(exercises);
+
+    const { result } = renderHook(() => useHistory());
+
+    await waitFor(() => {
+      expect(result.current.wodLoading).toBe(false);
+    });
+
+    act(() => {
+      result.current.onFilterChange("from", "2026-02-01");
+    });
+    act(() => {
+      result.current.onApplyFilters();
+    });
+
+    await waitFor(() => {
+      expect(result.current.wodLoading).toBe(false);
+      expect(result.current.exerciseLoading).toBe(false);
+    });
+
+    // El mock devuelve los mismos datos: el filtro de fechas local descarta
+    // los resultados de enero.
+    expect(result.current.modeCounts).toEqual({
+      ALL: 3,
+      WODS: 1,
+      EXERCISES: 2,
+    });
+  });
+});

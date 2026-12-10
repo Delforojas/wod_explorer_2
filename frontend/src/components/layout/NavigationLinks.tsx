@@ -191,7 +191,9 @@ export function ProgressHeader({ description }: { description: string }) {
       <header className="progress-header">
         <div className="progress-heading">
           <p className="progress-eyebrow">Tu progreso</p>
-          <h1>Progreso</h1>
+          <h1>
+            Tu <span>progreso.</span>
+          </h1>
           <p className="progress-description">{description}</p>
         </div>
 

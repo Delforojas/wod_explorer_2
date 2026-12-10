@@ -50,6 +50,7 @@ const entries: HistoryViewProps["entries"] = [
 function renderView(overrides: Partial<HistoryViewProps> = {}, pathname = "/history"): string {
   const props: HistoryViewProps = {
     entries,
+    modeCounts: { ALL: 2, WODS: 1, EXERCISES: 1 },
     mode: "ALL",
     filters: { from: "", to: "" },
     appliedFilters: { from: "", to: "" },
@@ -90,8 +91,11 @@ describe("history view", () => {
     expect(markup).toContain('class="exercise-results-container history-container"');
     expect(markup).toContain('class="progress-eyebrow"');
     expect(markup).toContain('class="progress-description"');
-    expect(markup).toContain('class="exercise-results-mode-toggle"');
-    expect(markup).toContain('class="exercise-results-mode-button"');
+    // El control segmentado del filtro se sustituyó por las píldoras comunes
+    // de filtros (#281).
+    expect(markup).toContain('class="wod-filter"');
+    expect(markup).toContain('class="wod-filter-option"');
+    expect(markup).not.toContain("exercise-results-mode-toggle");
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain("Todas las fechas");
     expect(markup).toContain("Filtrar por fecha");
@@ -206,7 +210,7 @@ describe("history view", () => {
   it("uses the common Progreso header with the Diario tab active", () => {
     const markup = renderView();
 
-    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).toContain("<h1>Tu <span>progreso.</span></h1>");
     expect(markup).toContain("Todo lo que has entrenado, día a día.");
     expect(markup).toContain("+ Registrar");
     expect(markup).toContain('aria-label="Secciones de Progreso"');
@@ -221,17 +225,31 @@ describe("history view", () => {
     expect(markup).toContain(">Benchmarks</span>");
   });
 
-  it("summarizes the visible entries by kind", () => {
+  it("filters by type with the shared pills, colored dots and counters", () => {
+    const markup = renderView({
+      modeCounts: { ALL: 7, WODS: 3, EXERCISES: 4 },
+    });
+
+    expect(markup).toContain('aria-label="Tipo de actividad"');
+    expect(markup).toContain("wod-filter-dot wod-filter-dot--all");
+    expect(markup).toContain("wod-filter-dot wod-filter-dot--wod");
+    expect(markup).toContain("wod-filter-dot wod-filter-dot--exercise");
+    expect(markup).toContain('<span class="wod-filter-label">Todos</span>');
+    expect(markup).toContain('<span class="wod-filter-count">7</span>');
+    expect(markup).toContain('<span class="wod-filter-count">3</span>');
+    expect(markup).toContain('<span class="wod-filter-count">4</span>');
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(renderView({ mode: "WODS" })).toMatch(
+      /aria-pressed="true"[^>]*><span[^>]*wod-filter-dot--wod/,
+    );
+  });
+
+  it("does not repeat the count in a separate summary", () => {
     const markup = renderView();
 
-    expect(markup).toContain("<dt>Resultados</dt><dd>2</dd>");
-    expect(markup).toMatch(/<dt>WODs<\/dt><dd><span[^>]*><\/span>1<\/dd>/);
-    expect(markup).toMatch(/<dt>Ejercicios<\/dt><dd><span[^>]*><\/span>1<\/dd>/);
-    expect(markup).toContain("Según los filtros activos");
-    expect(renderView({ entries: [] })).not.toContain("<dt>Resultados</dt>");
-    expect(
-      renderView({ wodLoading: true, exerciseLoading: true, entries: [] }),
-    ).not.toContain("<dt>Resultados</dt>");
+    expect(markup).not.toContain("history-stats");
+    expect(markup).not.toContain("<dt>Resultados</dt>");
+    expect(markup).not.toContain("Según los filtros activos");
   });
 
   it("paints entries as cards grouped by day with kind modifiers", () => {
@@ -311,6 +329,7 @@ describe("history view", () => {
       <MemoryRouter initialEntries={["/history"]}>
         <HistoryView
           entries={entries}
+          modeCounts={{ ALL: 2, WODS: 1, EXERCISES: 1 }}
           mode="ALL"
           filters={{ from: "", to: "" }}
           appliedFilters={{ from: "", to: "" }}
@@ -347,6 +366,7 @@ describe("history view", () => {
       <MemoryRouter initialEntries={["/history"]}>
         <HistoryView
           entries={entries}
+          modeCounts={{ ALL: 2, WODS: 1, EXERCISES: 1 }}
           mode="ALL"
           filters={{ from: "", to: "" }}
           appliedFilters={{ from: "", to: "" }}

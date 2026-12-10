@@ -96,6 +96,7 @@ function ClockIcon() {
 
 function HistoryView({
   entries,
+  modeCounts,
   mode,
   filters,
   appliedFilters,
@@ -126,8 +127,6 @@ function HistoryView({
   const invalidDateRange = isHistoryDateRangeInvalid(filters);
   const hasActiveDateFilter = Boolean(appliedFilters.from || appliedFilters.to);
   const dayGroups = groupEntriesByDay(entries);
-  const wodCount = entries.filter((entry) => entry.kind === "WOD").length;
-  const exerciseCount = entries.length - wodCount;
   const dateFilterChipLabel = appliedFilters.from && appliedFilters.to
     ? `${appliedFilters.from} - ${appliedFilters.to}`
     : appliedFilters.from
@@ -149,62 +148,28 @@ function HistoryView({
       <div className="exercise-results-container history-container">
         <ProgressHeader description="Todo lo que has entrenado, día a día." />
 
-        {!loading && entries.length > 0 && (
-          <div className="history-summary">
-            <dl className="history-stats">
-              <div className="history-stat">
-                <dt>Resultados</dt>
-                <dd>{entries.length}</dd>
-              </div>
-
-              <div className="history-stat">
-                <dt>WODs</dt>
-                <dd>
-                  <span
-                    className="history-dot history-dot--wod"
-                    aria-hidden="true"
-                  />
-                  {wodCount}
-                </dd>
-              </div>
-
-              <div className="history-stat">
-                <dt>Ejercicios</dt>
-                <dd>
-                  <span
-                    className="history-dot history-dot--exercise"
-                    aria-hidden="true"
-                  />
-                  {exerciseCount}
-                </dd>
-              </div>
-            </dl>
-
-            <p className="history-stats-note">Según los filtros activos</p>
-          </div>
-        )}
-
         <div className="history-toolbar">
-          <div
-            className="exercise-results-mode-toggle"
-            role="group"
-            aria-label="Tipo de actividad"
-          >
+          <div className="wod-filter" role="group" aria-label="Tipo de actividad">
             {(
               [
-                ["ALL", "Todos"],
-                ["WODS", "WODs"],
-                ["EXERCISES", "Ejercicios"],
+                ["ALL", "Todos", "all"],
+                ["WODS", "WODs", "wod"],
+                ["EXERCISES", "Ejercicios", "exercise"],
               ] as const
-            ).map(([value, label]) => (
+            ).map(([value, label, tone]) => (
               <button
-                className="exercise-results-mode-button"
+                className="wod-filter-option"
                 key={value}
                 type="button"
                 aria-pressed={mode === value}
                 onClick={() => onModeChange(value)}
               >
-                {label}
+                <span
+                  className={`wod-filter-dot wod-filter-dot--${tone}`}
+                  aria-hidden="true"
+                />
+                <span className="wod-filter-label">{label}</span>
+                <span className="wod-filter-count">{modeCounts[value]}</span>
               </button>
             ))}
           </div>
