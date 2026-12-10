@@ -120,6 +120,17 @@ describe("history presentation", () => {
     ).toEqual([1, 3]);
   });
 
+  it("uses the singular for a single repetition", () => {
+    expect(
+      getExerciseResultLines(
+        createExerciseResult(1, "WEIGHT", { weightKg: 120, reps: 1 }),
+      ),
+    ).toEqual(["120 kg × 1 rep"]);
+    expect(
+      getExerciseResultLines(createExerciseResult(2, "REPS", { reps: 1 })),
+    ).toEqual(["1 rep"]);
+  });
+
   it("detects an invalid date range", () => {
     expect(
       isHistoryDateRangeInvalid({ from: "2026-02-01", to: "2026-01-01" }),

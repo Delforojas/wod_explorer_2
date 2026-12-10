@@ -225,6 +225,18 @@ describe("history view", () => {
     expect(markup).toContain(">Benchmarks</span>");
   });
 
+  it("shows the shared short date footer on every card", () => {
+    const markup = renderView();
+
+    expect(markup.match(/<time class="progress-date"/g)).toHaveLength(2);
+    expect(markup).toContain('dateTime="2026-01-10T10:00:00"');
+    expect(markup).toContain('dateTime="2026-01-09T10:00:00"');
+    expect(markup).toMatch(/<time class="progress-date"[^>]*title="[^"]+"/);
+    expect(markup).toContain("10 ene · 10:00");
+    expect(markup).toContain("9 ene · 10:00");
+    expect(markup).not.toContain("history-entry-time");
+  });
+
   it("filters by type with the shared pills, colored dots and counters", () => {
     const markup = renderView({
       modeCounts: { ALL: 7, WODS: 3, EXERCISES: 4 },
