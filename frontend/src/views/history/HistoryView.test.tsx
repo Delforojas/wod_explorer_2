@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import HistoryView from "./HistoryView";
@@ -67,7 +68,11 @@ function renderView(overrides: Partial<HistoryViewProps> = {}): string {
     ...overrides,
   };
 
-  return renderToStaticMarkup(<HistoryView {...props} />);
+  return renderToStaticMarkup(
+    <MemoryRouter>
+      <HistoryView {...props} />
+    </MemoryRouter>,
+  );
 }
 
 describe("history view", () => {
@@ -189,5 +194,68 @@ describe("history view", () => {
     expect(markup).toContain('id="history-from"');
     expect(markup).toContain('id="history-to"');
     expect(markup).toContain('tabindex="-1"');
+  });
+
+  it("offers the register actions with the primary one for WODs", () => {
+    const markup = renderView();
+
+    expect(markup).toContain('aria-label="Registrar actividad"');
+    expect(markup).toContain('href="/my-wod-results/new"');
+    expect(markup).toContain('href="/exercise-results/new"');
+    expect(markup).toContain("+ Registrar WOD");
+    expect(markup).toContain("+ Registrar ejercicio");
+  });
+
+  it("summarizes the visible entries by kind", () => {
+    const markup = renderView();
+
+    expect(markup).toContain("<dt>Resultados</dt><dd>2</dd>");
+    expect(markup).toMatch(/<dt>WODs<\/dt><dd><span[^>]*><\/span>1<\/dd>/);
+    expect(markup).toMatch(/<dt>Ejercicios<\/dt><dd><span[^>]*><\/span>1<\/dd>/);
+    expect(markup).toContain("Según los filtros activos");
+    expect(renderView({ entries: [] })).not.toContain("<dt>Resultados</dt>");
+    expect(
+      renderView({ wodLoading: true, exerciseLoading: true, entries: [] }),
+    ).not.toContain("<dt>Resultados</dt>");
+  });
+
+  it("paints entries as cards grouped by day with kind modifiers", () => {
+    const markup = renderView();
+
+    expect(markup).toContain("history-entry history-entry--wod");
+    expect(markup).toContain("history-entry history-entry--exercise");
+    expect(markup).toContain('class="history-day"');
+    expect(markup).toContain("aria-labelledby=");
+    // Dos días distintos: un encabezado por grupo.
+    expect(markup.match(/class="history-day"/g)).toHaveLength(2);
+  });
+
+  it("groups entries of the same day under one heading", () => {
+    const sameDay: HistoryViewProps["entries"] = [
+      entries[0],
+      {
+        ...entries[1],
+        result: {
+          ...(entries[1].result as { id: number }),
+          performedAt: "2026-01-10T18:00:00",
+        },
+      } as HistoryViewProps["entries"][number],
+    ];
+
+    expect(
+      renderView({ entries: sameDay }).match(/class="history-day"/g),
+    ).toHaveLength(1);
+  });
+
+  it("guides an empty history to registering a WOD or an exercise", () => {
+    const markup = renderView({ entries: [] });
+
+    expect(markup).toContain("Todavía no has registrado ningún resultado.");
+    expect(markup).toContain(
+      "Cada WOD y cada marca que registres aparecerá aquí, ordenada por día.",
+    );
+    expect(markup).toContain('class="history-empty"');
+    expect(markup.match(/href="\/my-wod-results\/new"/g)).toHaveLength(2);
+    expect(markup.match(/href="\/exercise-results\/new"/g)).toHaveLength(2);
   });
 });
