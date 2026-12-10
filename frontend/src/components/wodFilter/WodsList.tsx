@@ -40,6 +40,23 @@ function getWodCategoryBadge(category: WodAggregateResponse["category"]) {
   };
 }
 
+const MAX_VISIBLE_MOVEMENTS = 3;
+
+const categoryFilters = [
+  { value: null, label: "Todos", tone: "all" },
+  { value: "CROSSTRAINING", label: "Crosstraining", tone: "crosstraining" },
+  { value: "HYBRID", label: "Hybrid", tone: "hybrid" },
+] as const;
+
+function getWodMovements(composition: WodAggregateResponse["composition"]) {
+  const ordered = [...composition].sort((a, b) => a.position - b.position);
+
+  return {
+    visible: ordered.slice(0, MAX_VISIBLE_MOVEMENTS),
+    hidden: Math.max(ordered.length - MAX_VISIBLE_MOVEMENTS, 0),
+  };
+}
+
 function WodsList({ wods, onSelectWod }: WodsListProps) {
   const { isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,6 +69,22 @@ function WodsList({ wods, onSelectWod }: WodsListProps) {
   const filteredWods = useMemo(
     () => filterWods(wods, search, category),
     [category, search, wods],
+  );
+  const sortedWods = useMemo(
+    () =>
+      [...filteredWods].sort((first, second) =>
+        first.name.localeCompare(second.name, "es"),
+      ),
+    [filteredWods],
+  );
+  const categoryCounts = useMemo(
+    () => ({
+      all: wods.length,
+      CROSSTRAINING: wods.filter((wod) => wod.category === "CROSSTRAINING")
+        .length,
+      HYBRID: wods.filter((wod) => wod.category === "HYBRID").length,
+    }),
+    [wods],
   );
   const hasFilteredResults = filteredWods.length > 0;
   const shouldShowSearchClear = hasActiveFilters && hasFilteredResults;
@@ -68,94 +101,102 @@ function WodsList({ wods, onSelectWod }: WodsListProps) {
   }
 
   return (
-    <section className="wod-page">
-      <div className="wod-container">
+    <section className="wod-page wod-catalog-page">
+      <div className="wod-container wod-catalog-container">
         {/* ENCABEZADO */}
 
-        <header className="wod-header">
-          <h1>WODs</h1>
+        <header className="wod-catalog-header">
+          <p className="wod-catalog-eyebrow">Catálogo de WODs</p>
 
-          <p className="wod-description">
-            Explora distintos entrenamientos y encuentra el que te apetezca
-            hacer hoy.
+          <h1>
+            Encuentra tu próximo <span>WOD.</span>
+          </h1>
+
+          <p className="wod-catalog-subtitle">
+            Elige uno, entrénalo y guarda tu resultado.
           </p>
         </header>
 
-        {/* BUSCADOR */}
+        {/* BUSCADOR Y FILTRO */}
 
-        <div className="wod-search">
-          <label htmlFor="wod-search-input">Buscar WODs</label>
+        <div className="wod-catalog-toolbar">
+          <div className="wod-catalog-search">
+            <label className="wod-catalog-sr-only" htmlFor="wod-search-input">
+              Buscar WODs
+            </label>
 
-          <div className="catalog-search-control">
-            <span className="catalog-search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <circle cx="11" cy="11" r="6" />
-                <path d="m16 16 4 4" />
-              </svg>
-            </span>
-
-            <input
-              id="wod-search-input"
-              type="search"
-              placeholder="Buscar WOD..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape" && search.length > 0) {
-                  setSearch("");
-                }
-              }}
-              autoComplete="off"
-            />
-
-            {shouldShowSearchClear && (
-              <button
-                type="button"
-                className="catalog-search-clear"
-                aria-label="Limpiar búsqueda de WODs"
-                onClick={() => setSearch("")}
-              >
-                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                  <path d="m7 7 10 10M17 7 7 17" />
+            <div className="wod-catalog-search-control">
+              <span className="wod-catalog-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="m16 16 4 4" />
                 </svg>
-              </button>
+              </span>
+
+              <input
+                id="wod-search-input"
+                type="search"
+                placeholder="Fran, Cindy, Murph…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && search.length > 0) {
+                    setSearch("");
+                  }
+                }}
+                autoComplete="off"
+              />
+
+              {shouldShowSearchClear && (
+                <button
+                  type="button"
+                  className="wod-catalog-search-clear"
+                  aria-label="Limpiar búsqueda de WODs"
+                  onClick={() => setSearch("")}
+                >
+                  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="m7 7 10 10M17 7 7 17" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {search.length > 0 && (
+              <p className="wod-catalog-char-count">
+                {pluralizeCharacterCount(search.length)}
+              </p>
             )}
           </div>
 
-          {search.length > 0 && (
-            <p className="wod-search-char-count">
-              {pluralizeCharacterCount(search.length)}
-            </p>
-          )}
-        </div>
-
-        <div
-          className="exercise-results-mode-toggle"
-          role="group"
-          aria-label="Filtrar WODs por categoría"
-        >
-          {(
-            [
-              [null, "Todos"],
-              ["CROSSTRAINING", "CROSSTRAINING"],
-              ["HYBRID", "HYBRID"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              className="exercise-results-mode-button"
-              key={label}
-              type="button"
-              aria-pressed={category === value}
-              onClick={() => selectCategory(value)}
-            >
-              {label}
-            </button>
-          ))}
+          <div
+            className="wod-filter"
+            role="group"
+            aria-label="Filtrar WODs por categoría"
+          >
+            {categoryFilters.map(({ value, label, tone }) => (
+              <button
+                className="wod-filter-option"
+                key={label}
+                type="button"
+                aria-pressed={category === value}
+                onClick={() => selectCategory(value)}
+              >
+                <span
+                  className={`wod-filter-dot wod-filter-dot--${tone}`}
+                  aria-hidden="true"
+                />
+                <span className="wod-filter-label">{label}</span>
+                <span className="wod-filter-count">
+                  {categoryCounts[value ?? "all"]}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* CONTADOR */}
 
-        <p className="wod-count" role="status" aria-live="polite">
+        <p className="wod-catalog-count" role="status" aria-live="polite">
           {hasActiveFilters
             ? `${filteredWods.length} de ${pluralizeWod(wods.length)}`
             : `${pluralizeWod(wods.length)} disponible${
@@ -194,39 +235,63 @@ function WodsList({ wods, onSelectWod }: WodsListProps) {
             )}
           </div>
         ) : (
-          <div className="my-wods-list wod-catalog-list">
-            {filteredWods.map((wod) => {
+          <div className="wod-catalog-grid">
+            {sortedWods.map((wod) => {
               const categoryBadge = getWodCategoryBadge(wod.category);
+              const movements = getWodMovements(wod.composition);
 
               return (
-                <article className="my-wod-row wod-catalog-row" key={wod.id}>
-                  <div className="my-wod-content">
-                    <h2>{wod.name}</h2>
+                <article className="wod-catalog-card" key={wod.id}>
+                  <div className="wod-catalog-card-top">
+                    <span
+                      className={`wod-category-badge wod-category-badge--${categoryBadge.tone} wod-catalog-category`}
+                    >
+                      {categoryBadge.label}
+                    </span>
 
-                    <div className="my-wod-meta">
-                      <span>{formatWodType(wod.version.type)}</span>
-
-                      {wod.version.timeCapSeconds != null && (
-                        <span>
-                          {Math.floor(wod.version.timeCapSeconds / 60)} min
-                        </span>
-                      )}
-
-                      <span
-                        className={`wod-category-badge wod-category-badge--${categoryBadge.tone}`}
-                      >
-                        {categoryBadge.label}
-                      </span>
-                    </div>
+                    <span className="wod-catalog-type">
+                      {formatWodType(wod.version.type)}
+                    </span>
                   </div>
 
+                  <h2 className="wod-catalog-card-name">{wod.name}</h2>
+
+                  {wod.version.timeCapSeconds != null ? (
+                    <p className="wod-catalog-card-detail">
+                      {Math.floor(wod.version.timeCapSeconds / 60)} min
+                    </p>
+                  ) : (
+                    wod.version.rounds != null && (
+                      <p className="wod-catalog-card-detail">
+                        {wod.version.rounds}{" "}
+                        {wod.version.rounds === 1 ? "ronda" : "rondas"}
+                      </p>
+                    )
+                  )}
+
+                  {movements.visible.length > 0 && (
+                    <ul
+                      className="wod-catalog-movements"
+                      aria-label={`Movimientos de ${wod.name}`}
+                    >
+                      {movements.visible.map((movement) => (
+                        <li key={movement.id}>{movement.exerciseName}</li>
+                      ))}
+                      {movements.hidden > 0 && (
+                        <li className="wod-catalog-movements-more">
+                          +{movements.hidden}
+                        </li>
+                      )}
+                    </ul>
+                  )}
+
                   <div
-                    className="my-wods-actions catalog-row-actions"
+                    className="wod-catalog-card-footer"
                     role="group"
                     aria-label={`Acciones para ${wod.name}`}
                   >
                     <button
-                      className="my-wods-action my-wods-view-action"
+                      className="wod-catalog-view"
                       type="button"
                       onClick={() => onSelectWod(wod.id)}
                       aria-label={`Ver WOD ${wod.name}`}
@@ -237,7 +302,7 @@ function WodsList({ wods, onSelectWod }: WodsListProps) {
                     {isAuthenticated && (
                       <Link
                         to={`/my-wod-results/new?wodId=${wod.id}`}
-                        className="my-wods-action catalog-register-action"
+                        className="catalog-register-action wod-catalog-register"
                         aria-label={`Registrar resultado de ${wod.name}`}
                       >
                         <span

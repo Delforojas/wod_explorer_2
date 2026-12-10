@@ -127,8 +127,13 @@ describe("WodsList", () => {
 
   it("keeps public browsing available without exposing registration", () => {
     const markup = renderWodsList(false);
-    const morningEngineMarkup = markup.slice(markup.indexOf("Morning Engine"));
-    const hybridCircuitMarkup = markup.slice(markup.indexOf("Hybrid Circuit"));
+    const cards = markup.split('<article class="wod-catalog-card"').slice(1);
+    const morningEngineMarkup = cards.find((card) =>
+      card.includes("Morning Engine"),
+    ) as string;
+    const hybridCircuitMarkup = cards.find((card) =>
+      card.includes("Hybrid Circuit"),
+    ) as string;
 
     expect(markup).toContain("Morning Engine");
     expect(markup).toContain("For Time");
@@ -140,20 +145,26 @@ describe("WodsList", () => {
     expect(markup).toContain("wod-category-badge--neutral");
     expect(markup).toContain("SIN CATEGORÍA");
     expect(markup).toContain("15 min");
+    // Fila superior: categoría y tipo; después el nombre y el detalle.
+    expect(morningEngineMarkup.indexOf("CROSSTRAINING")).toBeLessThan(
+      morningEngineMarkup.indexOf("For Time"),
+    );
     expect(morningEngineMarkup.indexOf("For Time")).toBeLessThan(
+      morningEngineMarkup.indexOf("Morning Engine"),
+    );
+    expect(morningEngineMarkup.indexOf("Morning Engine")).toBeLessThan(
       morningEngineMarkup.indexOf("15 min"),
     );
-    expect(morningEngineMarkup.indexOf("15 min")).toBeLessThan(
-      morningEngineMarkup.indexOf("CROSSTRAINING"),
+    expect(hybridCircuitMarkup.indexOf("HYBRID")).toBeLessThan(
+      hybridCircuitMarkup.indexOf("AMRAP"),
     );
     expect(hybridCircuitMarkup.indexOf("AMRAP")).toBeLessThan(
       hybridCircuitMarkup.indexOf("20 min"),
     );
-    expect(hybridCircuitMarkup.indexOf("20 min")).toBeLessThan(
-      hybridCircuitMarkup.indexOf("HYBRID"),
-    );
     expect(markup).toContain("Ver WOD");
-    expect(markup).toContain("my-wod-row");
+    expect(markup).toContain("wod-catalog-card");
+    expect(markup).not.toContain("my-wod-row");
+    expect(markup).not.toContain("exercise-results-mode");
     expect(markup).not.toContain("resource-list");
     expect(markup).not.toContain("/my-wod-results/new");
   });
@@ -166,15 +177,22 @@ describe("WodsList", () => {
     expect(markup).toContain("catalog-register-icon");
     expect(markup).toContain(">Registrar</span>");
     expect(markup).not.toContain("→");
-    expect(markup).toContain("catalog-search-icon");
+    expect(markup).toContain("wod-catalog-search-icon");
   });
 
   it("reflects category filters received from Home in the selected tab and list", () => {
     const markup = renderWodsList(false, "/wods?category=HYBRID");
 
     expect(markup).toContain('aria-label="Filtrar WODs por categoría"');
-    expect(markup).toContain('aria-pressed="false">Todos</button>');
-    expect(markup).toContain('aria-pressed="true">HYBRID</button>');
+    expect(markup).toMatch(
+      /aria-pressed="false"><span class="wod-filter-dot wod-filter-dot--all" aria-hidden="true"><\/span><span class="wod-filter-label">Todos<\/span><span class="wod-filter-count">4<\/span>/,
+    );
+    expect(markup).toMatch(
+      /aria-pressed="true"><span class="wod-filter-dot wod-filter-dot--hybrid" aria-hidden="true"><\/span><span class="wod-filter-label">Hybrid<\/span><span class="wod-filter-count">1<\/span>/,
+    );
+    expect(markup).toMatch(
+      /aria-pressed="false"><span class="wod-filter-dot wod-filter-dot--crosstraining" aria-hidden="true"><\/span><span class="wod-filter-label">Crosstraining<\/span><span class="wod-filter-count">1<\/span>/,
+    );
     expect(markup).toContain("Hybrid Circuit");
     expect(markup).not.toContain("Morning Engine");
     expect(markup).toContain("1 de 4 WODs");
@@ -183,7 +201,9 @@ describe("WodsList", () => {
   it("uses Todos when the category URL parameter is invalid", () => {
     const markup = renderWodsList(false, "/wods?category=STRENGTH");
 
-    expect(markup).toContain('aria-pressed="true">Todos</button>');
+    expect(markup).toMatch(
+      /aria-pressed="true"><span class="wod-filter-dot wod-filter-dot--all" aria-hidden="true"><\/span><span class="wod-filter-label">Todos<\/span><span class="wod-filter-count">4<\/span>/,
+    );
     expect(markup).toContain("4 WODs disponibles");
     expect(markup).toContain("Strength Builder");
   });
@@ -232,9 +252,8 @@ describe("WodsList", () => {
     const markup = renderWodsList(false);
 
     expect(markup).toContain(
-      '<p class="wod-count" role="status" aria-live="polite">',
+      '<p class="wod-catalog-count" role="status" aria-live="polite">4 WODs disponibles</p>',
     );
-    expect(markup).toContain("4 WODs disponibles");
   });
 
   it("keeps the counter's status region separate from the empty state region when there are no matches", () => {
@@ -254,7 +273,7 @@ describe("WodsList", () => {
     );
 
     expect(markup).toContain(
-      '<p class="wod-count" role="status" aria-live="polite">0 de 1 WOD</p>',
+      '<p class="wod-catalog-count" role="status" aria-live="polite">0 de 1 WOD</p>',
     );
     expect(markup).toContain(
       '<div class="wod-empty-state" role="status" aria-live="polite">',
@@ -277,7 +296,7 @@ describe("WodsList", () => {
     expect(document.activeElement).toBe(search);
     expect(
       screen
-        .getByRole("button", { name: "CROSSTRAINING" })
+        .getByRole("button", { name: /^Crosstraining/ })
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(screen.getByText("Morning Engine")).toBeTruthy();
@@ -299,7 +318,7 @@ describe("WodsList", () => {
     expect(search).toHaveProperty("value", "  morning  ");
     expect(
       screen
-        .getByRole("button", { name: "CROSSTRAINING" })
+        .getByRole("button", { name: /^Crosstraining/ })
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(screen.getByText("Morning Engine")).toBeTruthy();
@@ -365,5 +384,82 @@ describe("WodsList", () => {
 
     expect(search).toHaveProperty("value", "");
     expect(screen.queryByText(/carácter/)).toBeNull();
+  });
+
+  it("keeps the search label for screen readers only and renders the three category pills", () => {
+    const markup = renderWodsList(false);
+
+    expect(markup).toContain(
+      '<label class="wod-catalog-sr-only" for="wod-search-input">Buscar WODs</label>',
+    );
+    expect(markup).toContain('placeholder="Fran, Cindy, Murph…"');
+    expect(markup).toContain('role="group" aria-label="Filtrar WODs por categoría"');
+    expect(markup.match(/class="wod-filter-option"/g)).toHaveLength(3);
+    expect(markup).toContain("Catálogo de WODs");
+    expect(markup).toContain("Encuentra tu próximo <span>WOD.</span>");
+  });
+
+  it("lists WODs by name", () => {
+    const markup = renderWodsList(false);
+    const names = [
+      "Hybrid Circuit",
+      "Morning Engine",
+      "Strength Builder",
+      "Uncategorized Session",
+    ];
+    const positions = names.map((name) =>
+      markup.indexOf(`<h2 class="wod-catalog-card-name">${name}</h2>`),
+    );
+
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it("shows at most three movements as chips, ordered by position, plus the remaining count", () => {
+    const item = (id: number, position: number, exerciseName: string) => ({
+      id,
+      wodVersionId: 20,
+      exerciseId: id,
+      exerciseName,
+      position,
+      reps: null,
+      weightKg: null,
+      distanceM: null,
+      durationSeconds: null,
+      calories: null,
+    });
+    const withMovements: WodAggregateResponse[] = [
+      {
+        ...wods[0],
+        composition: [
+          item(4, 4, "Run"),
+          item(2, 2, "Thruster"),
+          item(1, 1, "Pull-up"),
+          item(3, 3, "Burpee"),
+          item(5, 5, "Row"),
+        ],
+      },
+      wods[1],
+    ];
+    const markup = renderToStaticMarkup(
+      <AuthContext.Provider
+        value={{
+          isAuthenticated: false,
+          username: null,
+          signIn: () => undefined,
+          signOut: () => undefined,
+        }}
+      >
+        <MemoryRouter initialEntries={["/wods"]}>
+          <WodsList wods={withMovements} onSelectWod={() => undefined} />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+
+    expect(markup).toContain(
+      "<li>Pull-up</li><li>Thruster</li><li>Burpee</li><li class=\"wod-catalog-movements-more\">+2</li>",
+    );
+    expect(markup).not.toContain("<li>Run</li>");
+    expect(markup.match(/class="wod-catalog-movements"/g)).toHaveLength(1);
   });
 });
