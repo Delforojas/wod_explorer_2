@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 
-import { ProgressHeader } from "../../components/layout/NavigationLinks";
+import {
+  NavigationIcon,
+  ProgressHeader,
+} from "../../components/layout/NavigationLinks";
 import type { WodResultResponse } from "../../types/WodResult";
 import {
+  formatShortResultDate,
   formatWodResultDate,
   formatWodType,
   getWodResultLines,
@@ -41,8 +45,13 @@ function PersonalBestCard({ result }: { result: WodResultResponse }) {
       <p className="personal-best-result">{getWodResultLines(result)[0]}</p>
 
       <footer className="personal-best-card-footer">
-        <time dateTime={result.performedAt}>
-          {formatWodResultDate(result.performedAt)}
+        <time
+          className="progress-date"
+          dateTime={result.performedAt}
+          title={formatWodResultDate(result.performedAt)}
+        >
+          <NavigationIcon icon="clock" />
+          <span>{formatShortResultDate(result.performedAt)}</span>
         </time>
         <span className="personal-best-badge">
           <TrophyIcon />

@@ -1,6 +1,7 @@
 import type { ExerciseResultResponse } from "../../types/ExerciseResult";
 import type { WodResultResponse } from "../../types/WodResult";
 import {
+  formatReps,
   formatWodResultDate,
   formatWodOrigin,
   formatWodResultTime,
@@ -82,10 +83,10 @@ export function getExerciseResultLines(
   switch (result.measurementType) {
     case "WEIGHT":
       return result.weightKg !== null && result.reps !== null
-        ? [`${result.weightKg} kg × ${result.reps} reps`]
+        ? [`${result.weightKg} kg × ${formatReps(result.reps)}`]
         : ["Resultado sin datos"];
     case "REPS":
-      return result.reps !== null ? [`${result.reps} reps`] : ["Resultado sin datos"];
+      return result.reps !== null ? [formatReps(result.reps)] : ["Resultado sin datos"];
     case "TIME":
       return result.durationSeconds !== null
         ? [formatExerciseDuration(result.durationSeconds)]

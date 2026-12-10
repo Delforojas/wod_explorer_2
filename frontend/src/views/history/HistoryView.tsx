@@ -2,8 +2,12 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import DeleteIconButton from "../../components/DeleteIconButton";
-import { ProgressHeader } from "../../components/layout/NavigationLinks";
+import {
+  NavigationIcon,
+  ProgressHeader,
+} from "../../components/layout/NavigationLinks";
 import type { HistoryEntry, HistoryViewProps } from "./HistoryView.Types";
+import { formatShortResultDate } from "../wod-results/resultPresentation";
 import {
   formatExerciseResultDate,
   formatWodOrigin,
@@ -70,26 +74,11 @@ function groupEntriesByDay(entries: HistoryEntry[]): HistoryDayGroup[] {
   return [...groups.values()];
 }
 
-function formatEntryTime(date: string): string {
-  return new Intl.DateTimeFormat("es-ES", { timeStyle: "short" }).format(
-    new Date(date),
-  );
-}
-
 function CalendarIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <rect x="3" y="4" width="18" height="17" rx="2" />
       <path d="M16 2v4M8 2v4M3 10h18" />
-    </svg>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
     </svg>
   );
 }
@@ -405,13 +394,16 @@ function HistoryView({
                         : entry.result.exerciseName;
                     const time = (
                       <footer className="history-entry-footer">
-                        <p className="history-entry-time" title={fullDate}>
-                          <ClockIcon />
-                          <span className="history-sr-only">{fullDate}</span>
-                          <span aria-hidden="true">
-                            {formatEntryTime(entry.result.performedAt)}
+                        <time
+                          className="progress-date"
+                          dateTime={entry.result.performedAt}
+                          title={fullDate}
+                        >
+                          <NavigationIcon icon="clock" />
+                          <span>
+                            {formatShortResultDate(entry.result.performedAt)}
                           </span>
-                        </p>
+                        </time>
                         <DeleteIconButton
                           label={`Eliminar resultado de ${entryName}`}
                           deleting={deletingEntryKey === entryKey}

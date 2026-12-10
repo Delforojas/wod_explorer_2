@@ -198,6 +198,16 @@ describe("my exercise results presentation", () => {
     expect(markup).toContain('href="/exercise-results/new"');
   });
 
+  it("shows the shared short date footer and no long date or mono font", () => {
+    const markup = renderView();
+
+    expect(markup).toMatch(
+      /<time class="progress-date" dateTime="2026-01-01T10:00:00Z" title="[^"]+">/,
+    );
+    // La fecha larga solo vive en `title`; el texto visible es el corto.
+    expect(markup).not.toMatch(/<span>[^<]*\d{4},/);
+  });
+
   it("does not show the first-record call to action when records exist", () => {
     expect(renderView()).not.toContain("Registrar mi primera marca");
   });
@@ -272,6 +282,19 @@ describe("personal bests (Benchmarks tab) presentation", () => {
       /<a(?=[^>]*href="\/personal-bests")(?=[^>]*aria-current="page")[^>]*>/,
     );
     expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+
+  it("uses the shared short date footer in Benchmarks cards", () => {
+    const markup = renderBests({
+      results: [createWodBest(1, "Fran", "GENERIC")],
+    });
+
+    expect(markup).toMatch(
+      /<time class="progress-date" dateTime="2026-01-10T10:00:00" title="[^"]+">/,
+    );
+    expect(markup).toContain("10 ene · 10:00");
+    // La fecha larga solo vive en `title`; el texto visible es el corto.
+    expect(markup).not.toMatch(/<span>[^<]*\d{4},/);
   });
 
   it("separates catalog benchmarks from own WODs and hides technical data", () => {

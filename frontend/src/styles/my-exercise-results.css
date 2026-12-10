@@ -654,6 +654,27 @@
   }
 }
 
+/* Pie de fecha común de las tarjetas de Progreso (Diario, Récords y
+   Benchmarks). Sustituye a la fuente monoespaciada global de `time`. */
+
+.progress-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #a1a1aa;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.progress-date .nav-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 /* ==========================================
    BENCHMARKS — PANEL DE PROGRESO
    Todo anidado bajo .benchmarks-page: Historial (que comparte

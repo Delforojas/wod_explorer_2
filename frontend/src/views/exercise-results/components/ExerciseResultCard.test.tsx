@@ -70,4 +70,36 @@ describe("exercise result personal-best badge", () => {
     expect(markup).toContain("disabled");
     expect(markup).not.toContain(">Eliminando...</button>");
   });
+
+  it("shows the shared short date footer with dateTime and the full date", () => {
+    const markup = renderCard(false);
+
+    expect(markup).toMatch(
+      /<time class="progress-date" dateTime="2026-01-01T10:00:00Z" title="[^"]+">/,
+    );
+    expect(markup).toContain("nav-icon");
+    expect(markup).not.toContain("resource-meta");
+  });
+
+  it("writes one repetition in singular", () => {
+    const markup = renderToStaticMarkup(
+      <ExerciseResultCard
+        result={{
+          ...result,
+          measurementType: "WEIGHT",
+          distanceM: null,
+          durationSeconds: null,
+          weightKg: 120,
+          reps: 1,
+        }}
+        exerciseName="Back Squat"
+        isPersonalBest={false}
+        deleting={false}
+        onDelete={() => undefined}
+      />,
+    );
+
+    expect(markup).toContain("120 kg × 1 rep<");
+    expect(markup).not.toContain("1 reps");
+  });
 });

@@ -1,5 +1,11 @@
 import type { ExerciseResultResponse } from "../../../types/ExerciseResult";
 import DeleteIconButton from "../../../components/DeleteIconButton";
+import { NavigationIcon } from "../../../components/layout/NavigationLinks";
+import {
+  formatReps,
+  formatShortResultDate,
+  formatWodResultDate,
+} from "../../wod-results/resultPresentation";
 
 import PersonalBestBadge from "./PersonalBestBadge";
 
@@ -18,15 +24,6 @@ function ExerciseResultCard({
   deleting,
   onDelete,
 }: ExerciseResultCardProps) {
-  // FORMATO DE FECHA
-
-  function formatDate(date: string): string {
-    return new Intl.DateTimeFormat("es-ES", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(date));
-  }
-
   // FORMATO DE DURACIÓN
 
   function formatDuration(totalSeconds: number): string {
@@ -54,7 +51,7 @@ function ExerciseResultCard({
     if (result.weightKg !== null && result.reps !== null) {
       return (
         <p className="result-value">
-          {result.weightKg} kg × {result.reps} reps
+          {result.weightKg} kg × {formatReps(result.reps)}
         </p>
       );
     }
@@ -62,7 +59,7 @@ function ExerciseResultCard({
     // REPETICIONES
 
     if (result.reps !== null) {
-      return <p className="result-value">{result.reps} reps</p>;
+      return <p className="result-value">{formatReps(result.reps)}</p>;
     }
 
     // TIEMPO
@@ -110,7 +107,14 @@ function ExerciseResultCard({
       {/* FECHA */}
 
       <footer className="exercise-result-card-footer">
-        <p className="resource-meta">{formatDate(result.performedAt)}</p>
+        <time
+          className="progress-date"
+          dateTime={result.performedAt}
+          title={formatWodResultDate(result.performedAt)}
+        >
+          <NavigationIcon icon="clock" />
+          <span>{formatShortResultDate(result.performedAt)}</span>
+        </time>
         <DeleteIconButton
           label={`Eliminar resultado de ${exerciseName}`}
           deleting={deleting}
