@@ -13,11 +13,17 @@
   top: 0;
   z-index: 900;
 
-  border-bottom: 1px solid #1f1f23;
-  background: rgb(11 11 12 / 85%);
+  /* Fondo opaco #0b0b0c: es el color único de la cabecera, de la barra de
+     estado (theme-color) y de la app instalada, así que el header parece
+     llegar hasta arriba del todo. Con `black-translucent` el relleno de
+     `safe-area-inset-top` cubre la zona de la hora; los laterales evitan el
+     notch en horizontal. */
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
 
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1f1f23;
+  background: #0b0b0c;
 }
 
 .navbar-header {
@@ -675,8 +681,7 @@
     border-right: 1px solid #262626;
     border-bottom: 0;
 
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    padding: 0;
   }
 
   /* Estructura interior: logo arriba, menús centrados y cuenta abajo. */

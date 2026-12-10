@@ -29,7 +29,7 @@
   --color-success-500: #22c55e;
   --color-warning-500: #eab308;
   --color-info-500: #0ea5e9;
-  --color-bg: var(--color-background-50);
+  --color-bg: #000000;
   --color-bg-raised: var(--color-background-100);
   --color-surface: var(--color-card-100);
   --color-surface-raised: var(--color-background-soft-200);
