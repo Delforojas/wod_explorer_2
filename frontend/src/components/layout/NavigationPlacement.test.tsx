@@ -83,13 +83,14 @@ describe("navigation user menu placement", () => {
 
     const markup = renderNavigation(<Navbar />);
 
-    expect(markup.match(/class="nav-link nav-link-locked"/g)).toHaveLength(3);
+    expect(markup.match(/class="nav-link nav-link-locked"/g)).toHaveLength(2);
     expect(markup.match(/href="\/register"/g)?.length).toBeGreaterThanOrEqual(
-      3,
+      2,
     );
     expect(markup).toContain('aria-label="Mis WODs (requiere cuenta)"');
-    expect(markup).toContain('aria-label="Benchmarks (requiere cuenta)"');
-    expect(markup).toContain('aria-label="Historial (requiere cuenta)"');
+    expect(markup).toContain('aria-label="Progreso (requiere cuenta)"');
+    expect(markup).not.toContain('aria-label="Benchmarks (requiere cuenta)"');
+    expect(markup).not.toContain('aria-label="Historial (requiere cuenta)"');
     expect(markup).not.toContain("auth-actions-guest");
     expect(markup).not.toContain("Modo invitado");
   });
@@ -102,15 +103,42 @@ describe("navigation user menu placement", () => {
     expect(markup).not.toContain("Modo invitado");
   });
 
-  it("labels the exercise results navigation as Benchmarks", () => {
+  it("offers a single Progreso entry that leads to Diario", () => {
     const desktopMarkup = renderNavigation(<Navbar />);
     const mobileMarkup = renderNavigation(<MobileNavigation isAuthenticated />);
 
-    expect(desktopMarkup).toContain('href="/my-exercise-results"');
-    expect(desktopMarkup).toContain(">Benchmarks</span>");
-    expect(mobileMarkup).toContain('href="/my-exercise-results"');
+    expect(desktopMarkup).toContain('href="/history"');
+    expect(desktopMarkup).toContain(">Progreso</span>");
+    expect(desktopMarkup).not.toContain(">Benchmarks</span>");
+    expect(desktopMarkup).not.toContain(">Historial</span>");
+    expect(mobileMarkup).toContain('href="/history"');
     expect(mobileMarkup).toContain(">Progreso</span>");
     expect(mobileMarkup).not.toContain("Benchmarks");
+  });
+
+  it.each(["/history", "/my-exercise-results", "/personal-bests"])(
+    "marks Progreso active in the sidebar and dock on %s",
+    (pathname) => {
+      const desktopLink = getLinkMarkup(
+        renderNavigation(<Navbar />, pathname),
+        "/history",
+      );
+      const mobileLink = getLinkMarkup(
+        renderNavigation(<MobileNavigation isAuthenticated />, pathname),
+        "/history",
+      );
+
+      expect(desktopLink).toContain("nav-link-active");
+      expect(desktopLink).toContain('aria-current="page"');
+      expect(mobileLink).toContain("nav-link-active");
+    },
+  );
+
+  it("does not mark Progreso active on unrelated routes", () => {
+    const link = getLinkMarkup(renderNavigation(<Navbar />, "/wods"), "/history");
+
+    expect(link).not.toContain("nav-link-active");
+    expect(link).not.toContain("aria-current");
   });
 
   it("shows the three public destinations, a locked Progreso tab and a separate Entrar for guests", () => {
@@ -192,11 +220,11 @@ describe("navigation user menu placement", () => {
 
     expect(markup).toContain('href="/"');
     expect(markup).toContain('href="/wods"');
-    expect(markup).toContain('href="/my-exercise-results"');
+    expect(markup).toContain('href="/history"');
     expect(markup).toContain('href="/my-wods"');
     expect(markup).toContain('aria-label="Registrar resultado"');
     expect(markup).not.toContain('href="/login"');
-    expect(markup).not.toContain('href="/history"');
+    expect(markup).not.toContain('href="/my-exercise-results"');
   });
 
   it("marks Inicio active only for the exact root pathname", () => {

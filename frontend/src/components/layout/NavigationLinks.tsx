@@ -1,6 +1,10 @@
-import type { ReactNode } from "react";
-import { NavLink } from "react-router-dom";
-import type { NavigationIconName, NavigationItem } from "./navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  progressNavigation,
+  type NavigationIconName,
+  type NavigationItem,
+} from "./navigation";
 import TextRoll from "./TextRoll";
 
 interface NavigationLinksProps {
@@ -43,6 +47,36 @@ export function NavigationIcon({ icon }: { icon: NavigationIconName }) {
   );
 }
 
+function matchesAnyPath(pathname: string, paths: readonly string[]): boolean {
+  return paths.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
+function NavigationItemContent({
+  item,
+  isMobileDock,
+  withTextRoll,
+}: {
+  item: NavigationItem;
+  isMobileDock: boolean;
+  withTextRoll: boolean;
+}) {
+  return (
+    <>
+      <NavigationIcon icon={item.icon} />
+
+      {withTextRoll ? (
+        <TextRoll label={item.label} />
+      ) : (
+        <span className={isMobileDock ? "mobile-dock-label" : undefined}>
+          {item.label}
+        </span>
+      )}
+    </>
+  );
+}
+
 function NavigationLinks({
   items,
   listClassName = "nav-list",
@@ -51,6 +85,7 @@ function NavigationLinks({
   children,
 }: NavigationLinksProps) {
   const isMobileDock = listClassName.split(/\s+/).includes("mobile-nav-list");
+  const { pathname } = useLocation();
 
   return (
     <ul
@@ -62,29 +97,149 @@ function NavigationLinks({
           key={item.to}
           className={isMobileDock ? "mobile-dock-item" : undefined}
         >
-          <NavLink
-            to={item.to}
-            end={item.to === "/"}
-            onClick={onNavigate}
-            aria-label={withTextRoll || isMobileDock ? item.label : undefined}
-            className={({ isActive }) =>
-              isActive ? "nav-link nav-link-active" : "nav-link"
-            }
-          >
-            <NavigationIcon icon={item.icon} />
-
-            {withTextRoll ? (
-              <TextRoll label={item.label} />
-            ) : (
-              <span className={isMobileDock ? "mobile-dock-label" : undefined}>
-                {item.label}
-              </span>
-            )}
-          </NavLink>
+          {item.activePaths ? (
+            <Link
+              to={item.to}
+              onClick={onNavigate}
+              aria-label={withTextRoll || isMobileDock ? item.label : undefined}
+              aria-current={
+                matchesAnyPath(pathname, item.activePaths) ? "page" : undefined
+              }
+              className={
+                matchesAnyPath(pathname, item.activePaths)
+                  ? "nav-link nav-link-active"
+                  : "nav-link"
+              }
+            >
+              <NavigationItemContent
+                item={item}
+                isMobileDock={isMobileDock}
+                withTextRoll={withTextRoll}
+              />
+            </Link>
+          ) : (
+            <NavLink
+              to={item.to}
+              end={item.to === "/"}
+              onClick={onNavigate}
+              aria-label={withTextRoll || isMobileDock ? item.label : undefined}
+              className={({ isActive }) =>
+                isActive ? "nav-link nav-link-active" : "nav-link"
+              }
+            >
+              <NavigationItemContent
+                item={item}
+                isMobileDock={isMobileDock}
+                withTextRoll={withTextRoll}
+              />
+            </NavLink>
+          )}
         </li>
       ))}
       {children}
     </ul>
+  );
+}
+
+/* ========================================
+   CABECERA COMÚN DE PROGRESO
+   Misma cabecera, «+ Registrar» y pestañas en Diario, Récords y Benchmarks.
+   ======================================== */
+
+const registerOptions = [
+  { label: "Resultado de WOD", to: "/my-wod-results/new" },
+  { label: "Marca de ejercicio", to: "/exercise-results/new" },
+] as const;
+
+export function ProgressHeader({ description }: { description: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstOptionRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+
+    firstOptionRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="progress-header">
+        <div className="progress-heading">
+          <p className="progress-eyebrow">Tu progreso</p>
+          <h1>Progreso</h1>
+          <p className="progress-description">{description}</p>
+        </div>
+
+        <div className="progress-register" ref={containerRef}>
+          <button
+            ref={triggerRef}
+            type="button"
+            className="progress-register-button"
+            aria-expanded={menuOpen}
+            aria-controls="progress-register-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            + Registrar
+          </button>
+
+          {menuOpen && (
+            <ul id="progress-register-menu" className="progress-register-menu">
+              {registerOptions.map((option, index) => (
+                <li key={option.to}>
+                  <Link
+                    ref={index === 0 ? firstOptionRef : undefined}
+                    to={option.to}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {option.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </header>
+
+      <nav className="progress-tabs" aria-label="Secciones de Progreso">
+        {progressNavigation.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              isActive ? "progress-tab progress-tab-active" : "progress-tab"
+            }
+          >
+            <NavigationIcon icon={item.icon} />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
   );
 }
 

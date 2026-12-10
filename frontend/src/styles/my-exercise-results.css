@@ -442,6 +442,205 @@
 }
 
 /* ==========================================
+   PROGRESO — CABECERA, «+ REGISTRAR» Y PESTAÑAS COMUNES
+   Las usan Diario, Récords y Benchmarks.
+========================================== */
+
+.progress-header {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.progress-eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-accent-teal);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.progress-heading h1 {
+  margin: 0 0 var(--space-2);
+  color: #f5f5f4;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.progress-description {
+  max-width: 520px;
+  min-height: 3em;
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.progress-register {
+  position: relative;
+}
+
+.progress-register-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  box-sizing: border-box;
+  border: 1px solid var(--color-orange-500);
+  border-radius: 999px;
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.progress-register-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #2a2a2e;
+  border-radius: 18px;
+  background: #141416;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
+}
+
+.progress-register-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: 12px;
+  color: #f5f5f4;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.progress-register-menu a:hover {
+  background: rgb(255 107 0 / 14%);
+}
+
+.progress-register-button:focus-visible,
+.progress-register-menu a:focus-visible,
+.progress-tab:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
+}
+
+.progress-register-menu a:focus-visible {
+  outline-offset: -2px;
+}
+
+.progress-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+  background: #141416;
+}
+
+.progress-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.progress-tab .nav-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.progress-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-tab-active {
+  border-color: rgb(255 107 0 / 45%);
+  background: rgb(255 107 0 / 18%);
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .progress-register-button:hover {
+    box-shadow: 0 8px 24px rgb(255 107 0 / 35%);
+  }
+
+  .progress-tab:not(.progress-tab-active):hover {
+    color: #f5f5f4;
+  }
+}
+
+@media (min-width: 400px) {
+  .progress-tab {
+    padding: 0 var(--space-3);
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 900px) {
+  .progress-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-6);
+  }
+
+  .progress-heading h1 {
+    font-size: 52px;
+  }
+
+  .progress-register-button {
+    width: auto;
+  }
+
+  .progress-register-menu {
+    right: 0;
+    left: auto;
+    min-width: 240px;
+  }
+
+  .progress-tabs {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    align-self: flex-start;
+    width: fit-content;
+  }
+
+  .progress-tab {
+    padding: 0 var(--space-5);
+  }
+}
+
+/* ==========================================
    BENCHMARKS — PANEL DE PROGRESO
    Todo anidado bajo .benchmarks-page: Historial (que comparte
    .exercise-results-page) no cambia.
@@ -471,96 +670,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-/* Cabecera y acción principal */
-
-.benchmarks-top {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.benchmarks-page .exercise-results-header {
-  margin: 0;
-  padding: 0;
-
-  text-align: left;
-}
-
-.benchmarks-page .exercise-results-eyebrow {
-  margin: 0 0 var(--space-2);
-
-  color: var(--color-accent-teal);
-
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.benchmarks-page .exercise-results-header h1 {
-  margin: 0 0 var(--space-2);
-
-  color: #f5f5f4;
-
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.benchmarks-page .exercise-results-description {
-  max-width: 520px;
-  margin: 0;
-
-  color: #a1a1aa;
-
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.benchmarks-page .exercise-results-navigation {
-  justify-content: flex-start;
-
-  padding: 0;
-}
-
-/* En móvil y tablet el botón principal ocupa todo el ancho. */
-
-.benchmarks-page .exercise-results-nav-link {
-  flex: 1;
-}
-
-.benchmarks-page .exercise-results-nav-action,
-.benchmarks-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  min-height: 48px;
-  padding: 0 var(--space-6);
-  box-sizing: border-box;
-
-  border: 1px solid var(--color-orange-500);
-  border-radius: 999px;
-
-  background: var(--color-orange-500);
-  color: #0b0b0c;
-
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.benchmarks-page .exercise-results-nav-link:focus-visible,
-.benchmarks-page .exercise-results-mode-button:focus-visible,
-.benchmarks-page .exercise-results-search-clear:focus-visible,
-.benchmarks-page .exercise-results-retry:focus-visible,
-.benchmarks-cta:focus-visible,
-.benchmarks-empty-link:focus-visible {
-  outline: 2px solid var(--color-accent-teal);
-  outline-offset: 3px;
 }
 
 /* Resumen de progreso */
@@ -897,7 +1006,6 @@
 /* Hover */
 
 @media (hover: hover) and (pointer: fine) {
-  .benchmarks-page .exercise-results-nav-action:hover,
   .benchmarks-cta:hover {
     border-color: var(--color-orange-500);
 
@@ -961,25 +1069,6 @@
   .benchmarks-page .exercise-results-container {
     gap: var(--space-6);
     padding-inline: 0;
-  }
-
-  .benchmarks-top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-6);
-  }
-
-  .benchmarks-page .exercise-results-header h1 {
-    font-size: 52px;
-  }
-
-  .benchmarks-page .exercise-results-navigation {
-    width: auto;
-  }
-
-  .benchmarks-page .exercise-results-nav-link {
-    flex: 0 0 auto;
   }
 
   .benchmarks-stat dd {

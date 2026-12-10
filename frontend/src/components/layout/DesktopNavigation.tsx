@@ -20,8 +20,7 @@ interface LockedNavigationItem {
    sin tocar `navigation.ts`, que es exclusivo de rutas reales. */
 const lockedNavigation: readonly LockedNavigationItem[] = [
   { label: "Mis WODs", icon: "document" },
-  { label: "Benchmarks", icon: "trophy" },
-  { label: "Historial", icon: "clock" },
+  { label: "Progreso", icon: "progress" },
 ];
 
 function LockIcon() {

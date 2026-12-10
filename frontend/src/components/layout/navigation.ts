@@ -2,6 +2,8 @@ export interface NavigationItem {
   label: string;
   to: string;
   icon: NavigationIconName;
+  /** Rutas que marcan el elemento como activo (además de `to`). */
+  activePaths?: readonly string[];
 }
 
 export type NavigationIconName =
@@ -39,6 +41,25 @@ export const mobilePublicNavigation: readonly NavigationItem[] = [
 ];
 
 /* ========================================
+   PROGRESO — 3 PESTAÑAS SOBRE RUTAS EXISTENTES
+   ======================================== */
+
+export const progressNavigation: readonly NavigationItem[] = [
+  { label: "Diario", to: "/history", icon: "clock" },
+  { label: "Récords", to: "/my-exercise-results", icon: "barbell" },
+  { label: "Benchmarks", to: "/personal-bests", icon: "trophy" },
+];
+
+const progressPaths = progressNavigation.map((item) => item.to);
+
+const progressItem: NavigationItem = {
+  label: "Progreso",
+  to: "/history",
+  icon: "progress",
+  activePaths: progressPaths,
+};
+
+/* ========================================
    DOCK MÓVIL CON SESIÓN — 4 DESTINOS
    El botón central «+» lo añade MobileNavigation entre Explorar y Progreso.
    ======================================== */
@@ -46,7 +67,7 @@ export const mobilePublicNavigation: readonly NavigationItem[] = [
 export const mobileAuthNavigation: readonly NavigationItem[] = [
   { label: "Inicio", to: "/", icon: "home" },
   { label: "Explorar", to: "/wods", icon: "search" },
-  { label: "Progreso", to: "/my-exercise-results", icon: "progress" },
+  progressItem,
   { label: "Mis WODs", to: "/my-wods", icon: "document" },
 ];
 
@@ -57,14 +78,12 @@ export const mobileAuthNavigation: readonly NavigationItem[] = [
 export const personalNavigation: readonly NavigationItem[] = [
   { label: "Mis WODs", to: "/my-wods", icon: "document" },
   { label: "Crear WOD", to: "/create-wod", icon: "plus" },
-  { label: "Historial", to: "/history", icon: "clock" },
   { label: "Registrar marca", to: "/exercise-results/new", icon: "plus" },
-  { label: "Benchmarks", to: "/my-exercise-results", icon: "activity" },
-  { label: "Mejores marcas", to: "/personal-bests", icon: "trophy" },
+  progressItem,
 ];
 
 /* ========================================
-   DOCK MÓVIL — 5 SECCIONES
+   BARRA LATERAL CON SESIÓN
    ======================================== */
 
 export const mobilePrimaryNavigation: readonly NavigationItem[] = [
@@ -72,14 +91,7 @@ export const mobilePrimaryNavigation: readonly NavigationItem[] = [
   publicNavigation[1], // Ejercicios
   publicNavigation[2], // WODs
   personalNavigation[0], // Mis WODs
-
-  {
-    label: "Benchmarks",
-    to: "/my-exercise-results",
-    icon: "trophy",
-  },
-
-  personalNavigation[2], // Historial
+  progressItem,
 ];
 
 /* ========================================

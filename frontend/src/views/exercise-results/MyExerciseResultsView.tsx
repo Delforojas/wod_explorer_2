@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+import { ProgressHeader } from "../../components/layout/NavigationLinks";
 
 import type { MyExerciseResultsViewProps } from "./MyExerciseResultsView.Types";
 
@@ -56,34 +58,9 @@ function MyExerciseResultsView({
     <section className="exercise-results-page benchmarks-page">
       <div className="exercise-results-container">
 
-        {/* ENCABEZADO Y ACCIÓN PRINCIPAL */}
+        {/* CABECERA COMÚN DE PROGRESO */}
 
-        <div className="benchmarks-top">
-          <header className="exercise-results-header benchmarks-header">
-            <p className="exercise-results-eyebrow">
-              Seguimiento personal
-            </p>
-
-            <h1>Benchmarks</h1>
-
-            <p className="exercise-results-description">
-              Tus marcas en cada ejercicio y tus récords personales, en un solo
-              sitio.
-            </p>
-          </header>
-
-          <nav
-            className="exercise-results-navigation"
-            aria-label="Secciones de Benchmarks"
-          >
-            <NavLink
-              to="/exercise-results/new"
-              className="exercise-results-nav-link exercise-results-nav-action"
-            >
-              + Add Score
-            </NavLink>
-          </nav>
-        </div>
+        <ProgressHeader description="Tu mejor marca en cada ejercicio." />
 
         {/* RESUMEN DE PROGRESO */}
 
