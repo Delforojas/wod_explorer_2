@@ -76,10 +76,17 @@ describe("ExercisesList", () => {
     expect(markup).not.toContain("Ver detalle");
     expect(markup).not.toContain("exercise-detail");
     expect(markup).not.toContain("/exercise-results/new");
-    expect(markup).toContain("my-wod-row");
+    expect(markup).toContain("exercise-catalog-card");
+    expect(markup).not.toContain("my-wod-row");
     expect(markup).not.toContain("resource-list");
-    expect(markup).toContain("GYMNASTICS");
-    expect(markup).toContain("REPS");
+    expect(markup).toContain("Gimnásticos");
+    expect(markup).toContain("Repeticiones");
+    expect(markup).toContain("Halterofilia");
+    expect(markup).toContain("Peso");
+    expect(markup).not.toContain("GYMNASTICS");
+    expect(markup).not.toContain("WEIGHTLIFTING");
+    expect(markup).not.toContain("Ordenar por");
+    expect(markup).not.toContain("exercise-sort");
   });
 
   it("preserves result registration for authenticated users without details", () => {
@@ -92,7 +99,7 @@ describe("ExercisesList", () => {
     expect(markup).toContain("catalog-register-icon");
     expect(markup).toContain(">Registrar</span>");
     expect(markup).not.toContain("→");
-    expect(markup).toContain("catalog-search-icon");
+    expect(markup).toContain("exercise-catalog-search-icon");
   });
 
   it("clears a search with Escape without moving focus", () => {
@@ -111,7 +118,7 @@ describe("ExercisesList", () => {
     expect(document.activeElement).toBe(search);
     expect(screen.getByText("Sentadilla")).toBeTruthy();
     expect(screen.getByText("Peso muerto")).toBeTruthy();
-    expect(screen.getByText("0 caracteres")).toBeTruthy();
+    expect(screen.queryByText(/carácter/)).toBeNull();
 
     fireEvent.keyDown(search, { key: "Escape" });
 
@@ -124,7 +131,7 @@ describe("ExercisesList", () => {
 
     const search = screen.getByLabelText("Buscar ejercicios");
 
-    expect(screen.getByText("0 caracteres")).toBeTruthy();
+    expect(screen.queryByText(/carácter/)).toBeNull();
 
     fireEvent.change(search, { target: { value: "sentadilla" } });
 
@@ -139,7 +146,7 @@ describe("ExercisesList", () => {
     fireEvent.click(screen.getByLabelText("Limpiar búsqueda de ejercicios"));
 
     expect(search).toHaveProperty("value", "");
-    expect(screen.getByText("0 caracteres")).toBeTruthy();
+    expect(screen.queryByText(/carácter/)).toBeNull();
     expect(screen.getByText("Peso muerto")).toBeTruthy();
   });
 
@@ -167,55 +174,67 @@ describe("ExercisesList", () => {
     expect(screen.getByText("Peso muerto")).toBeTruthy();
   });
 
-  it("sorts the visible exercises from Z to A and restores their original order", () => {
+  it("does not offer a sort control and keeps the order received from the API", () => {
     renderInteractiveExercisesList();
 
-    const exerciseNames = () =>
-      screen
-        .getAllByRole("heading", { level: 2 })
-        .map((heading) => heading.textContent);
-
-    expect(exerciseNames()).toEqual([
-      "Arrastre de trineo",
-      "Sentadilla",
-      "Peso muerto",
-    ]);
-
-    fireEvent.change(screen.getByLabelText("Ordenar por"), {
-      target: { value: "name-desc" },
-    });
-
-    expect(exerciseNames()).toEqual([
-      "Sentadilla",
-      "Peso muerto",
-      "Arrastre de trineo",
-    ]);
-
-    fireEvent.change(screen.getByLabelText("Ordenar por"), {
-      target: { value: "default" },
-    });
-
-    expect(exerciseNames()).toEqual([
-      "Arrastre de trineo",
-      "Sentadilla",
-      "Peso muerto",
-    ]);
-  });
-
-  it("applies the selected order after filtering exercises", () => {
-    renderInteractiveExercisesList();
-
-    fireEvent.change(screen.getByLabelText("Buscar ejercicios"), {
-      target: { value: "e" },
-    });
-    fireEvent.change(screen.getByLabelText("Ordenar por"), {
-      target: { value: "name-desc" },
-    });
-
+    expect(screen.queryByLabelText("Ordenar por")).toBeNull();
+    expect(screen.queryByText("Ordenar por")).toBeNull();
     expect(
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Sentadilla", "Peso muerto", "Arrastre de trineo"]);
+    ).toEqual(["Arrastre de trineo", "Sentadilla", "Peso muerto"]);
+  });
+
+  it("shows readable Spanish labels and falls back to unknown values as received", () => {
+    const markup = renderToStaticMarkup(
+      <AuthContext.Provider
+        value={{
+          isAuthenticated: false,
+          username: null,
+          signIn: () => undefined,
+          signOut: () => undefined,
+        }}
+      >
+        <MemoryRouter>
+          <ExercisesList
+            exercises={
+              [
+                ...exercises,
+                {
+                  id: 9,
+                  name: "Remo",
+                  category: "CARDIO",
+                  measurementType: "DISTANCE_TIME",
+                  active: true,
+                },
+                {
+                  id: 10,
+                  name: "Raro",
+                  category: "MYSTERY",
+                  measurementType: "ODD",
+                  active: true,
+                },
+              ] as ExerciseResponse[]
+            }
+          />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+
+    expect(markup).toContain("Strongman");
+    expect(markup).toContain("Distancia y tiempo");
+    expect(markup).toContain("Cardio");
+    expect(markup).toContain("MYSTERY");
+    expect(markup).toContain("ODD");
+  });
+
+  it("keeps the result counter for screen readers only", () => {
+    const markup = renderExercisesList(false);
+
+    expect(markup).toContain(
+      '<p class="exercise-catalog-count" role="status" aria-live="polite">3 ejercicios disponibles</p>',
+    );
+    expect(markup).not.toContain("exercise-catalog-char-count");
   });
 });
