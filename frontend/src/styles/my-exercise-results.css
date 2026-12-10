@@ -453,6 +453,7 @@
 
 .progress-eyebrow {
   margin: 0 0 var(--space-2);
+  line-height: 16px;
   color: var(--color-accent-teal);
   font-size: 12px;
   font-weight: 600;
@@ -467,6 +468,10 @@
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
+}
+
+.progress-heading h1 span {
+  color: var(--color-orange-500);
 }
 
 .progress-description {
@@ -612,7 +617,7 @@
 @media (min-width: 900px) {
   .progress-header {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: start;
     gap: var(--space-6);
   }
 
@@ -620,8 +625,11 @@
     font-size: 52px;
   }
 
+  /* Alineado con la línea del h1: debajo del antetítulo (16px + 8px) y
+     centrado respecto a su altura (52px × 1.05). */
   .progress-register {
     display: block;
+    margin-top: 27px;
   }
 
   .progress-register-button {

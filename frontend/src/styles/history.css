@@ -566,7 +566,6 @@
 }
 
 .history-page .history-action:focus-visible,
-.history-page .exercise-results-mode-button:focus-visible,
 .history-page .history-date-toggle:focus-visible,
 .history-page .history-date-chip-remove:focus-visible,
 .history-page .history-filter-submit:focus-visible,
@@ -578,95 +577,11 @@
 
 /* Resumen */
 
-.history-summary {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.history-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.history-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 2px;
-  min-width: 0;
-  margin: 0;
-  padding: 14px 12px;
-  box-sizing: border-box;
-  border: 1px solid #232327;
-  border-radius: 18px;
-  background: #141416;
-}
-
-.history-stat dt {
-  color: #a1a1aa;
-  font-size: 13px;
-  line-height: 1.3;
-}
-
-.history-stat dd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.history-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.history-dot--wod {
-  background: var(--color-orange-500);
-}
-
-.history-dot--exercise {
-  background: var(--color-accent-teal);
-}
-
-.history-stats-note {
-  margin: 0;
-  color: #a1a1aa;
-  font-size: 12px;
-}
-
 /* Barra de herramientas */
 
 .history-toolbar {
   display: grid;
   gap: var(--space-3);
-}
-
-.history-page .exercise-results-mode-toggle {
-  width: 100%;
-  border: 1px solid #2a2a2e;
-  border-radius: 999px;
-  background: #141416;
-}
-
-.history-page .exercise-results-mode-button {
-  border-radius: 999px;
-  color: #a1a1aa;
-  font-size: 14px;
-}
-
-.history-page .exercise-results-mode-button[aria-pressed="true"] {
-  border-color: rgb(255 107 0 / 45%);
-  background: rgb(255 107 0 / 18%);
-  color: #ffffff;
 }
 
 .history-page .history-date-summary {
@@ -1022,20 +937,6 @@
   }
 }
 
-@media (min-width: 400px) {
-  .history-stats {
-    gap: 12px;
-  }
-
-  .history-stat {
-    padding: 16px;
-  }
-
-  .history-stat dd {
-    font-size: 30px;
-  }
-}
-
 @media (min-width: 600px) {
   .history-page .history-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1064,19 +965,11 @@
     padding-inline: 0;
   }
 
-  .history-stat dd {
-    font-size: 32px;
-  }
-
   .history-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-  }
-
-  .history-page .exercise-results-mode-toggle {
-    width: auto;
   }
 
   .history-page .history-list {

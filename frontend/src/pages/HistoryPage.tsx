@@ -4,6 +4,7 @@ import { useHistory } from "../views/history/useHistory";
 function HistoryPage() {
   const {
     entries,
+    modeCounts,
     mode,
     filters,
     appliedFilters,
@@ -29,6 +30,7 @@ function HistoryPage() {
   return (
     <HistoryView
       entries={entries}
+      modeCounts={modeCounts}
       mode={mode}
       filters={filters}
       appliedFilters={appliedFilters}

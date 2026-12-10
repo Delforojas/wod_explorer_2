@@ -665,6 +665,18 @@
   background: var(--color-accent-teal);
 }
 
+/* Las píldoras (.wod-filter*) son el patrón común de filtros de la app: las
+   usan Explorar WODs y Progreso → Diario. Estos dos modificadores dan a la
+   actividad el mismo color que la barra lateral de las tarjetas del Diario. */
+
+.wod-filter-dot--wod {
+  background: var(--color-orange-500);
+}
+
+.wod-filter-dot--exercise {
+  background: var(--color-accent-teal);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .wod-filter-option {
     transition:

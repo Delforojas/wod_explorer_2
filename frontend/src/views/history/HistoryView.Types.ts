@@ -20,6 +20,7 @@ export interface HistoryFilterValues {
 
 export interface HistoryViewProps {
   entries: HistoryEntry[];
+  modeCounts: Record<HistoryMode, number>;
   mode: HistoryMode;
   filters: HistoryFilterValues;
   appliedFilters: HistoryFilterValues;

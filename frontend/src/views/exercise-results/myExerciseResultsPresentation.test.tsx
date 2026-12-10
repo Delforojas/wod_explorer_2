@@ -77,7 +77,7 @@ describe("my exercise results presentation", () => {
 
     // La cabecera propia y «+ Add Score» se sustituyen por la cabecera común
     // de Progreso con «+ Registrar» (#279).
-    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).toContain("<h1>Tu <span>progreso.</span></h1>");
     expect(markup).not.toContain("+ Add Score");
     expect(markup).toContain("+ Registrar");
     expect(markup).toContain('aria-label="Secciones de Progreso"');
@@ -264,7 +264,7 @@ describe("personal bests (Benchmarks tab) presentation", () => {
   it("shows the common header with the Benchmarks tab active", () => {
     const markup = renderBests();
 
-    expect(markup).toContain("<h1>Progreso</h1>");
+    expect(markup).toContain("<h1>Tu <span>progreso.</span></h1>");
     expect(markup).toContain(
       "Tus mejores resultados en cada WOD. Repite y supérate.",
     );
@@ -322,7 +322,7 @@ describe("personal bests (Benchmarks tab) presentation", () => {
     const failed = renderBests({ error: "Fallo de red" });
 
     expect(loading).toContain("Cargando tus mejores marcas...");
-    expect(loading).toContain("<h1>Progreso</h1>");
+    expect(loading).toContain("<h1>Tu <span>progreso.</span></h1>");
     expect(failed).toContain('role="alert"');
     expect(failed).toContain("Fallo de red");
   });
