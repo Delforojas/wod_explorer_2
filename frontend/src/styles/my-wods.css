@@ -232,37 +232,44 @@
   outline-offset: 3px;
 }
 
-/* ORDENACIÓN DEL LISTADO */
+/* ORDENACIÓN DEL LISTADO — píldora compacta */
 
 .my-wods-sort {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-3);
-
-  width: 100%;
+  gap: var(--space-2);
 }
 
 .my-wods-sort label {
-  color: var(--color-text-secondary);
+  color: #a1a1aa;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .my-wods-sort select {
   min-height: 44px;
-  padding: var(--space-3) var(--space-4);
+  padding: 0 36px 0 14px;
 
-  border: 1px solid var(--color-white-alpha-09);
-  border-radius: 10px;
-  background: var(--color-background-100);
-  color: #ffffff;
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-color: #141416;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  color: #f5f5f4;
+  cursor: pointer;
 
   font: inherit;
+  font-size: 16px; /* evita el zoom automático de iOS */
 }
 
 .my-wods-sort select:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 3px;
 }
 
@@ -283,21 +290,8 @@
     width: calc(100% - 48px);
   }
 
-  .my-wods-page .wod-header .wod-count {
-    padding-inline: 0;
-  }
-
   .my-wods-nav-link {
     flex: 1 1 140px;
-  }
-
-  .my-wods-sort {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .my-wods-sort select {
-    width: 100%;
   }
 
   .my-wod-row {
@@ -324,11 +318,567 @@
   flex: 0 0 auto;
 }
 
+/* ==========================================
+   MIS WODS — BIBLIOTECA DE ENTRENAMIENTOS
+   Todo anidado bajo .my-wods-page: no afecta a otras pantallas.
+========================================== */
+
+.wod-page.my-wods-page {
+  align-items: stretch;
+  padding: var(--space-6) 0 110px;
+}
+
+.my-wods-page .wod-container {
+  align-items: stretch;
+  gap: var(--space-5);
+  padding-inline: var(--space-4);
+  box-sizing: border-box;
+}
+
+.my-wods-top {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Cabecera */
+
+.my-wods-header {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.my-wods-eyebrow {
+  margin: 0;
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.my-wods-header h1 {
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.my-wods-subtitle {
+  max-width: 520px;
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.my-wods-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: var(--space-2) 0 0;
+  padding: 6px 12px;
+
+  border: 1px solid #232327;
+  border-radius: 999px;
+
+  background: #141416;
+  color: #d4d4d8;
+
+  font-size: 13px;
+}
+
+.my-wods-stat svg,
+.my-wods-chip svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.my-wods-stat svg {
+  color: var(--color-accent-teal);
+}
+
+/* Barra de acciones */
+
+.my-wods-page .my-wods-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  width: 100%;
+}
+
+.my-wods-page .my-wods-nav-link {
+  gap: 8px;
+
+  min-height: 48px;
+  padding: 0 var(--space-5);
+
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+
+  background: transparent;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.my-wods-page .my-wods-nav-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.my-wods-page .my-wods-results-link svg {
+  color: var(--color-accent-teal);
+}
+
+.my-wods-page .my-wods-create {
+  border-color: var(--color-orange-500);
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-weight: 700;
+}
+
+.my-wods-page .my-wods-nav-link:focus-visible,
+.my-wods-page .my-wods-action:focus-visible,
+.my-wods-page .my-wods-empty-link:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
+}
+
+/* Estado vacío guiado */
+
+.my-wods-page .my-wods-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+
+  padding: var(--space-8) var(--space-5);
+  box-sizing: border-box;
+
+  border: 1px dashed #2a2a2e;
+  border-radius: 24px;
+
+  background: #141416;
+  text-align: center;
+}
+
+.my-wods-empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 64px;
+  height: 64px;
+
+  border-radius: 50%;
+
+  background: rgb(255 107 0 / 14%);
+  color: var(--color-orange-500);
+}
+
+.my-wods-empty-icon svg {
+  width: 30px;
+  height: 30px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.my-wods-empty-title {
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.my-wods-empty-text {
+  max-width: 480px;
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.my-wods-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+
+  width: 100%;
+  max-width: 600px;
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.my-wods-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 14px;
+  box-sizing: border-box;
+
+  border: 1px solid #232327;
+  border-radius: 14px;
+
+  background: #0b0b0c;
+  color: #d4d4d8;
+
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.my-wods-step-number {
+  display: grid;
+  place-items: center;
+
+  width: 24px;
+  height: 24px;
+  flex: none;
+
+  border-radius: 50%;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.my-wods-page .my-wods-empty-cta {
+  align-self: stretch;
+}
+
+.my-wods-empty-link {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 44px;
+
+  color: var(--color-accent-teal);
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Barra superior de la lista */
+
+.my-wods-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.my-wods-toolbar-title {
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Tarjetas en cuadrícula */
+
+.my-wods-page .my-wods-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  border-top: 0;
+}
+
+.my-wods-page .my-wods-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+}
+
+.my-wods-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.my-wods-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #d4d4d8;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.my-wods-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+
+  border-radius: 50%;
+  background: #71717a;
+}
+
+.my-wods-type--for-time .my-wods-dot {
+  background: var(--color-orange-500);
+}
+
+.my-wods-type--amrap .my-wods-dot {
+  background: var(--color-accent-teal);
+}
+
+.my-wods-type--emom .my-wods-dot {
+  background: #60a5fa;
+}
+
+.my-wods-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-left: auto;
+  padding: 4px 10px;
+
+  border-radius: 999px;
+
+  background: #1f1f23;
+  color: #d4d4d8;
+
+  font-size: 12px;
+}
+
+.my-wods-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.my-wods-card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.my-wods-page .my-wods-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+
+  margin-top: auto;
+  padding-top: 12px;
+
+  border-top: 1px solid #232327;
+}
+
+.my-wods-page .my-wods-action {
+  flex: 0 0 auto;
+
+  min-height: 44px;
+  padding: 0 16px;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
+
+  color: #d4d4d8;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.my-wods-page .my-wods-view-action {
+  padding: 0 4px;
+
+  border-color: transparent;
+
+  color: var(--color-accent-teal);
+
+  font-weight: 600;
+}
+
+.my-wods-page .my-wods-view-action::after {
+  content: "→";
+
+  margin-left: 6px;
+}
+
+.my-wods-page .delete-icon-button {
+  margin-left: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .my-wods-page .my-wods-create:hover {
+    border-color: var(--color-orange-500);
+
+    background: var(--color-orange-500);
+    box-shadow: 0 8px 24px rgb(255 107 0 / 35%);
+  }
+
+  .my-wods-page .my-wods-results-link:hover {
+    border-color: var(--color-accent-teal);
+
+    background: transparent;
+  }
+
+  .my-wods-page .my-wods-edit-action:hover {
+    border-color: #3f3f46;
+
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .my-wods-page .my-wods-view-action:hover {
+    border-color: transparent;
+
+    background: transparent;
+    color: #99f6e4;
+  }
+
+  .my-wods-page .my-wods-card {
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .my-wods-page .my-wods-card:hover {
+    border-color: #3f3f46;
+    transform: translateY(-3px);
+  }
+}
+
+/* Tablet */
+
+@media (min-width: 600px) {
+  .my-wods-page .my-wods-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-wods-page .my-wods-empty {
+    padding: 40px var(--space-8);
+  }
+
+  .my-wods-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .my-wods-page .my-wods-empty-cta {
+    align-self: center;
+  }
+}
+
+/* Escritorio */
+
+@media (min-width: 900px) {
+  .wod-page.my-wods-page {
+    padding: var(--space-8) var(--space-6) 110px;
+  }
+
+  .my-wods-page .wod-container {
+    gap: var(--space-6);
+    padding-inline: 0;
+  }
+
+  .my-wods-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-6);
+  }
+
+  .my-wods-header h1 {
+    font-size: 52px;
+  }
+
+  .my-wods-page .my-wods-navigation {
+    display: flex;
+    justify-content: flex-end;
+
+    width: auto;
+  }
+
+  .my-wods-page .my-wods-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+}
+
 /* MOVIMIENTO REDUCIDO */
 
 @media (prefers-reduced-motion: reduce) {
   .my-wods-nav-link,
-  .my-wods-action {
+  .my-wods-action,
+  .my-wods-page .my-wods-card {
     transition: none;
+  }
+
+  .my-wods-page .my-wods-card:hover {
+    transform: none;
   }
 }

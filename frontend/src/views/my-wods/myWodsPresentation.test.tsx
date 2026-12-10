@@ -91,7 +91,8 @@ describe("my WODs presentation", () => {
     expect(markup).toContain("Mis WODs");
     expect(markup).toContain("1 entrenamientos personales");
     expect(markup).toContain("Morning Engine");
-    expect(markup).toContain("FOR_TIME");
+    expect(markup).toContain("For Time");
+    expect(markup).not.toContain("FOR_TIME");
     expect(markup).toContain("5 min");
     expect(markup).toContain('href="/my-wod-results"');
     expect(markup).toContain('href="/create-wod"');
@@ -104,7 +105,37 @@ describe("my WODs presentation", () => {
     expect(markup).toContain('data-size="icon"');
     expect(markup).not.toContain(">Eliminar</button>");
     expect(markup).toContain("my-wod-row");
+    expect(markup).toContain("my-wods-card");
     expect(markup).not.toContain("my-wods-button");
+    expect(markup).toContain("MIS ENTRENAMIENTOS");
+    expect(markup).toContain('aria-label="Acciones de mis WODs"');
+    expect(markup).toContain('for="my-wods-sort"');
+  });
+
+  it("falls back to the raw type for unknown WOD types", () => {
+    const markup = renderList([
+      {
+        ...wod,
+        version: {
+          ...wod.version,
+          type: "TABATA" as unknown as WodAggregateResponse["version"]["type"],
+        },
+      },
+    ]);
+
+    expect(markup).toContain("TABATA");
+  });
+
+  it("labels each WOD type in plain language", () => {
+    const markup = renderList([
+      { ...wod, id: 1, version: { ...wod.version, type: "AMRAP" } },
+      { ...wod, id: 2, version: { ...wod.version, type: "EMOM" } },
+    ]);
+
+    expect(markup).toContain("my-wods-type--amrap");
+    expect(markup).toContain("my-wods-type--emom");
+    expect(markup).toContain("AMRAP");
+    expect(markup).toContain("EMOM");
   });
 
   it("renders the empty state without inventing WOD content", () => {
@@ -114,6 +145,16 @@ describe("my WODs presentation", () => {
     expect(markup).toContain("Todavía no has creado ningún WOD.");
     expect(markup).toContain('role="status"');
     expect(markup).not.toContain("my-wod-row");
+    expect(markup).not.toContain("Ordenar por");
+    expect(markup).toContain("Crea tu WOD");
+    expect(markup).toContain("Entrénalo");
+    expect(markup).toContain("Registra tu resultado");
+    expect(markup).toContain("Crear mi primer WOD");
+    expect(markup).toMatch(
+      /<a class="my-wods-nav-link my-wods-create my-wods-empty-cta" href="\/create-wod"/,
+    );
+    expect(markup).toContain('href="/wods"');
+    expect(markup).toContain("Explorar WODs");
   });
 
   it("renders the loaded total from the personal WOD list", () => {
