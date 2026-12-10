@@ -7,6 +7,7 @@ import {
   ProgressHeader,
 } from "../../components/layout/NavigationLinks";
 import type { HistoryEntry, HistoryViewProps } from "./HistoryView.Types";
+import PersonalBestBadge from "../exercise-results/components/PersonalBestBadge";
 import { formatShortResultDate } from "../wod-results/resultPresentation";
 import {
   formatExerciseResultDate,
@@ -86,6 +87,7 @@ function CalendarIcon() {
 function HistoryView({
   entries,
   modeCounts,
+  personalBestKeys,
   mode,
   filters,
   appliedFilters,
@@ -412,15 +414,19 @@ function HistoryView({
                       </footer>
                     );
 
+                    const isPersonalBest = personalBestKeys.has(entryKey);
+                    const prClass = isPersonalBest ? " history-entry--pr" : "";
+
                     return entry.kind === "WOD" ? (
                       <article
-                        className="history-entry history-entry--wod"
+                        className={`history-entry history-entry--wod${prClass}`}
                         key={`${entry.kind}-${entry.result.id}`}
                       >
                         <header>
                           <div className="history-entry-heading">
                             <span className="history-entry-kind">WOD</span>
                             <h2>{entry.result.wodName}</h2>
+                            {isPersonalBest && <PersonalBestBadge />}
                           </div>
                           <div className="history-result-badges">
                             <span className="resource-meta">
@@ -445,13 +451,14 @@ function HistoryView({
                       </article>
                     ) : (
                       <article
-                        className="history-entry history-entry--exercise"
+                        className={`history-entry history-entry--exercise${prClass}`}
                         key={`${entry.kind}-${entry.result.id}`}
                       >
                         <header>
                           <div className="history-entry-heading">
                             <span className="history-entry-kind">Ejercicio</span>
                             <h2>{entry.result.exerciseName}</h2>
+                            {isPersonalBest && <PersonalBestBadge />}
                           </div>
                         </header>
                         <div className="history-result-value">

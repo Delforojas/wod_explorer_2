@@ -5,6 +5,7 @@ function HistoryPage() {
   const {
     entries,
     modeCounts,
+    personalBestKeys,
     mode,
     filters,
     appliedFilters,
@@ -31,6 +32,7 @@ function HistoryPage() {
     <HistoryView
       entries={entries}
       modeCounts={modeCounts}
+      personalBestKeys={personalBestKeys}
       mode={mode}
       filters={filters}
       appliedFilters={appliedFilters}

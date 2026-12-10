@@ -4,6 +4,7 @@ import {
   NavigationIcon,
   ProgressHeader,
 } from "../../components/layout/NavigationLinks";
+import PersonalBestBadge from "../exercise-results/components/PersonalBestBadge";
 import type { WodResultResponse } from "../../types/WodResult";
 import {
   formatShortResultDate,
@@ -53,10 +54,7 @@ function PersonalBestCard({ result }: { result: WodResultResponse }) {
           <NavigationIcon icon="clock" />
           <span>{formatShortResultDate(result.performedAt)}</span>
         </time>
-        <span className="personal-best-badge">
-          <TrophyIcon />
-          Mejor marca
-        </span>
+        <PersonalBestBadge />
       </footer>
     </article>
   );

@@ -21,6 +21,7 @@ export interface HistoryFilterValues {
 export interface HistoryViewProps {
   entries: HistoryEntry[];
   modeCounts: Record<HistoryMode, number>;
+  personalBestKeys: ReadonlySet<string>;
   mode: HistoryMode;
   filters: HistoryFilterValues;
   appliedFilters: HistoryFilterValues;
