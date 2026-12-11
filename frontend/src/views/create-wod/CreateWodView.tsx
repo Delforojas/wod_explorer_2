@@ -1,5 +1,61 @@
+import { Link } from "react-router-dom";
+
 import type { WodType } from "../../types/Wod";
 import type { CreateWodViewProps } from "./CreateWodView.Types";
+
+/* Modalidades: título y pista de cada tarjeta-píldora. */
+const WOD_TYPE_OPTIONS: ReadonlyArray<{
+  value: WodType;
+  label: string;
+  hint: string;
+}> = [
+  { value: "FOR_TIME", label: "For Time", hint: "Lo más rápido posible" },
+  { value: "AMRAP", label: "AMRAP", hint: "Máximas rondas" },
+  { value: "EMOM", label: "EMOM", hint: "Cada minuto" },
+];
+
+const WOD_TYPE_LABELS: Record<WodType, string> = {
+  FOR_TIME: "For Time",
+  AMRAP: "AMRAP",
+  EMOM: "EMOM",
+};
+
+/* Resumen de la barra de envío: solo formato de lo que ya hay. */
+function getSummary(
+  type: WodType,
+  rounds: number | undefined,
+  exerciseCount: number,
+): string {
+  const parts = [WOD_TYPE_LABELS[type]];
+
+  if (type === "FOR_TIME" && rounds) {
+    parts.push(`${rounds} ${rounds === 1 ? "ronda" : "rondas"}`);
+  }
+
+  if (exerciseCount > 0) {
+    parts.push(
+      `${exerciseCount} ${exerciseCount === 1 ? "ejercicio" : "ejercicios"}`,
+    );
+  }
+
+  return parts.join(" · ");
+}
+
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" />
+    </svg>
+  );
+}
 
 function CreateWodView({
   exercises,
@@ -41,15 +97,23 @@ function CreateWodView({
   return (
     <section className="create-wod-page">
       <div className="create-wod-container">
+        {/* VOLVER */}
+
+        <Link className="create-wod-back" to="/my-wods">
+          <span aria-hidden="true">‹</span> Mis WODs
+        </Link>
+
         {/* ENCABEZADO */}
 
         <header className="create-wod-header">
           <p className="create-wod-eyebrow">WOD PERSONAL</p>
 
-          <h1>Crear WOD</h1>
+          <h1>
+            Crea tu <span>WOD</span>
+          </h1>
 
           <p className="create-wod-description">
-            Diseña un entrenamiento personal y configura sus ejercicios.
+            Elige la modalidad, añade los movimientos y guárdalo en Mis WODs.
           </p>
         </header>
 
@@ -72,19 +136,28 @@ function CreateWodView({
         <form className="create-wod-form" onSubmit={onSubmit}>
           {/* CONFIGURACIÓN DEL WOD */}
 
-          <section className="wod-configuration">
+          <section
+            className="wod-configuration"
+            aria-labelledby="wod-configuration-title"
+          >
             <header className="wod-configuration-header">
-              <span className="wod-configuration-eyebrow">CONFIGURACIÓN</span>
+              <span className="create-wod-step-number" aria-hidden="true">
+                1
+              </span>
 
-              <h2>Configura tu entrenamiento</h2>
+              <div className="create-wod-step-heading">
+                <span className="wod-configuration-eyebrow">CONFIGURACIÓN</span>
 
-              <p>Define el nombre, la modalidad y la duración del WOD.</p>
+                <h2 id="wod-configuration-title">Configura tu entrenamiento</h2>
+
+                <p>Define el nombre, la modalidad y la duración del WOD.</p>
+              </div>
             </header>
 
             <div className="wod-configuration-grid">
               {/* NOMBRE */}
 
-              <div className="wod-configuration-field">
+              <div className="wod-configuration-field wod-configuration-field--full">
                 <label htmlFor="name">Nombre del WOD</label>
 
                 <input
@@ -99,21 +172,29 @@ function CreateWodView({
 
               {/* MODALIDAD */}
 
-              <div className="wod-configuration-field">
-                <label htmlFor="type">Modalidad</label>
+              <fieldset className="wod-type-group">
+                <legend>Modalidad</legend>
 
-                <select
-                  id="type"
-                  value={type}
-                  onChange={(event) =>
-                    onTypeChange(event.target.value as WodType)
-                  }
-                >
-                  <option value="FOR_TIME">For Time</option>
-                  <option value="AMRAP">AMRAP</option>
-                  <option value="EMOM">EMOM</option>
-                </select>
-              </div>
+                <div className="wod-type-options">
+                  {WOD_TYPE_OPTIONS.map((option, optionIndex) => (
+                    <label className="wod-type-option" key={option.value}>
+                      <input
+                        id={optionIndex === 0 ? "type" : undefined}
+                        type="radio"
+                        name="type"
+                        value={option.value}
+                        checked={type === option.value}
+                        onChange={() => onTypeChange(option.value)}
+                      />
+
+                      <span className="wod-type-card">
+                        <span className="wod-type-title">{option.label}</span>
+                        <span className="wod-type-hint">{option.hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
               {/* FOR TIME */}
 
@@ -153,6 +234,10 @@ function CreateWodView({
                         )
                       }
                     />
+
+                    <p className="wod-configuration-hint">
+                      En segundos · 600 = 10 min
+                    </p>
                   </div>
                 </>
               )}
@@ -177,6 +262,10 @@ function CreateWodView({
                     }
                     required
                   />
+
+                  <p className="wod-configuration-hint">
+                    En segundos · 600 = 10 min
+                  </p>
                 </div>
               )}
             </div>
@@ -184,29 +273,58 @@ function CreateWodView({
 
           {/* LISTADO DE EJERCICIOS */}
 
-          <section className="wod-exercises-list">
+          <section
+            className="wod-exercises-list"
+            aria-labelledby="wod-exercises-title"
+          >
             <header className="wod-exercises-header">
-              <div className="wod-exercises-heading">
-                <span className="wod-exercises-eyebrow">
-                  COMPOSICIÓN DEL WOD
-                </span>
+              <span className="create-wod-step-number" aria-hidden="true">
+                2
+              </span>
 
-                <h2>Ejercicios</h2>
+              <div className="wod-exercises-heading create-wod-step-heading">
+                <span className="wod-exercises-eyebrow">COMPOSICIÓN</span>
+
+                <h2 id="wod-exercises-title">Ejercicios</h2>
 
                 <p>Selecciona los movimientos y configura sus cantidades.</p>
               </div>
 
-              <span className="wod-exercises-count">
+              <span
+                className={`wod-exercises-count ${
+                  items.length > 0 ? "wod-exercises-count--active" : ""
+                }`}
+              >
                 {items.length} {items.length === 1 ? "ejercicio" : "ejercicios"}
               </span>
             </header>
 
-            {/* ESTADO VACÍO */}
+            {/* ESTADO VACÍO: el botón de añadir va dentro */}
 
             {items.length === 0 && (
-              <p className="wod-exercises-empty">
-                Todavía no has añadido ejercicios.
-              </p>
+              <div className="wod-exercises-empty">
+                <span className="wod-exercises-empty-icon" aria-hidden="true">
+                  <PlusIcon />
+                </span>
+
+                <p className="wod-exercises-empty-title">
+                  Añade tu primer movimiento
+                </p>
+
+                <p className="wod-exercises-empty-text">
+                  Elige ejercicio y cantidades: reps, peso, distancia o tiempo.
+                </p>
+
+                <button
+                  className="wod-exercises-add"
+                  type="button"
+                  onClick={onAddExercise}
+                  disabled={exercises.length === 0}
+                >
+                  <span className="wod-exercises-add-plus">+</span> Añadir
+                  ejercicio
+                </button>
+              </div>
             )}
 
             {/* TARJETAS DE EJERCICIOS */}
@@ -220,7 +338,14 @@ function CreateWodView({
                     {/* ENCABEZADO DE TARJETA */}
 
                     <header className="wod-exercise-card-header">
-                      <h3>Ejercicio {index + 1}</h3>
+                      <span
+                        className="wod-exercise-card-number"
+                        aria-hidden="true"
+                      >
+                        {index + 1}
+                      </span>
+
+                      <h3>{exercise?.name ?? `Ejercicio ${index + 1}`}</h3>
 
                       <span className="wod-exercise-card-badge">
                         {index + 1} / {items.length}
@@ -232,7 +357,7 @@ function CreateWodView({
                     <div className="wod-exercise-card-fields">
                       {/* SELECCIÓN DE EJERCICIO */}
 
-                      <div className="wod-exercise-card-field">
+                      <div className="wod-exercise-card-field wod-exercise-card-field--full">
                         <label htmlFor={`exercise-${index}`}>Ejercicio</label>
 
                         <select
@@ -364,6 +489,7 @@ function CreateWodView({
                       type="button"
                       onClick={() => onRemoveExercise(index)}
                     >
+                      <TrashIcon />
                       Eliminar ejercicio
                     </button>
                   </article>
@@ -371,25 +497,43 @@ function CreateWodView({
               })}
             </div>
 
-            {/* AÑADIR EJERCICIO */}
+            {/* AÑADIR EJERCICIO (cuando ya hay ejercicios) */}
 
-            <button
-              className="wod-exercises-add"
-              type="button"
-              onClick={onAddExercise}
-              disabled={exercises.length === 0}
-            >
-              + Añadir ejercicio
-            </button>
+            {items.length > 0 && (
+              <button
+                className="wod-exercises-add"
+                type="button"
+                onClick={onAddExercise}
+                disabled={exercises.length === 0}
+              >
+                <span className="wod-exercises-add-plus">+</span> Añadir
+                ejercicio
+              </button>
+            )}
           </section>
 
           {/* ACCIONES DEL FORMULARIO */}
 
           <div className="create-wod-form-actions">
+            <div className="create-wod-summary">
+              <p className="create-wod-summary-text">
+                {getSummary(type, rounds, items.length)}
+              </p>
+
+              {items.length === 0 && (
+                <p className="create-wod-hint" id="create-wod-hint">
+                  Añade al menos un ejercicio para crear el WOD
+                </p>
+              )}
+            </div>
+
             <button
               className="create-wod-form-submit"
               type="submit"
               disabled={items.length === 0 || submitting}
+              aria-describedby={
+                items.length === 0 ? "create-wod-hint" : undefined
+              }
             >
               {submitting ? "Creando..." : "Crear WOD"}
             </button>

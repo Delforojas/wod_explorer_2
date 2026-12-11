@@ -1,289 +1,146 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   CREATE WOD — EXERCISE CARD
+   CREAR WOD — TARJETA DE EJERCICIO
+   Los campos (input/select) comparten estilo con la configuración
+   (wod-configuration.css).
 ========================================== */
 
-.wod-exercise-card {
-  --exercise-orange: var(--color-orange-500);
-  --exercise-orange-light: var(--color-orange-300);
-  --exercise-border: var(--color-white-alpha-09);
-
+.create-wod-form .wod-exercise-card {
   display: flex;
   flex-direction: column;
 
-  width: 100%;
   min-width: 0;
 
-  gap: 22px;
-  padding: var(--space-6);
+  gap: 14px;
+  padding: 16px;
 
   box-sizing: border-box;
 
-  border: 1px solid var(--exercise-border);
+  border: 1px solid #232327;
   border-radius: 16px;
 
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.05),
-    rgba(8, 12, 18, 0.55)
-  );
-
-  transition:
-    border-color 180ms ease,
-    background 180ms ease;
+  background: #0b0b0c;
 }
-
-.wod-exercise-card:hover {
-  border-color: rgba(255, 107, 0, 0.24);
-}
-
-/* ==========================================
-   HEADER
-========================================== */
 
 .wod-exercise-card-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-
-  gap: var(--space-4);
+  align-items: center;
+  gap: 12px;
 }
 
-.wod-exercise-card-heading {
-  display: flex;
-  flex-direction: column;
-
-  min-width: 0;
-  gap: 6px;
-}
-
-.wod-exercise-card-eyebrow {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-
-  color: var(--exercise-orange-light);
-}
-
-.wod-exercise-card-heading h3 {
-  margin: 0;
-
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-
-  color: var(--color-heading-strong);
-}
-
-.wod-exercise-card-badge {
+.wod-exercise-card-number {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
 
-  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
 
-  min-height: 30px;
-  padding: 6px var(--space-3);
+  border-radius: 50%;
 
-  border: 1px solid rgba(255, 107, 0, 0.25);
-  border-radius: 8px;
+  background: #1c1c1f;
+  color: #f5f5f4;
 
-  background: rgba(255, 107, 0, 0.08);
-
-  color: var(--exercise-orange-light);
-
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-/* ==========================================
-   FIELDS GRID
-========================================== */
+.wod-exercise-card-header h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+
+  overflow: hidden;
+
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wod-exercise-card-badge {
+  flex: none;
+
+  color: #71717a;
+
+  font-size: 12px;
+}
+
+/* Campos: selector a todo el ancho y cantidades en 2 columnas desde 640 px. */
 
 .wod-exercise-card-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  width: 100%;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-.wod-exercise-card-field-full {
-  grid-column: 1 / -1;
+@media (min-width: 640px) {
+  .wod-exercise-card-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wod-exercise-card-field--full {
+    grid-column: 1 / -1;
+  }
 }
 
-/* ==========================================
-   FIELD
-========================================== */
-
-.wod-exercise-card-field {
-  display: flex;
-  flex-direction: column;
-
-  min-width: 0;
-  gap: 9px;
-}
-
-.wod-exercise-card-field label {
-  font-size: 12px;
-  font-weight: 500;
-
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* ==========================================
-   INPUTS / SELECTS
-========================================== */
-
-.wod-exercise-card-field input::placeholder {
-  color: rgba(255, 255, 255, 0.25);
-}
-
-.wod-exercise-card-field input:hover,
-.wod-exercise-card-field select:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.wod-exercise-card-field input:focus,
-.wod-exercise-card-field select:focus {
-  border-color: var(--exercise-orange);
-  background-color: rgba(12, 16, 24, 0.95);
-
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
-}
-
-.wod-exercise-card-field input:focus-visible,
-.wod-exercise-card-field select:focus-visible {
-  outline: 2px solid var(--exercise-orange);
-  outline-offset: 2px;
-}
-
-/* ==========================================
-   SELECT
-========================================== */
-
-.wod-exercise-card-field select option {
-  background: #141820;
-  color: #f5f5f7;
-}
-
-/* ==========================================
-   NUMBER INPUT
-========================================== */
-
-.wod-exercise-card-field input[type="number"] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.wod-exercise-card-field input[type="number"]::-webkit-inner-spin-button,
-.wod-exercise-card-field input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* ==========================================
-   ACTIONS
-========================================== */
-
-.wod-exercise-card-actions {
-  display: flex;
-  justify-content: flex-end;
-
-  width: 100%;
-}
+/* «Eliminar ejercicio»: botón fantasma alineado a la derecha. */
 
 .wod-exercise-card-delete {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  align-self: flex-end;
+  gap: 8px;
 
-  min-height: 42px;
-  padding: 10px 18px;
+  min-height: 40px;
+  padding: 0 12px;
 
-  border: 1px solid rgba(248, 113, 113, 0.25);
+  border: 0;
   border-radius: 10px;
 
-  background: rgba(248, 113, 113, 0.07);
+  background: transparent;
+  color: #a1a1aa;
 
-  color: #fca5a5;
-
-  font-family: var(--font-display);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
 
   cursor: pointer;
 
   transition:
-    background 180ms ease,
-    border-color 180ms ease;
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.wod-exercise-card-delete:hover {
-  background: rgba(248, 113, 113, 0.13);
-  border-color: rgba(248, 113, 113, 0.45);
+.wod-exercise-card-delete svg {
+  width: 16px;
+  height: 16px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .wod-exercise-card-delete:focus-visible {
-  outline: 2px solid #fca5a5;
-  outline-offset: 3px;
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
 }
 
-/* ==========================================
-   TABLET
-========================================== */
-
-@media (max-width: 768px) {
-  .wod-exercise-card {
-    padding: var(--space-5);
+@media (hover: hover) and (pointer: fine) {
+  .wod-exercise-card-delete:hover {
+    background: rgb(248 113 113 / 8%);
+    color: #fca5a5;
   }
 }
-
-/* ==========================================
-   MOBILE
-========================================== */
-
-@media (max-width: 480px) {
-  .wod-exercise-card {
-    padding: 18px;
-    gap: var(--space-5);
-
-    border-radius: 14px;
-  }
-
-  .wod-exercise-card-fields {
-    grid-template-columns: 1fr;
-  }
-
-  .wod-exercise-card-heading h3 {
-    font-size: 17px;
-  }
-
-  .wod-exercise-card-field input,
-  .wod-exercise-card-field select {
-    min-height: 48px;
-    font-size: 16px;
-  }
-
-  .wod-exercise-card-actions {
-    justify-content: stretch;
-  }
-
-  .wod-exercise-card-delete {
-    width: 100%;
-  }
-}
-
-/* ==========================================
-   REDUCED MOTION
-========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .wod-exercise-card,
-  .wod-exercise-card-field input,
-  .wod-exercise-card-field select,
   .wod-exercise-card-delete {
     transition: none;
   }

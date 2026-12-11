@@ -1,207 +1,286 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   CREATE WOD — CONFIGURATION
+   CREAR WOD — PASO 1: CONFIGURACIÓN
+   Selectores bajo `.create-wod-form` para prevalecer sobre las reglas
+   genéricas de campos de forms.css.
 ========================================== */
 
-.wod-configuration {
-  --configuration-orange: var(--color-orange-500);
-  --configuration-orange-light: var(--color-orange-300);
-  --configuration-border: var(--color-white-alpha-09);
-
+.create-wod-form .wod-configuration {
   display: flex;
   flex-direction: column;
 
   width: 100%;
   min-width: 0;
 
-  gap: var(--space-6);
-  padding: 28px;
+  gap: 20px;
+  padding: 20px;
 
   box-sizing: border-box;
 
-  border: 1px solid var(--configuration-border);
+  border: 1px solid #232327;
   border-radius: 20px;
 
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.07),
-    rgba(13, 20, 28, 0.8)
-  );
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #141416;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-
-/* ==========================================
-   HEADER
-========================================== */
 
 .wod-configuration-header {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-
-  gap: var(--space-2);
+  gap: 12px;
 }
 
-.wod-configuration-eyebrow {
-  font-size: 10px;
-  font-weight: 600;
+.wod-configuration-eyebrow,
+.wod-exercises-eyebrow {
+  color: #71717a;
 
-  letter-spacing: 2.5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-
-  color: var(--configuration-orange-light);
 }
-
-.wod-configuration-header h2 {
-  margin: 0;
-
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-
-  line-height: 1.2;
-  letter-spacing: -0.5px;
-
-  color: var(--color-heading-strong);
-}
-
-/* ==========================================
-   CONFIGURATION GRID
-========================================== */
 
 .wod-configuration-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  width: 100%;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-/* ==========================================
-   FIELDS
-========================================== */
-
-.wod-configuration-field {
+.wod-configuration-field,
+.wod-exercise-card-field {
   display: flex;
   flex-direction: column;
 
   min-width: 0;
-  gap: 9px;
+  gap: 0;
 }
 
-.wod-configuration-field label {
-  font-size: 12px;
-  font-weight: 500;
+.wod-configuration-field label,
+.wod-exercise-card-field label,
+.wod-type-group legend {
+  margin: 0 0 8px;
+  padding: 0;
 
-  letter-spacing: 0.2px;
+  color: #d4d4d8;
 
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* ==========================================
-   INPUTS AND SELECTS
-========================================== */
+/* Campos (también los de las tarjetas de ejercicio): 48 px y 16 px de texto. */
 
-.wod-configuration-field input::placeholder {
-  color: rgba(255, 255, 255, 0.25);
+.create-wod-form .wod-configuration-field input,
+.create-wod-form .wod-configuration-field select,
+.create-wod-form .wod-exercise-card-field input,
+.create-wod-form .wod-exercise-card-field select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+
+  padding: 0 14px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 12px;
+
+  background-color: #0b0b0c;
+  box-shadow: none;
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 16px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.wod-configuration-field input:hover,
-.wod-configuration-field select:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+.create-wod-form .wod-configuration-field input::placeholder,
+.create-wod-form .wod-exercise-card-field input::placeholder {
+  color: #71717a;
 }
 
-.wod-configuration-field input:focus,
-.wod-configuration-field select:focus {
-  border-color: var(--configuration-orange);
-
-  background-color: rgba(12, 16, 24, 0.95);
-
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+.create-wod-form .wod-configuration-field input:hover,
+.create-wod-form .wod-configuration-field select:hover,
+.create-wod-form .wod-exercise-card-field input:hover,
+.create-wod-form .wod-exercise-card-field select:hover {
+  border-color: #3f3f46;
 }
 
-.wod-configuration-field input:focus-visible,
-.wod-configuration-field select:focus-visible {
-  outline: 2px solid var(--configuration-orange);
+.create-wod-form .wod-configuration-field input:focus-visible,
+.create-wod-form .wod-configuration-field select:focus-visible,
+.create-wod-form .wod-exercise-card-field input:focus-visible,
+.create-wod-form .wod-exercise-card-field select:focus-visible {
+  border-color: var(--color-orange-500);
+
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 2px;
 }
 
-/* ==========================================
-   SELECT
-========================================== */
+/* Chevron propio de los selectores, en #A1A1AA */
 
-.wod-configuration-field select option {
-  background: #141820;
-  color: #f5f5f7;
-}
-
-/* ==========================================
-   NUMBER INPUT
-========================================== */
-
-.wod-configuration-field input[type="number"] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.wod-configuration-field input[type="number"]::-webkit-inner-spin-button,
-.wod-configuration-field input[type="number"]::-webkit-outer-spin-button {
+.create-wod-form .wod-configuration-field select,
+.create-wod-form .wod-exercise-card-field select {
+  appearance: none;
   -webkit-appearance: none;
+
+  padding-right: 42px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 16px;
+
+  cursor: pointer;
+}
+
+.wod-configuration-hint {
+  margin: 8px 0 0;
+
+  color: #71717a;
+
+  font-size: 12px;
+}
+
+/* Modalidad en tarjetas-píldora (radios visualmente ocultos) */
+
+.wod-type-group {
+  min-width: 0;
   margin: 0;
+  padding: 0;
+
+  border: 0;
 }
 
-/* ==========================================
-   TABLET
-========================================== */
+.wod-type-group legend {
+  float: left;
 
-@media (max-width: 768px) {
-  .wod-configuration {
-    padding: var(--space-6);
-    gap: var(--space-5);
+  width: 100%;
+}
+
+.wod-type-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  clear: both;
+}
+
+.wod-type-option {
+  position: relative;
+
+  display: block;
+
+  min-width: 0;
+}
+
+.wod-type-option input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  width: 100%;
+  height: 100%;
+  margin: 0;
+
+  opacity: 0;
+
+  cursor: pointer;
+}
+
+.wod-type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+
+  min-height: 64px;
+  padding: 8px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 14px;
+
+  background: #0b0b0c;
+
+  text-align: center;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.wod-type-title {
+  color: #f5f5f4;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  transition: color 0.2s ease;
+}
+
+.wod-type-hint {
+  color: #a1a1aa;
+
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.wod-type-option:hover .wod-type-card {
+  border-color: #3f3f46;
+}
+
+.wod-type-option input:checked + .wod-type-card {
+  border-color: var(--color-orange-500);
+
+  background: rgb(255 107 0 / 12%);
+}
+
+.wod-type-option input:checked + .wod-type-card .wod-type-title {
+  color: #ff7a1a;
+}
+
+.wod-type-option input:focus-visible + .wod-type-card {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .create-wod-form .wod-configuration,
+  .create-wod-form .wod-exercises-list {
+    padding: 24px;
   }
 
   .wod-configuration-grid {
-    gap: var(--space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wod-configuration-field--full,
+  .wod-type-group {
+    grid-column: 1 / -1;
   }
 }
 
-/* ==========================================
-   MOBILE
-========================================== */
-
-@media (max-width: 480px) {
-  .wod-configuration {
-    padding: var(--space-5);
-    gap: var(--space-5);
-
-    border-radius: 16px;
-  }
-
-  .wod-configuration-header h2 {
-    font-size: 20px;
-  }
-
-  .wod-configuration-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .wod-configuration-field input,
-  .wod-configuration-field select {
-    min-height: 48px;
-    font-size: 16px;
+@media (max-width: 639px) {
+  .wod-type-hint {
+    font-size: 11px;
   }
 }
-
-/* ==========================================
-   REDUCED MOTION
-========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .wod-configuration-field input,
-  .wod-configuration-field select {
+  .create-wod-form .wod-configuration-field input,
+  .create-wod-form .wod-configuration-field select,
+  .create-wod-form .wod-exercise-card-field input,
+  .create-wod-form .wod-exercise-card-field select,
+  .wod-type-card,
+  .wod-type-title {
     transition: none;
   }
 }
