@@ -1,6 +1,7 @@
 
 #!/usr/bin/env python3
 
+import os
 import re
 import shlex
 import subprocess
@@ -68,7 +69,13 @@ def main():
         print("Separa las rutas con espacios; usa comillas si contienen espacios.")
         print("Pulsa Enter sin escribir nada para cancelar.\n")
 
-        selected = input("Archivos: ").strip()
+        # ship_issue.py pasa la línea de copy_changes por CISSUE_FILES.
+        preset = os.environ.get("CISSUE_FILES", "").strip()
+        if preset:
+            print(f"Archivos: {preset}")
+            selected = preset
+        else:
+            selected = input("Archivos: ").strip()
 
         if not selected:
             sys.exit("Cancelado.")

@@ -48,6 +48,9 @@ def validate_worktree():
         ):
             continue
 
+        if state == "??" and path == ".claude/settings.local.json":
+            continue
+
         pending.append(line)
 
     if pending:
