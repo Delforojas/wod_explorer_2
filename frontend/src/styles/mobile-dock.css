@@ -22,6 +22,8 @@
   bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 1000;
 
+  transform-origin: 50% 100%;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -563,13 +565,19 @@
    umbral, el inicio/final de página, el foco y el aviso de Progreso
    abierto). Se oculta del todo (no solo se desplaza) para que, al final de
    la página, no se superponga al footer ni reciba el foco.
+
+   Importante (Safari iOS 26+): el dock NO debe desplazarse hacia el borde
+   inferior al ocultarse. Safari detecta los elementos fixed/sticky que
+   tocan ese borde y pinta un fondo sólido bajo su barra flotante, que ya no
+   desaparece. Por eso se desvanece y encoge en su sitio (`scale`), desde su
+   borde inferior (`transform-origin` en la regla base).
    ========================================================== */
 
 .mobile-navigation-hidden:not(:focus-within) {
   visibility: hidden;
   opacity: 0;
 
-  transform: translateY(calc(100% + 32px));
+  transform: scale(0.92);
   transition:
     transform 0.3s ease,
     opacity 0.3s ease,
