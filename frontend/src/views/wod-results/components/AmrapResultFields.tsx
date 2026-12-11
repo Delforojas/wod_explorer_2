@@ -1,60 +1,50 @@
 import type { RegisterWodResultViewProps } from "../RegisterWodResultView.Types";
 
+import { WodStepperField } from "./ForTimeResultFields";
+
 type AmrapResultFieldsProps = Pick<
   RegisterWodResultViewProps,
   "values" | "onChange"
 >;
 
+/* Valor del formulario (texto) → número del campo; vacío → `undefined`. */
+function toNumber(value: string): number | undefined {
+  return value === "" ? undefined : Number(value);
+}
+
 function AmrapResultFields({ values, onChange }: AmrapResultFieldsProps) {
   return (
-    <div className="amrap-result-fields">
-      <header className="amrap-result-header">
-        <span className="amrap-result-eyebrow">MODALIDAD AMRAP</span>
-
-        <h2>Resultado AMRAP</h2>
-
-        <p>
-          Registra las rondas completas y las repeticiones adicionales
-          realizadas durante el entrenamiento.
-        </p>
-      </header>
-
-      <div className="amrap-result-grid">
+    <div className="wr-fields">
+      <div className="wr-grid">
         {/* RONDAS COMPLETAS */}
 
-        <div className="amrap-result-field">
-          <label htmlFor="amrap-rounds">Rondas completas</label>
-
-          <input
-            id="amrap-rounds"
-            type="number"
-            min="0"
-            step="1"
-            inputMode="numeric"
-            placeholder="0"
-            value={values.amrapRounds}
-            onChange={(event) => onChange("amrapRounds", event.target.value)}
-            required
-          />
-        </div>
+        <WodStepperField
+          id="amrap-rounds"
+          label="Rondas"
+          unit="rondas"
+          value={toNumber(values.amrapRounds)}
+          step={1}
+          stepLabel="ronda"
+          required
+          onChange={(value) =>
+            onChange("amrapRounds", value === undefined ? "" : String(value))
+          }
+        />
 
         {/* REPETICIONES ADICIONALES */}
 
-        <div className="amrap-result-field">
-          <label htmlFor="amrap-extra-reps">Repeticiones adicionales</label>
-
-          <input
-            id="amrap-extra-reps"
-            type="number"
-            min="0"
-            step="1"
-            inputMode="numeric"
-            placeholder="0"
-            value={values.amrapExtraReps}
-            onChange={(event) => onChange("amrapExtraReps", event.target.value)}
-            required
-          />
-        </div>
+        <WodStepperField
+          id="amrap-extra-reps"
+          label="Reps extra"
+          unit="reps"
+          value={toNumber(values.amrapExtraReps)}
+          step={1}
+          stepLabel="rep"
+          required
+          onChange={(value) =>
+            onChange("amrapExtraReps", value === undefined ? "" : String(value))
+          }
+        />
       </div>
     </div>
   );

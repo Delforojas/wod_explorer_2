@@ -1,220 +1,204 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   FOR TIME RESULT FIELDS
+   REGISTRAR RESULTADO DE WOD — PASO 2: RESULTADO
+   Campos comunes (cuadrícula y campo numérico con − / +) y For Time.
+   AMRAP y EMOM reutilizan estos estilos.
 ========================================== */
 
-.for-time-result-fields {
-  --for-time-orange: var(--color-orange-500);
-  --for-time-orange-light: var(--color-orange-300);
-  --for-time-border: var(--color-white-alpha-09);
-}
-
-/* ==========================================
-   HEADER
-========================================== */
-
-.for-time-result-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  gap: var(--space-2);
-}
-
-.for-time-result-eyebrow {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 2.5px;
-
-  color: var(--for-time-orange-light);
-}
-
-/* ==========================================
-   SECTION
-========================================== */
-
-.for-time-result-section {
+.wr-fields {
   display: flex;
   flex-direction: column;
 
-  gap: var(--space-5);
-  padding: 22px;
-
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 16px;
-
-  background: rgba(8, 12, 18, 0.32);
+  min-width: 0;
+  gap: var(--space-4);
 }
 
-.for-time-result-section-header {
-  display: flex;
-  flex-direction: column;
-
-  gap: var(--space-2);
-}
-
-.for-time-result-section-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-
-  color: var(--for-time-orange-light);
-}
-
-.for-time-result-section-header p {
-  margin: 0;
-
-  font-size: 12px;
-  line-height: 1.7;
-
-  color: var(--color-text-description);
-}
-
-/* ==========================================
-   GRID
-========================================== */
-
-.for-time-result-grid {
+.wr-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  gap: 18px;
+  width: 100%;
+  gap: var(--space-4);
 }
 
-/* ==========================================
-   FIELDS
-========================================== */
-
-.for-time-result-field label {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-
-  color: rgba(255, 255, 255, 0.7);
+.wr-grid--single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* ==========================================
-   INPUTS Y SELECTS
-========================================== */
+/* Campo numérico con − / + */
 
-.for-time-result-field input::placeholder {
-  color: rgba(255, 255, 255, 0.25);
+.wr-field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: var(--space-2);
 }
 
-.for-time-result-field input:hover,
-.for-time-result-field select:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+.wr-field-label {
+  margin: 0;
+
+  color: #e4e4e7;
+
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.for-time-result-field input:focus,
-.for-time-result-field select:focus {
-  border-color: var(--for-time-orange);
+.wr-field-box {
+  display: flex;
+  align-items: center;
 
-  background-color: rgba(12, 16, 24, 0.95);
+  min-height: 64px;
 
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 16px;
+
+  background: #141416;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.for-time-result-field input:focus-visible,
-.for-time-result-field select:focus-visible {
-  outline: 2px solid var(--for-time-orange);
+.wr-field-box:focus-within {
+  border-color: var(--color-accent-teal);
+
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 18%);
+}
+
+.wr-field-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+
+  width: 40px;
+  height: 44px;
+
+  margin: 0 var(--space-1);
+  padding: 0;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: transparent;
+  color: #a1a1aa;
+
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.wr-field-button--add {
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+}
+
+.wr-field-button:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 2px;
 }
 
-/* ==========================================
-   SELECT
-========================================== */
+/* 26px en Space Grotesk. */
+.wr-field-input {
+  flex: 1;
 
-.for-time-result-field select option {
-  background: #141820;
-  color: #f5f5f7;
-}
+  width: 100%;
+  min-width: 0;
+  height: 62px;
 
-/* ==========================================
-   NUMBER INPUT
-========================================== */
-
-.for-time-result-field input[type="number"] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.for-time-result-field input[type="number"]::-webkit-inner-spin-button,
-.for-time-result-field input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
   margin: 0;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+
+  outline: none;
 }
 
-/* ==========================================
-   HELP TEXT
-========================================== */
+.wr-field-input::placeholder {
+  color: #52525b;
+}
 
-.for-time-result-help {
+.wr-field-unit {
   margin: 0;
 
-  padding: var(--space-3) var(--space-4);
+  color: #a1a1aa;
 
-  border-left: 2px solid var(--for-time-orange);
-  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  text-align: center;
+}
 
-  background: rgba(255, 107, 0, 0.06);
+/* For Time: ejercicio alcanzado y cantidad hecha */
+
+.wr-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wr-item-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wr-item-option {
+  gap: 8px;
+}
+
+.wr-item-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  height: 20px;
+
+  border-radius: 50%;
+
+  background: #2a2a2e;
+  color: #f5f5f4;
 
   font-size: 12px;
-  line-height: 1.7;
-
-  color: rgba(255, 255, 255, 0.55);
+  font-weight: 700;
 }
 
-/* ==========================================
-   TABLET
-========================================== */
-
-@media (max-width: 768px) {
-  .for-time-result-fields {
-    padding: var(--space-6);
-    gap: var(--space-5);
-  }
+.wod-filter-option[aria-pressed="true"] .wr-item-number {
+  background: #0b0b0c;
+  color: #f5f5f4;
 }
 
-/* ==========================================
-   MOBILE
-========================================== */
+.wr-subtitle {
+  margin: var(--space-2) 0 calc(var(--space-2) * -1);
 
-@media (max-width: 480px) {
-  .for-time-result-fields {
-    padding: var(--space-5);
-    gap: var(--space-5);
+  color: #e4e4e7;
 
-    border-radius: 16px;
-  }
-
-  .for-time-result-header h2 {
-    font-size: 20px;
-  }
-
-  .for-time-result-section {
-    padding: 18px;
-  }
-
-  .for-time-result-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .for-time-result-field input,
-  .for-time-result-field select {
-    min-height: 48px;
-    font-size: 16px;
-  }
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* ==========================================
-   REDUCED MOTION
-========================================== */
+.wr-help {
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .for-time-result-field input,
-  .for-time-result-field select {
+  .wr-field-box {
     transition: none;
   }
 }

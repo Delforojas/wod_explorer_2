@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 
-import MyWodsNavigation from "../../components/layout/MyWodsNavigation";
-
 import type { RegisterWodResultViewProps } from "./RegisterWodResultView.Types";
 
 import WodResultForm from "./components/WodResultForm";
@@ -10,67 +8,58 @@ function RegisterWodResultView(props: RegisterWodResultViewProps) {
   const { wods, loading, error } = props;
 
   return (
-    <section className="wod-page register-wod-result-page">
-      <div className="wod-container register-wod-result-container">
+    <section className="wr-page">
+      <div className="wr-container">
+        {/* VOLVER */}
+
+        <Link className="wr-back" to="/history">
+          <span aria-hidden="true">‹</span> Progreso
+        </Link>
+
         {/* ENCABEZADO */}
 
-        <header className="wod-header register-wod-result-header">
-          <p className="wod-eyebrow">MIS ENTRENAMIENTOS</p>
+        <header className="wr-header">
+          <p className="wr-eyebrow">Nuevo resultado</p>
 
-          <h1>Registrar resultado</h1>
-
-          <p className="wod-description">
-            Selecciona un WOD y registra el resultado de tu entrenamiento.
-          </p>
+          <h1>
+            ¿Qué WOD has hecho <span>hoy?</span>
+          </h1>
         </header>
-
-        {/* NAVEGACIÓN */}
-
-        <div className="register-wod-result-navigation">
-          <MyWodsNavigation />
-        </div>
 
         {/* CONTENIDO */}
 
-        <div className="register-wod-result-content">
-          {loading ? (
-            <p className="wod-empty register-wod-result-status" role="status">
-              Cargando entrenamientos...
-            </p>
-          ) : (
-            <>
-              {error && (
-                <p className="wod-error register-wod-result-error" role="alert">
-                  {error}
-                </p>
-              )}
+        {loading ? (
+          <p className="wr-status" role="status">
+            Cargando entrenamientos...
+          </p>
+        ) : wods.length === 0 ? (
+          <>
+            {error && (
+              <p className="wr-alert" role="alert">
+                {error}
+              </p>
+            )}
 
-              {wods.length === 0 ? (
-                <div className="register-wod-result-empty">
-                  <span
-                    className="register-wod-result-empty-icon"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
+            <div className="wr-empty">
+              <h2>Empieza creando tu primer WOD</h2>
 
-                  <h2>Empieza creando tu primer WOD</h2>
+              <p>
+                No hay WODs disponibles para registrar resultados en este
+                momento.
+              </p>
 
-                  <p>
-                    No hay WODs disponibles para registrar resultados en este
-                    momento.
-                  </p>
+              <Link to="/create-wod" className="wr-empty-create">
+                + Crear WOD
+              </Link>
 
-                  <Link to="/create-wod" className="register-wod-result-create">
-                    + Crear WOD
-                  </Link>
-                </div>
-              ) : (
-                <WodResultForm {...props} />
-              )}
-            </>
-          )}
-        </div>
+              <Link to="/wods" className="wr-empty-explore">
+                Explorar WODs
+              </Link>
+            </div>
+          </>
+        ) : (
+          <WodResultForm {...props} />
+        )}
       </div>
     </section>
   );
