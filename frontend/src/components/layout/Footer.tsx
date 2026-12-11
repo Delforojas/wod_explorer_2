@@ -5,8 +5,61 @@ const GITHUB_URL = "https://github.com/Delforojas";
 const PORTFOLIO_URL = "https://delforojas.es";
 const EMAIL = "delfinrojasespina@email.com";
 
+interface SocialLink {
+  label: string;
+  href: string;
+  ariaLabel: string;
+  icon: string;
+  external: boolean;
+}
+
+/* Las cuatro redes, siempre en este orden y en todas las copias. */
+const SOCIAL_LINKS: SocialLink[] = [
+  {
+    label: "LINKEDIN",
+    href: LINKEDIN_URL,
+    ariaLabel: "LinkedIn de Delfín Rojas",
+    icon: "/icons/linkedin.svg",
+    external: true,
+  },
+  {
+    label: "GITHUB",
+    href: GITHUB_URL,
+    ariaLabel: "GitHub de Delfín Rojas",
+    icon: "/icons/github.svg",
+    external: true,
+  },
+  {
+    label: "PORTFOLIO",
+    href: PORTFOLIO_URL,
+    ariaLabel: "Portfolio de Delfín Rojas",
+    icon: "/icons/glove.ico",
+    external: true,
+  },
+  {
+    label: "CONTACTO",
+    href: `mailto:${EMAIL}`,
+    ariaLabel: "Enviar email a Delfín Rojas",
+    icon: "/icons/mail.svg",
+    external: false,
+  },
+];
+
+/* Copias idénticas del grupo para el bucle sin saltos (-25 % = una copia).
+   Solo la primera es accesible. */
+const MARQUEE_COPIES = [0, 1, 2, 3];
+
 interface FooterProps {
   isAuthenticated: boolean;
+}
+
+function CookieIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-4-4 1 1 0 0 0-1-1Z" />
+      <path d="M8.5 11.5h.01M12 16h.01M15.5 13.5h.01M9 15.5h.01" />
+    </svg>
+  );
 }
 
 function Footer({ isAuthenticated }: FooterProps) {
@@ -20,119 +73,69 @@ function Footer({ isAuthenticated }: FooterProps) {
         isAuthenticated ? "delfo-footer--authenticated" : ""
       }`}
     >
-      <div className="delfo-footer__aurora" aria-hidden="true" />
-      <div className="delfo-footer__grid" aria-hidden="true" />
+      {/* BANDA DE REDES */}
 
-      <div className="delfo-footer__marquee">
-        <div className="delfo-footer__marquee-track">
-          <a
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn de Delfín Rojas"
-          >
-            <img
-              src="/icons/linkedin.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>LINKEDIN</span>
-          </a>
+      <nav className="delfo-footer__band" aria-label="Redes de Delfín Rojas">
+        <div className="delfo-footer__band-track">
+          {MARQUEE_COPIES.map((copy) => {
+            const isPrimary = copy === 0;
 
-          <span aria-hidden="true">✦</span>
+            return (
+              <div
+                className="delfo-footer__band-group"
+                key={copy}
+                aria-hidden={isPrimary ? undefined : true}
+              >
+                {SOCIAL_LINKS.map((link) => (
+                  <span className="delfo-footer__band-item" key={link.label}>
+                    <a
+                      href={link.href}
+                      aria-label={link.ariaLabel}
+                      tabIndex={isPrimary ? undefined : -1}
+                      {...(link.external
+                        ? { target: "_blank", rel: "noreferrer" }
+                        : {})}
+                    >
+                      <span className="delfo-footer__social-box">
+                        <img
+                          src={link.icon}
+                          alt=""
+                          className="delfo-footer__social-icon"
+                        />
+                      </span>
+                      <span className="delfo-footer__social-label">
+                        {link.label}
+                      </span>
+                    </a>
 
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub de Delfín Rojas"
-          >
-            <img
-              src="/icons/github.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>GITHUB</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
-
-          <a href={`mailto:${EMAIL}`} aria-label="Enviar email a Delfín Rojas">
-            <img
-              src="/icons/mail.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>CONTACTO</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
-
-          {/* Repetición para marquee infinito */}
-
-          <a
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn de Delfín Rojas"
-          >
-            <img
-              src="/icons/linkedin.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>LINKEDIN</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
-
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub de Delfín Rojas"
-          >
-            <img
-              src="/icons/github.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>GITHUB</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
-
-          <a
-            href={PORTFOLIO_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Portfolio de Delfín Rojas"
-          >
-            <img
-              src="/icons/glove.ico"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>PORTFOLIO</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
-
-          <a href={`mailto:${EMAIL}`} aria-label="Enviar email a Delfín Rojas">
-            <img
-              src="/icons/mail.svg"
-              alt=""
-              className="delfo-footer__social-icon"
-            />
-            <span>CONTACTO</span>
-          </a>
-
-          <span aria-hidden="true">✦</span>
+                    <span
+                      className="delfo-footer__band-dot"
+                      aria-hidden="true"
+                    />
+                  </span>
+                ))}
+              </div>
+            );
+          })}
         </div>
-      </div>
+      </nav>
 
-      <div className="delfo-footer__content">
-        <p className="delfo-footer__tagline">ENTRENA. REGISTRA. SUPÉRATE.</p>
+      {/* MARCA, LEMA Y ENLACES LEGALES */}
+
+      <div className="delfo-footer__body">
+        <div className="delfo-footer__brand">
+          <p className="delfo-footer__name">
+            WOD<span>·</span>EXPLORER
+          </p>
+
+          <p className="delfo-footer__tagline">
+            Entrena. Registra. <span>Supérate.</span>
+          </p>
+
+          <p className="delfo-footer__description">
+            WODs, ejercicios y tu progreso de CrossFit e Hyrox en un solo sitio.
+          </p>
+        </div>
 
         <nav
           className="delfo-footer__information"
@@ -141,15 +144,22 @@ function Footer({ isAuthenticated }: FooterProps) {
           <Link to="/about">Sobre WOD Explorer</Link>
           <Link to="/privacy">Privacidad</Link>
           <Link to="/legal">Aviso legal</Link>
-
-          <button type="button" onClick={openCookiePreferences}>
-            Configurar cookies
-          </button>
         </nav>
       </div>
 
+      {/* BARRA INFERIOR */}
+
       <div className="delfo-footer__bottom">
         <p className="delfo-footer__copyright">© 2026 DELFO</p>
+
+        <button
+          type="button"
+          className="delfo-footer__cookies"
+          onClick={openCookiePreferences}
+        >
+          <CookieIcon />
+          Configurar cookies
+        </button>
       </div>
     </footer>
   );
