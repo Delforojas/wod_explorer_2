@@ -88,7 +88,7 @@ describe("my WODs presentation", () => {
   it("renders the lightweight list, metadata, routes, and accessible actions", () => {
     const markup = renderList([wod]);
 
-    expect(markup).toContain("Mis WODs");
+    expect(markup).toContain("Mis <span>WODs</span>");
     expect(markup).toContain("1 entrenamientos personales");
     expect(markup).toContain("Morning Engine");
     expect(markup).toContain("For Time");
@@ -155,6 +155,11 @@ describe("my WODs presentation", () => {
     );
     expect(markup).toContain('href="/wods"');
     expect(markup).toContain("Explorar WODs");
+    expect(markup).not.toContain('href="/my-wod-results"');
+    expect(markup.match(/href="\/create-wod"/g)).toHaveLength(1);
+    expect(markup).not.toContain('aria-label="Acciones de mis WODs"');
+    expect(markup).toContain("resultados");
+    expect(markup).not.toContain("marcas");
   });
 
   it("renders the loaded total from the personal WOD list", () => {

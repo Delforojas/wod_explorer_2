@@ -83,7 +83,9 @@ function MyWodsList({
           <header className="my-wods-header">
             <p className="my-wods-eyebrow">MIS ENTRENAMIENTOS</p>
 
-            <h1>Mis WODs</h1>
+            <h1>
+              Mis <span>WODs</span>
+            </h1>
 
             <p className="my-wods-subtitle">
               Diseña tus propios entrenamientos, repítelos cuando quieras y
@@ -96,20 +98,28 @@ function MyWodsList({
             </p>
           </header>
 
-          <nav className="my-wods-navigation" aria-label="Acciones de mis WODs">
-            <Link
-              to="/my-wod-results"
-              className="my-wods-nav-link my-wods-results-link"
+          {wods.length > 0 && (
+            <nav
+              className="my-wods-navigation"
+              aria-label="Acciones de mis WODs"
             >
-              <TrophyIcon />
-              Resultados
-            </Link>
+              <Link
+                to="/my-wod-results"
+                className="my-wods-nav-link my-wods-results-link"
+              >
+                <TrophyIcon />
+                Resultados
+              </Link>
 
-            <Link to="/create-wod" className="my-wods-nav-link my-wods-create">
-              <PlusIcon />
-              Crear WOD
-            </Link>
-          </nav>
+              <Link
+                to="/create-wod"
+                className="my-wods-nav-link my-wods-create"
+              >
+                <PlusIcon />
+                Crear WOD
+              </Link>
+            </nav>
+          )}
         </div>
 
         {wods.length === 0 ? (
@@ -124,8 +134,8 @@ function MyWodsList({
 
             <p className="my-wods-empty-text">
               Crea tu primer entrenamiento For Time, AMRAP o EMOM con tus
-              ejercicios y tiempos. Después podrás registrar tus marcas y ver
-              cómo progresas.
+              ejercicios y tiempos. Después podrás registrar tus resultados y
+              ver cómo progresas.
             </p>
 
             <ol className="my-wods-steps">
