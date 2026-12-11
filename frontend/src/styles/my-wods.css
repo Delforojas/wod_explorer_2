@@ -360,6 +360,10 @@
   text-transform: uppercase;
 }
 
+.my-wods-header h1 span {
+  color: var(--color-orange-500);
+}
+
 .my-wods-header h1 {
   margin: 0;
 
@@ -483,7 +487,7 @@
   align-items: center;
   gap: var(--space-4);
 
-  padding: var(--space-8) var(--space-5);
+  padding: 32px 20px;
   box-sizing: border-box;
 
   border: 1px dashed #2a2a2e;
@@ -497,18 +501,18 @@
   display: grid;
   place-items: center;
 
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
 
   border-radius: 50%;
 
-  background: rgb(255 107 0 / 14%);
+  background: rgb(255 107 0 / 12%);
   color: var(--color-orange-500);
 }
 
 .my-wods-empty-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
 
   fill: none;
   stroke: currentColor;
@@ -518,6 +522,7 @@
 }
 
 .my-wods-empty-title {
+  max-width: 18ch;
   margin: 0;
 
   color: #f5f5f4;
@@ -529,7 +534,7 @@
 }
 
 .my-wods-empty-text {
-  max-width: 480px;
+  max-width: 36ch;
   margin: 0;
 
   color: #a1a1aa;
@@ -556,7 +561,8 @@
   align-items: center;
   gap: 10px;
 
-  padding: 12px 14px;
+  min-height: 44px;
+  padding: 0 14px;
   box-sizing: border-box;
 
   border: 1px solid #232327;
@@ -574,8 +580,8 @@
   display: grid;
   place-items: center;
 
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: none;
 
   border-radius: 50%;
@@ -583,12 +589,19 @@
   background: var(--color-orange-500);
   color: #0b0b0c;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
+/* Anula el `flex: 1 1 140px` de .my-wods-nav-link (móvil): en la columna del
+   estado vacío ese flex-basis se aplicaba a la altura. */
 .my-wods-page .my-wods-empty-cta {
   align-self: stretch;
+  flex: none;
+
+  height: auto;
+  min-height: 52px;
+  padding: 0 28px;
 }
 
 .my-wods-empty-link {
@@ -597,11 +610,15 @@
 
   min-height: 44px;
 
-  color: var(--color-accent-teal);
+  color: #ff7a1a;
 
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.my-wods-empty-link:hover {
+  color: #ffa05c;
 }
 
 /* Barra superior de la lista */
@@ -822,7 +839,7 @@
   }
 
   .my-wods-page .my-wods-empty {
-    padding: 40px var(--space-8);
+    padding: 40px 32px;
   }
 
   .my-wods-steps {
