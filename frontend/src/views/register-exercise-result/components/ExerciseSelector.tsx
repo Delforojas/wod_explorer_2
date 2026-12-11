@@ -9,18 +9,56 @@ interface ExerciseSelectorProps {
   onExerciseChange: (value: string) => void;
 }
 
+/* Cuántos ejercicios se sugieren mientras no se escribe nada. */
+const SUGGESTED_COUNT = 8;
+
+type CategoryTone =
+  "weightlifting" | "gymnastics" | "cardio" | "strongman" | "other";
+
+/* Etiquetas en español; un valor no previsto se muestra tal cual. */
+const categoryInfo: Record<string, { label: string; tone: CategoryTone }> = {
+  WEIGHTLIFTING: { label: "Halterofilia", tone: "weightlifting" },
+  GYMNASTICS: { label: "Gimnásticos", tone: "gymnastics" },
+  CARDIO: { label: "Cardio", tone: "cardio" },
+  STRONGMAN: { label: "Strongman", tone: "strongman" },
+  OTHER: { label: "Otros", tone: "other" },
+};
+
+const measurementLabels: Record<string, string> = {
+  WEIGHT: "peso y reps",
+  REPS: "repeticiones",
+  TIME: "tiempo",
+  DISTANCE: "distancia",
+  WEIGHT_DISTANCE: "peso y distancia",
+  DISTANCE_TIME: "distancia y tiempo",
+};
+
+function getCategory(exercise: ExerciseResponse) {
+  return (
+    categoryInfo[exercise.category] ?? {
+      label: exercise.category,
+      tone: "other" as CategoryTone,
+    }
+  );
+}
+
+function getMeasurementLabel(exercise: ExerciseResponse) {
+  return (
+    measurementLabels[exercise.measurementType] ?? exercise.measurementType
+  );
+}
+
 function ExerciseSelector({
   exercises,
   selectedExerciseId,
   onExerciseChange,
 }: ExerciseSelectorProps) {
   const [search, setSearch] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Map<number, HTMLLIElement>>(new Map());
+  const shouldFocusSearchRef = useRef(false);
 
   const inputId = useId();
   const listboxId = useId();
@@ -29,59 +67,58 @@ function ExerciseSelector({
     (exercise) => exercise.id === selectedExerciseId,
   );
 
-  const filteredExercises = exercises.filter((exercise) =>
-    exercise.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const query = search.trim().toLowerCase();
+  const isSearching = query !== "";
+
+  const matchingExercises = exercises.filter((exercise) =>
+    exercise.name.toLowerCase().includes(query),
   );
 
-  // CERRAR AL HACER CLIC FUERA
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-        setActiveIndex(-1);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  /* Sin texto: solo los primeros del catálogo; escribiendo: todas las coincidencias. */
+  const visibleExercises = isSearching
+    ? matchingExercises
+    : matchingExercises.slice(0, SUGGESTED_COUNT);
 
   // MANTENER VISIBLE LA OPCIÓN ACTIVA
 
   useEffect(() => {
-    if (!isOpen || activeIndex < 0) {
+    if (activeIndex < 0) {
       return;
     }
 
     optionRefs.current.get(activeIndex)?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex, isOpen]);
+  }, [activeIndex]);
+
+  // TRAS «CAMBIAR», EL FOCO VUELVE AL BUSCADOR
+
+  useEffect(() => {
+    if (!selectedExercise && shouldFocusSearchRef.current) {
+      shouldFocusSearchRef.current = false;
+      inputRef.current?.focus();
+    }
+  }, [selectedExercise]);
 
   function selectExercise(exercise: ExerciseResponse) {
     onExerciseChange(String(exercise.id));
 
     setSearch("");
-    setIsOpen(false);
     setActiveIndex(-1);
+  }
 
-    inputRef.current?.focus();
+  function handleChangeExercise() {
+    shouldFocusSearchRef.current = true;
+
+    onExerciseChange("");
   }
 
   function handleSearchChange(value: string) {
     setSearch(value);
-    setIsOpen(true);
     setActiveIndex(-1);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
-      setIsOpen(false);
+      setSearch("");
       setActiveIndex(-1);
       return;
     }
@@ -89,94 +126,132 @@ function ExerciseSelector({
     if (event.key === "ArrowDown") {
       event.preventDefault();
 
-      if (!isOpen) {
-        setIsOpen(true);
-        setActiveIndex(0);
-        return;
-      }
-
       setActiveIndex((previous) =>
-        Math.min(previous + 1, filteredExercises.length - 1),
+        Math.min(previous + 1, visibleExercises.length - 1),
       );
     }
 
     if (event.key === "ArrowUp") {
       event.preventDefault();
 
-      setIsOpen(true);
-
       setActiveIndex((previous) => (previous <= 0 ? 0 : previous - 1));
     }
 
     if (
       event.key === "Enter" &&
-      isOpen &&
       activeIndex >= 0 &&
-      filteredExercises[activeIndex]
+      visibleExercises[activeIndex]
     ) {
       event.preventDefault();
 
-      selectExercise(filteredExercises[activeIndex]);
+      selectExercise(visibleExercises[activeIndex]);
     }
   }
 
+  // EJERCICIO ELEGIDO: TARJETA CON «CAMBIAR»
+
+  if (selectedExercise) {
+    const category = getCategory(selectedExercise);
+
+    return (
+      <div className="exercise-selector exercise-selector--selected">
+        <div className="exercise-selector-card">
+          <div className="exercise-selector-card-info">
+            <p
+              className={`exercise-selector-category exercise-selector-tone--${category.tone}`}
+            >
+              {category.label}
+            </p>
+
+            <p className="exercise-selector-card-name">
+              {selectedExercise.name}
+            </p>
+
+            <p className="exercise-selector-measurement">
+              Se mide en {getMeasurementLabel(selectedExercise)}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="exercise-selector-change"
+            onClick={handleChangeExercise}
+          >
+            Cambiar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // SIN EJERCICIO: BUSCADOR Y LISTA A LA VISTA
+
+  const listTitle = isSearching
+    ? `${matchingExercises.length} ${
+        matchingExercises.length === 1 ? "resultado" : "resultados"
+      }`
+    : "Sugeridos";
+
   return (
-    <div className="exercise-selector" ref={containerRef}>
+    <div className="exercise-selector">
       <label htmlFor={inputId} className="exercise-selector-label">
-        Ejercicio
+        Buscar ejercicio
       </label>
 
       <div className="exercise-selector-control">
+        <svg
+          className="exercise-selector-search-icon"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+
         <input
           ref={inputRef}
           id={inputId}
           type="text"
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={isOpen}
+          aria-expanded="true"
           aria-controls={listboxId}
           aria-activedescendant={
-            isOpen && activeIndex >= 0
-              ? `${listboxId}-option-${activeIndex}`
-              : undefined
+            activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
           }
           className="exercise-selector-input"
-          placeholder={
-            selectedExercise ? selectedExercise.name : "Buscar ejercicio..."
-          }
+          placeholder="Back squat, pull-up, remo…"
           value={search}
           autoComplete="off"
-          onFocus={() => {
-            setIsOpen(true);
-          }}
           onChange={(event) => handleSearchChange(event.target.value)}
           onKeyDown={handleKeyDown}
         />
-
-        <span className="exercise-selector-arrow" aria-hidden="true">
-          {isOpen ? "⌃" : "⌄"}
-        </span>
       </div>
 
-      {selectedExercise && !isOpen && (
-        <p className="exercise-selector-selected">
-          Seleccionado: {selectedExercise.name}
-        </p>
-      )}
+      <p className="exercise-selector-list-title">{listTitle}</p>
 
-      {isOpen && (
-        <ul
-          id={listboxId}
-          className="exercise-selector-list"
-          role="listbox"
-          aria-label="Ejercicios disponibles"
-        >
-          {filteredExercises.length === 0 ? (
-            <li className="exercise-selector-empty">
-              No se encontraron ejercicios
-            </li>
-          ) : (
-            filteredExercises.map((exercise, index) => (
+      <ul
+        id={listboxId}
+        className="exercise-selector-list"
+        role="listbox"
+        aria-label="Ejercicios disponibles"
+      >
+        {visibleExercises.length === 0 ? (
+          <li className="exercise-selector-empty">
+            No se encontraron ejercicios
+          </li>
+        ) : (
+          visibleExercises.map((exercise, index) => {
+            const category = getCategory(exercise);
+
+            return (
               <li
                 key={exercise.id}
                 id={`${listboxId}-option-${index}`}
@@ -198,18 +273,23 @@ function ExerciseSelector({
                   selectExercise(exercise);
                 }}
               >
+                <span
+                  className={`exercise-selector-dot exercise-selector-tone--${category.tone}`}
+                  aria-hidden="true"
+                />
+
                 <span className="exercise-selector-option-name">
                   {exercise.name}
                 </span>
 
-                <span className="exercise-selector-option-category">
-                  {exercise.category}
+                <span className="exercise-selector-option-measurement">
+                  {getMeasurementLabel(exercise)}
                 </span>
               </li>
-            ))
-          )}
-        </ul>
-      )}
+            );
+          })
+        )}
+      </ul>
     </div>
   );
 }

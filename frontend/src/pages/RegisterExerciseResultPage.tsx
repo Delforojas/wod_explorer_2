@@ -219,7 +219,7 @@ function RegisterExerciseResultPage() {
 
       // MOSTRAR CONFIRMACIÓN
 
-      setSuccess("✓ Marca registrada correctamente");
+      setSuccess("✓ Resultado guardado. Te llevamos al diario…");
 
       // LIMPIAR FORMULARIO
 
@@ -237,12 +237,12 @@ function RegisterExerciseResultPage() {
       // REDIRIGIR DESPUÉS DE 3 SEGUNDOS
 
       redirectTimer.current = setTimeout(() => {
-        navigate("/my-exercise-results", {
+        navigate("/history", {
           replace: true,
         });
       }, 3000);
     } catch {
-      setError("No se pudo registrar la marca");
+      setError("No se pudo guardar el resultado");
     } finally {
       setSubmitting(false);
     }
