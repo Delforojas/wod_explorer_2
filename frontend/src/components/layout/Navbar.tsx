@@ -3,6 +3,10 @@ import AuthActions from "./AuthActions";
 import DesktopNavigation from "./DesktopNavigation";
 import { useAuth } from "../../auth/useAuth";
 
+/* Acceso (/login) y registro (/register) son pantallas completas sin
+   cabecera cargada: solo el logo, sin «Crear cuenta»/«Iniciar sesión». */
+const NO_AUTH_ACTIONS_PATHS: readonly string[] = ["/login", "/register"];
+
 function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -16,14 +20,18 @@ function Navbar() {
           to="/"
           aria-label="WOD Explorer, inicio"
         >
-          WOD<span className="navbar-brand-dot" aria-hidden="true">·</span>
+          WOD
+          <span className="navbar-brand-dot" aria-hidden="true">
+            ·
+          </span>
           EXPLORER
         </NavLink>
 
         <DesktopNavigation isAuthenticated={isAuthenticated} />
 
         <div className="navbar-actions">
-          {isAuthenticated || location.pathname !== "/login" ? (
+          {isAuthenticated ||
+          !NO_AUTH_ACTIONS_PATHS.includes(location.pathname) ? (
             <AuthActions
               className="desktop-auth-actions"
               isAuthenticated={isAuthenticated}

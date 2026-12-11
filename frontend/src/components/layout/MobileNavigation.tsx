@@ -19,6 +19,9 @@ const ALWAYS_VISIBLE_SCROLL_Y = 80;
 const END_OF_PAGE_EPSILON_PX = 2;
 const NOTICE_TIMEOUT_MS = 4000;
 
+/* Acceso y registro son pantallas completas, sin dock (ver `AppLayout`). */
+const NO_DOCK_PATHS: readonly string[] = ["/login", "/register"];
+
 function getActiveIndex(pathname: string): number {
   return mobilePublicNavigation.findIndex((item) =>
     item.to === "/"
@@ -431,6 +434,13 @@ function AuthenticatedMobileNavigation() {
 }
 
 function MobileNavigation({ isAuthenticated }: MobileNavigationProps) {
+  const { pathname } = useLocation();
+
+  /* El dock sobra y tapa los botones principales en estas pantallas. */
+  if (NO_DOCK_PATHS.includes(pathname)) {
+    return null;
+  }
+
   if (!isAuthenticated) {
     return <GuestMobileNavigation />;
   }

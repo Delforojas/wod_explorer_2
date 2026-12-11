@@ -1,5 +1,86 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { LoginViewProps } from "./LoginView.Types";
+
+export function UserIcon() {
+  return (
+    <svg
+      className="login-field-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 21a8 8 0 0 0-16 0" />
+      <circle cx="12" cy="8" r="4" />
+    </svg>
+  );
+}
+
+export function LockIcon() {
+  return (
+    <svg
+      className="login-field-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+export function EyeIcon({ crossed }: { crossed: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {crossed ? <path d="M4 4l16 16" /> : null}
+    </svg>
+  );
+}
+
+export function EmailIcon() {
+  return (
+    <svg
+      className="login-field-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
+  );
+}
 
 function LoginView({
   username,
@@ -12,91 +93,22 @@ function LoginView({
   isSubmitting,
   isSuccess,
 }: LoginViewProps) {
-  return (
-    <section className="login-page">
-      <div className="login-card">
-        {/* Logotipo */}
-        <div className="login-logo">
-          <span>WE</span>
-        </div>
+  /* Solo presentación: alterna el tipo del campo de contraseña. */
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const isLocked = isSubmitting || isSuccess;
 
+  return (
+    <section className="login-page login-page--access">
+      <div className="login-card">
         {/* Encabezado */}
         <div className="login-header">
-          <p className="login-eyebrow">WOD EXPLORER 2.0</p>
-          <h1>Iniciar sesión</h1>
+          <p className="login-eyebrow">Bienvenido de nuevo</p>
+          <h1>
+            Vuelve a <span>entrenar.</span>
+          </h1>
           <p className="login-description">
-            Accede a tus entrenamientos, registra tus resultados y supera tus
-            marcas.
+            Tus WODs, tus marcas y tus PR te esperan.
           </p>
-        </div>
-
-        {/* Formulario */}
-        <form className="login-form" onSubmit={onSubmit}>
-          <div className="login-field">
-            <label htmlFor="username">Nombre de usuario</label>
-
-            <input
-              id="username"
-              type="text"
-              name="username"
-              placeholder="Introduce tu usuario"
-              autoComplete="username"
-              required
-              disabled={isSubmitting || isSuccess}
-              value={username}
-              onChange={(event) => onUsernameChange(event.target.value)}
-            />
-          </div>
-
-          <div className="login-field">
-            <label htmlFor="password">Contraseña</label>
-
-            <input
-              id="password"
-              type="password"
-              name="password"
-              placeholder="Introduce tu contraseña"
-              autoComplete="current-password"
-              required
-              disabled={isSubmitting || isSuccess}
-              value={password}
-              onChange={(event) => onPasswordChange(event.target.value)}
-            />
-          </div>
-
-          <button
-            className="login-password-recovery"
-            type="button"
-            disabled
-          >
-            ¿Olvidaste tu contraseña? <span>Próximamente</span>
-          </button>
-
-          {error && (
-            <p role="alert" className="auth-error">
-              {error}
-            </p>
-          )}
-
-          {isSuccess && (
-            <p role="status" className="auth-success">
-              Sesión iniciada. Redirigiendo...
-            </p>
-          )}
-
-          <button
-            className="login-submit"
-            type="submit"
-            disabled={isSubmitting || isSuccess}
-            aria-busy={isSubmitting}
-          >
-            {isSubmitting ? "Iniciando sesión..." : "Iniciar sesión"}
-          </button>
-        </form>
-
-        {/* Separador */}
-        <div className="login-divider">
-          <span>o continúa con</span>
         </div>
 
         {/* Google OAuth */}
@@ -104,7 +116,7 @@ function LoginView({
           className="login-google"
           type="button"
           onClick={onGoogleLogin}
-          disabled={isSubmitting || isSuccess}
+          disabled={isLocked}
         >
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
             <path
@@ -126,6 +138,95 @@ function LoginView({
           </svg>
           Continuar con Google
         </button>
+
+        {/* Separador */}
+        <div className="login-divider">
+          <span>o con tu usuario</span>
+        </div>
+
+        {/* Formulario */}
+        <form className="login-form" onSubmit={onSubmit}>
+          <div className="login-field">
+            <label htmlFor="username">Usuario</label>
+
+            <div className="login-input">
+              <UserIcon />
+
+              <input
+                id="username"
+                type="text"
+                name="username"
+                placeholder="Tu nombre de usuario"
+                autoComplete="username"
+                required
+                disabled={isLocked}
+                value={username}
+                onChange={(event) => onUsernameChange(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="login-field">
+            <div className="login-label-row">
+              <label htmlFor="password">Contraseña</label>
+
+              <span className="login-forgot">
+                ¿La olvidaste? <span>Pronto</span>
+              </span>
+            </div>
+
+            <div className="login-input">
+              <LockIcon />
+
+              <input
+                id="password"
+                type={isPasswordVisible ? "text" : "password"}
+                name="password"
+                placeholder="Tu contraseña"
+                autoComplete="current-password"
+                required
+                disabled={isLocked}
+                value={password}
+                onChange={(event) => onPasswordChange(event.target.value)}
+              />
+
+              <button
+                className="login-password-toggle"
+                type="button"
+                aria-label={
+                  isPasswordVisible
+                    ? "Ocultar contraseña"
+                    : "Mostrar contraseña"
+                }
+                aria-pressed={isPasswordVisible}
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+              >
+                <EyeIcon crossed={isPasswordVisible} />
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="auth-error">
+              {error}
+            </p>
+          )}
+
+          {isSuccess && (
+            <p role="status" className="auth-success">
+              Sesión iniciada. Redirigiendo...
+            </p>
+          )}
+
+          <button
+            className="login-submit"
+            type="submit"
+            disabled={isLocked}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting ? "Iniciando sesión..." : "Iniciar sesión"}
+          </button>
+        </form>
 
         {/* Registro */}
         <p className="login-register">
