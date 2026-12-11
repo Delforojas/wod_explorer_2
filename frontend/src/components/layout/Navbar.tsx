@@ -32,17 +32,25 @@ function Navbar() {
         <div className="navbar-actions">
           {isAuthenticated ||
           !NO_AUTH_ACTIONS_PATHS.includes(location.pathname) ? (
-            <AuthActions
-              className="desktop-auth-actions"
-              isAuthenticated={isAuthenticated}
-              username={username}
-              onLogout={() => {
-                signOut();
-                navigate("/");
-              }}
-              placement="bottom"
-              withTextRoll
-            />
+            <>
+              {!isAuthenticated && (
+                <p className="navbar-guest-note">
+                  Guarda tus resultados y tus PR. Gratis.
+                </p>
+              )}
+
+              <AuthActions
+                className="desktop-auth-actions"
+                isAuthenticated={isAuthenticated}
+                username={username}
+                onLogout={() => {
+                  signOut();
+                  navigate("/");
+                }}
+                placement="bottom"
+                withTextRoll
+              />
+            </>
           ) : null}
         </div>
       </div>

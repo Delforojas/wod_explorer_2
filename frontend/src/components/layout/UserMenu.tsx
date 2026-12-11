@@ -104,7 +104,10 @@ function UserMenu({ username, onLogout, placement }: UserMenuProps) {
         <span className="user-menu-avatar">
           {initial ? initial : <UserIcon />}
         </span>
-        <span className="user-menu-label">Mi cuenta</span>
+        <span className="user-menu-text">
+          {username ? <span className="user-menu-name">{username}</span> : null}
+          <span className="user-menu-label">Mi cuenta</span>
+        </span>
         <span className="user-menu-chevron">
           <ChevronIcon />
         </span>

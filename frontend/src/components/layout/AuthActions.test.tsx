@@ -61,6 +61,23 @@ describe("AuthActions", () => {
     expect(markup).not.toContain("Modo invitado");
   });
 
+  it("shows the username above Mi cuenta only when there is a username", () => {
+    const withName = renderAuthActions(true, "Rogue");
+    const withoutName = renderAuthActions(true, null);
+
+    expect(withName).toContain('<span class="user-menu-name">Rogue</span>');
+    expect(withName).toContain(
+      '<span class="user-menu-label">Mi cuenta</span>',
+    );
+    expect(withName.indexOf("user-menu-name")).toBeLessThan(
+      withName.indexOf("user-menu-label"),
+    );
+    expect(withoutName).not.toContain("user-menu-name");
+    expect(withoutName).toContain(
+      '<span class="user-menu-label">Mi cuenta</span>',
+    );
+  });
+
   it("shows the user icon instead of an empty initial without a username", () => {
     const markup = renderAuthActions(true, null);
 
