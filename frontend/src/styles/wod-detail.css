@@ -271,10 +271,14 @@
 
   color: #c9c9c2;
 
-  font-size: 44px;
+  font-size: clamp(28px, 10vw, 44px);
   font-weight: 700;
   line-height: 1;
-  overflow-wrap: anywhere;
+}
+
+/* Cada número va con su guion: si no cabe, salta un grupo completo. */
+.wod-detail-scheme span {
+  white-space: nowrap;
 }
 
 .wod-detail-sequence--scheme {
