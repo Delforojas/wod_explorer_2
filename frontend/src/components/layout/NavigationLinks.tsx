@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   progressNavigation,
@@ -146,16 +146,37 @@ function NavigationLinks({
    Misma cabecera, «+ Registrar» y pestañas en Diario, Récords y Benchmarks.
    ======================================== */
 
-const registerOptions = [
-  { label: "Resultado de WOD", to: "/my-wod-results/new" },
-  { label: "Marca de ejercicio", to: "/exercise-results/new" },
-] as const;
+const registerOptions = {
+  /* Cabecera de Progreso: opciones de siempre. */
+  progress: [
+    { label: "Resultado de WOD", to: "/my-wod-results/new" },
+    { label: "Marca de ejercicio", to: "/exercise-results/new" },
+  ],
+  /* Barra lateral: mismas opciones que el «+» del dock móvil. */
+  sidebar: [
+    { label: "Un WOD", to: "/my-wod-results/new" },
+    { label: "Un ejercicio", to: "/exercise-results/new" },
+  ],
+} as const;
 
-export function ProgressHeader({ description }: { description: string }) {
+export type RegisterResultMenuVariant = keyof typeof registerOptions;
+
+/* Menú «¿WOD o ejercicio?»: lo usan la cabecera de Progreso y la barra
+   lateral de escritorio. */
+export function RegisterResultMenu({
+  variant,
+}: {
+  variant: RegisterResultMenuVariant;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const firstOptionRef = useRef<HTMLAnchorElement>(null);
+  const generatedMenuId = useId();
+
+  const isSidebar = variant === "sidebar";
+  const prefix = isSidebar ? "sidebar-register" : "progress-register";
+  const menuId = isSidebar ? generatedMenuId : "progress-register-menu";
 
   useEffect(() => {
     if (!menuOpen) {
@@ -187,6 +208,53 @@ export function ProgressHeader({ description }: { description: string }) {
   }, [menuOpen]);
 
   return (
+    <div className={prefix} ref={containerRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`${prefix}-button`}
+        aria-haspopup={isSidebar ? "menu" : undefined}
+        aria-expanded={menuOpen}
+        aria-controls={menuId}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {isSidebar ? (
+          <>
+            <NavigationIcon icon="plus" />
+            Registrar resultado
+          </>
+        ) : (
+          "+ Registrar"
+        )}
+      </button>
+
+      {menuOpen && (
+        <ul
+          id={menuId}
+          className={`${prefix}-menu`}
+          role={isSidebar ? "menu" : undefined}
+          aria-label={isSidebar ? "Registrar resultado" : undefined}
+        >
+          {registerOptions[variant].map((option, index) => (
+            <li key={option.to} role={isSidebar ? "none" : undefined}>
+              <Link
+                ref={index === 0 ? firstOptionRef : undefined}
+                to={option.to}
+                role={isSidebar ? "menuitem" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {option.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ProgressHeader({ description }: { description: string }) {
+  return (
     <>
       <header className="progress-header">
         <div className="progress-heading">
@@ -197,34 +265,7 @@ export function ProgressHeader({ description }: { description: string }) {
           <p className="progress-description">{description}</p>
         </div>
 
-        <div className="progress-register" ref={containerRef}>
-          <button
-            ref={triggerRef}
-            type="button"
-            className="progress-register-button"
-            aria-expanded={menuOpen}
-            aria-controls="progress-register-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            + Registrar
-          </button>
-
-          {menuOpen && (
-            <ul id="progress-register-menu" className="progress-register-menu">
-              {registerOptions.map((option, index) => (
-                <li key={option.to}>
-                  <Link
-                    ref={index === 0 ? firstOptionRef : undefined}
-                    to={option.to}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {option.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <RegisterResultMenu variant="progress" />
       </header>
 
       <nav className="progress-tabs" aria-label="Secciones de Progreso">

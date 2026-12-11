@@ -131,6 +131,57 @@ describe("navigation user menu placement", () => {
     expect(markup).not.toContain("Modo invitado");
   });
 
+  it("groups the sidebar under EXPLORAR and TU ENTRENO and offers Registrar resultado with a session", () => {
+    const markup = renderNavigation(<Navbar />);
+
+    expect(markup).toContain(">EXPLORAR</p>");
+    expect(markup).toContain(">TU ENTRENO</p>");
+    expect(markup).toContain('aria-labelledby="desktop-nav-explore"');
+    expect(markup).toContain('aria-labelledby="desktop-nav-training"');
+    expect(markup).toMatch(
+      /<button[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[^>]*>.*Registrar resultado<\/button>/,
+    );
+    expect(markup).not.toContain("desktop-nav-divider");
+    expect(markup).not.toContain("navbar-guest-note");
+
+    const order = [
+      "Registrar resultado",
+      ">EXPLORAR<",
+      "Inicio",
+      ">TU ENTRENO<",
+      "Mis WODs",
+      "Progreso",
+    ].map((text) => markup.indexOf(text));
+
+    expect(order).toEqual([...order].sort((first, second) => first - second));
+    expect(order).not.toContain(-1);
+  });
+
+  it("shows the labels, the guest note and no register button or divider for guests", () => {
+    authState.isAuthenticated = false;
+    authState.username = null;
+
+    const markup = renderNavigation(<Navbar />);
+
+    expect(markup).toContain(">EXPLORAR</p>");
+    expect(markup).toContain(">TU ENTRENO</p>");
+    expect(markup).toContain("Guarda tus resultados y tus PR. Gratis.");
+    expect(markup).toContain("Crear cuenta");
+    expect(markup).toContain("Iniciar sesión");
+    expect(markup).toContain("(requiere cuenta)");
+    expect(markup).not.toContain("desktop-nav-divider");
+    expect(markup).not.toContain("sidebar-register");
+  });
+
+  it("hides the guest note on /login and /register", () => {
+    authState.isAuthenticated = false;
+    authState.username = null;
+
+    expect(renderNavigation(<Navbar />, "/login")).not.toContain(
+      "navbar-guest-note",
+    );
+  });
+
   it("keeps the authenticated sidebar free of locked shortcuts and guest mode", () => {
     const markup = renderNavigation(<Navbar />);
 

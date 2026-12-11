@@ -1,9 +1,13 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import NavigationLinks, { NavigationIcon } from "./NavigationLinks";
+import NavigationLinks, {
+  NavigationIcon,
+  RegisterResultMenu,
+} from "./NavigationLinks";
 
 import {
-  mobilePrimaryNavigation,
-  publicNavigation,
+  exploreNavigation,
+  trainingNavigation,
   type NavigationIconName,
 } from "./navigation";
 
@@ -43,39 +47,58 @@ function LockIcon() {
   );
 }
 
-function DesktopNavigation({ isAuthenticated }: DesktopNavigationProps) {
-  if (isAuthenticated) {
-    return (
-      <nav className="desktop-navigation" aria-label="Navegación principal">
-        <NavigationLinks
-          items={mobilePrimaryNavigation}
-          listClassName="nav-list"
-        />
-      </nav>
-    );
-  }
+interface NavigationGroupProps {
+  id: string;
+  label: string;
+  children: ReactNode;
+}
 
+/* Grupo con etiqueta: la lista queda asociada a su título. */
+function NavigationGroup({ id, label, children }: NavigationGroupProps) {
+  return (
+    <div className="desktop-nav-group" role="group" aria-labelledby={id}>
+      <p className="desktop-nav-label" id={id} aria-hidden="true">
+        {label}
+      </p>
+
+      {children}
+    </div>
+  );
+}
+
+function DesktopNavigation({ isAuthenticated }: DesktopNavigationProps) {
   return (
     <nav className="desktop-navigation" aria-label="Navegación principal">
-      <NavigationLinks items={publicNavigation} listClassName="nav-list" />
+      {isAuthenticated && <RegisterResultMenu variant="sidebar" />}
 
-      <hr className="desktop-nav-divider" />
+      <NavigationGroup id="desktop-nav-explore" label="EXPLORAR">
+        <NavigationLinks items={exploreNavigation} listClassName="nav-list" />
+      </NavigationGroup>
 
-      <ul className="nav-list nav-list-locked">
-        {lockedNavigation.map((item) => (
-          <li key={item.label}>
-            <Link
-              to="/register"
-              className="nav-link nav-link-locked"
-              aria-label={`${item.label} (requiere cuenta)`}
-            >
-              <NavigationIcon icon={item.icon} />
-              <span>{item.label}</span>
-              <LockIcon />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <NavigationGroup id="desktop-nav-training" label="TU ENTRENO">
+        {isAuthenticated ? (
+          <NavigationLinks
+            items={trainingNavigation}
+            listClassName="nav-list"
+          />
+        ) : (
+          <ul className="nav-list nav-list-locked">
+            {lockedNavigation.map((item) => (
+              <li key={item.label}>
+                <Link
+                  to="/register"
+                  className="nav-link nav-link-locked"
+                  aria-label={`${item.label} (requiere cuenta)`}
+                >
+                  <NavigationIcon icon={item.icon} />
+                  <span>{item.label}</span>
+                  <LockIcon />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </NavigationGroup>
     </nav>
   );
 }

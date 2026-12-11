@@ -83,7 +83,19 @@ export const personalNavigation: readonly NavigationItem[] = [
 ];
 
 /* ========================================
-   BARRA LATERAL CON SESIÓN
+   BARRA LATERAL — DOS GRUPOS
+   Mismos datos (rutas, iconos y `activePaths`) que el resto de listas.
+   ======================================== */
+
+export const exploreNavigation: readonly NavigationItem[] = publicNavigation;
+
+export const trainingNavigation: readonly NavigationItem[] = [
+  personalNavigation[0], // Mis WODs
+  progressItem,
+];
+
+/* ========================================
+   BARRA LATERAL CON SESIÓN (lista plana)
    ======================================== */
 
 export const mobilePrimaryNavigation: readonly NavigationItem[] = [
