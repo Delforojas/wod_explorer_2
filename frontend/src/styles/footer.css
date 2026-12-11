@@ -314,8 +314,10 @@
     font-size: 30px;
   }
 
+  /* Espacio a la derecha para el botón «Volver arriba» (48 px, fijo). */
   .delfo-footer__bottom {
     margin-inline: 48px;
+    padding-right: 72px;
     padding-bottom: 24px;
   }
 }

@@ -1,10 +1,7 @@
 /*
- * Botón «Volver arriba» — port de «Cue Foundations · Glossy Slider Call Button»
- * (cue172, 21st.dev). Se conservan capas, sombras, expansión del slider y
- * easing; se adaptan paleta (naranja del proyecto), dimensiones y semántica
- * (<button>). A diferencia del original, se usa un único icono de flecha
- * hacia arriba, siempre visible, sin intercambio ni crossfade entre iconos.
- * No existen pseudoelementos ::before/::after en .scroll-to-top.
+ * Botón «Volver arriba»: círculo plano con el lenguaje de las tarjetas
+ * (#141416 / #2A2A2E) y el hover naranja invertido de la barra lateral.
+ * 48 px en escritorio y 44 px en móvil y tablet (por encima del dock).
  */
 
 .scroll-to-top {
@@ -13,138 +10,72 @@
   bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
   z-index: 20;
 
-  display: flex;
-  align-items: center;
+  display: grid;
+  place-items: center;
 
-  width: 220px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  overflow: hidden;
 
-  border: 3px solid #333333;
+  border: 1px solid #2a2a2e;
   border-radius: 999px;
 
-  background: #101010;
-  box-shadow:
-    inset 0 4px 8px rgb(0 0 0 / 80%),
-    inset 0 1px 1px rgb(255 255 255 / 15%),
-    0 15px 30px rgb(0 0 0 / 25%);
+  background: #141416;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 
-  color: #ffffff;
+  color: #ff7a1a;
   font-family: inherit;
 
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Deslizador naranja */
-
-.scroll-to-top__slider {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  z-index: 2;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 72px;
-
-  border-radius: 999px;
-
-  background: linear-gradient(
-    180deg,
-    var(--color-orange-300),
-    var(--color-orange-500)
-  );
-  box-shadow:
-    inset 0 3px 5px rgb(255 255 255 / 60%),
-    inset 0 -3px 5px rgb(0 0 0 / 25%),
-    0 4px 12px rgb(0 0 0 / 30%);
-
-  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Icono: única flecha hacia arriba, fija en todos los estados */
-
-.scroll-to-top__icon-arrow {
-  position: absolute;
-
-  width: 22px;
-  height: 22px;
-
-  color: #111111;
-
-  opacity: 1;
-  transform: none;
-}
-
-/* Etiqueta */
-
-.scroll-to-top__label {
-  position: absolute;
-  left: 92px;
-  z-index: 1;
-
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.2px;
-  white-space: nowrap;
 
   transition:
-    opacity 0.35s ease,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  animation: scroll-to-top-enter 0.2s ease;
 }
 
-/* Estado expandido: hover (puntero fino) y foco de teclado */
+.scroll-to-top__icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Hover solo con ratón: en táctil responde el estado pulsado. */
 
 @media (hover: hover) and (pointer: fine) {
-  .scroll-to-top:hover .scroll-to-top__slider {
-    width: calc(100% - 8px);
+  .scroll-to-top:hover {
+    border-color: var(--color-orange-500);
+
+    background: var(--color-orange-500);
+    box-shadow: 0 10px 28px rgb(255 107 0 / 28%);
+
+    color: #0b0b0c;
+
+    transform: translateY(-2px);
   }
-
-  .scroll-to-top:hover .scroll-to-top__label {
-    opacity: 0;
-    transform: translateX(-15px);
-  }
 }
 
-.scroll-to-top:focus-visible .scroll-to-top__slider {
-  width: calc(100% - 8px);
-}
+.scroll-to-top:active,
+.scroll-to-top:hover:active {
+  border-color: #e85f00;
 
-.scroll-to-top:focus-visible .scroll-to-top__label {
-  opacity: 0;
-  transform: translateX(-15px);
-}
+  background: #e85f00;
+  box-shadow: none;
 
-/* Se dibuja el anillo por encima del recorte del botón */
+  color: #0b0b0c;
+
+  transform: scale(0.94);
+}
 
 .scroll-to-top:focus-visible {
-  outline: 2px solid var(--color-orange-300);
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 3px;
-}
-
-/* Táctil sin hover: variante compacta con la flecha visible por defecto */
-
-@media (hover: none), (pointer: coarse) {
-  .scroll-to-top {
-    width: 56px;
-    height: 56px;
-  }
-
-  .scroll-to-top__slider {
-    width: calc(100% - 8px);
-  }
-
-  .scroll-to-top__label {
-    opacity: 0;
-  }
 }
 
 /* Móvil y tablet: por encima del dock inferior (68px + 16px de margen + 16px) */
@@ -153,13 +84,33 @@
   .scroll-to-top {
     right: calc(var(--space-4) + env(safe-area-inset-right));
     bottom: calc(100px + env(safe-area-inset-bottom));
+
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@keyframes scroll-to-top-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-to-top,
-  .scroll-to-top *,
-  .scroll-to-top__slider {
-    transition: none !important;
+  .scroll-to-top {
+    animation: none;
+    transition: none;
+  }
+
+  .scroll-to-top:hover,
+  .scroll-to-top:active,
+  .scroll-to-top:hover:active {
+    transform: none;
   }
 }
