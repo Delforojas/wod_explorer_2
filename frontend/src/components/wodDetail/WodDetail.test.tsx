@@ -98,8 +98,11 @@ describe("shared WOD detail presentation", () => {
 
     expect(markup).toContain("Engine Builder");
     expect(markup).toContain("For Time");
-    expect(markup).toContain("5 ciclos");
-    expect(markup).toContain("10 min límite");
+    expect(markup).toContain("Time cap");
+    expect(markup).toContain("10 min");
+    expect(markup).toContain("5 rondas");
+    expect(markup).not.toContain("ciclos");
+    expect(markup).not.toContain("límite");
     expect(markup.indexOf("Back Squat")).toBeLessThan(markup.indexOf("Run"));
     expect(markup).toContain('class="wod-detail-primary">10</span>');
     expect(markup).toContain("60 kg");
@@ -175,7 +178,8 @@ describe("shared WOD detail presentation", () => {
 
     expect(markup).toContain("Cindy");
     expect(markup).toContain("AMRAP");
-    expect(markup).toContain("20 min de trabajo");
+    expect(markup).toContain("20 min");
+    expect(markup).not.toContain("de trabajo");
     expect(markup).toContain('class="wod-detail-primary">5</span>');
     expect(markup).toContain('class="wod-detail-primary">10</span>');
     expect(markup).toContain('class="wod-detail-primary">15</span>');
@@ -190,7 +194,7 @@ describe("shared WOD detail presentation", () => {
         ...publicWod.version,
         type: "EMOM",
         rounds: null,
-        timeCapSeconds: null,
+        timeCapSeconds: 600,
       },
       composition: [
         {
@@ -210,6 +214,10 @@ describe("shared WOD detail presentation", () => {
     expect(markup).toContain('class="wod-detail-primary">200 m</span>');
     expect(markup).toContain("45 s");
     expect(markup).not.toContain("ciclos");
+    expect(markup).not.toContain("rondas");
+    expect(markup).toContain("10 min");
+    expect(markup).not.toContain("límite");
+    expect(markup).not.toContain("Time cap");
   });
 
   it("uses one highlighted column for distance, calories, duration, and repetitions", () => {
@@ -367,7 +375,37 @@ describe("shared WOD detail presentation", () => {
       }
     });
 
-    it("shows Time cap — when there is neither a time cap nor rounds", () => {
+    it("uses the singular for a single round", () => {
+      const markup = renderDetail(
+        <PublicWodDetail
+          selectedWod={withComposition(wod.composition, { rounds: 1 })}
+          onBack={() => undefined}
+        />,
+      );
+
+      expect(markup).toContain("1 ronda");
+      expect(markup).not.toContain("1 rondas");
+    });
+
+    it("shows no structure text when there is neither duration nor rounds", () => {
+      for (const type of ["FOR_TIME", "AMRAP"] as const) {
+        const markup = renderDetail(
+          <PublicWodDetail
+            selectedWod={withComposition(wod.composition, {
+              type,
+              timeCapSeconds: null,
+              rounds: null,
+            })}
+            onBack={() => undefined}
+          />,
+        );
+
+        expect(markup).not.toContain("wod-detail-structure");
+        expect(markup).not.toContain("Time cap");
+      }
+    });
+
+    it("does not show a Time cap — placeholder", () => {
       const markup = renderDetail(
         <PublicWodDetail
           selectedWod={withComposition(wod.composition, {
@@ -378,7 +416,7 @@ describe("shared WOD detail presentation", () => {
         />,
       );
 
-      expect(markup).toContain("Time cap —");
+      expect(markup).not.toContain("Time cap —");
     });
 
     it("renders one span per rep number with a full aria-label", () => {
@@ -437,7 +475,7 @@ describe("shared WOD detail presentation", () => {
         expect(await copiedText({ ...annie, name: "Annie" })).toBe(
           [
             "Annie",
-            "FOR TIME · Sin time cap",
+            "FOR TIME",
             "50-40-30-20-10",
             "- Double Under",
             "- Sit-up",
@@ -458,7 +496,7 @@ describe("shared WOD detail presentation", () => {
         expect(await copiedText({ ...cindy, name: "Cindy" })).toBe(
           [
             "Cindy",
-            "AMRAP · 20 min de trabajo",
+            "AMRAP · 20 min",
             "5 Pull-ups",
             "10 Push-ups",
             "15 Air Squats",
@@ -512,7 +550,7 @@ describe("shared WOD detail presentation", () => {
     expect(writeText).toHaveBeenCalledWith(
       [
         "Engine Builder",
-        "FOR TIME · 10 min límite · 5 ciclos",
+        "FOR TIME · Time cap 10 min · 5 rondas",
         "10 Back Squat (60 kg)",
         "400 m Run (120 s)",
       ].join("\n"),
