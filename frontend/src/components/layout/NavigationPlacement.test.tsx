@@ -44,13 +44,49 @@ describe("navigation user menu placement", () => {
   });
 
   it("keeps the lower mobile navigation dock free of account actions", () => {
-    const markup = renderNavigation(
-      <MobileNavigation isAuthenticated />,
-    );
+    const markup = renderNavigation(<MobileNavigation isAuthenticated />);
 
     expect(markup).not.toContain("mobile-auth-actions");
     expect(markup).not.toContain("user-menu");
     expect(markup).not.toContain("Cerrar sesión");
+  });
+
+  it.each(["/login", "/register"])(
+    "hides Crear cuenta and Iniciar sesión from the header on %s for guests",
+    (pathname) => {
+      authState.isAuthenticated = false;
+      authState.username = null;
+
+      const markup = renderNavigation(<Navbar />, pathname);
+
+      expect(markup).not.toContain('class="auth-actions desktop-auth-actions"');
+      expect(markup).not.toContain("Crear cuenta");
+      expect(markup).not.toContain("Iniciar sesión");
+      expect(markup).toContain('aria-label="WOD Explorer, inicio"');
+    },
+  );
+
+  it.each(["/", "/wods", "/exercises"])(
+    "keeps Crear cuenta and Iniciar sesión in the header on %s for guests",
+    (pathname) => {
+      authState.isAuthenticated = false;
+      authState.username = null;
+
+      const markup = renderNavigation(<Navbar />, pathname);
+
+      expect(markup).toContain('class="auth-actions desktop-auth-actions"');
+      expect(markup).toContain("Crear cuenta");
+      expect(markup).toContain("Iniciar sesión");
+    },
+  );
+
+  it("does not duplicate a Crear cuenta button in the desktop sidebar on /register", () => {
+    authState.isAuthenticated = false;
+    authState.username = null;
+
+    const markup = renderNavigation(<Navbar />, "/register");
+
+    expect(markup).not.toContain("Crear cuenta");
   });
 
   it("keeps login visible in the responsive navbar for guests", () => {
@@ -135,14 +171,19 @@ describe("navigation user menu placement", () => {
   );
 
   it("does not mark Progreso active on unrelated routes", () => {
-    const link = getLinkMarkup(renderNavigation(<Navbar />, "/wods"), "/history");
+    const link = getLinkMarkup(
+      renderNavigation(<Navbar />, "/wods"),
+      "/history",
+    );
 
     expect(link).not.toContain("nav-link-active");
     expect(link).not.toContain("aria-current");
   });
 
   it("shows the three public destinations, a locked Progreso tab and a separate Entrar for guests", () => {
-    const markup = renderNavigation(<MobileNavigation isAuthenticated={false} />);
+    const markup = renderNavigation(
+      <MobileNavigation isAuthenticated={false} />,
+    );
     const listMarkup = markup.slice(
       markup.indexOf('<ul class="mobile-nav-list"'),
       markup.indexOf("</ul>") + 5,
@@ -176,19 +217,21 @@ describe("navigation user menu placement", () => {
       <MobileNavigation isAuthenticated={false} />,
       "/wods/12",
     );
-    const login = renderNavigation(
+    const unrelated = renderNavigation(
       <MobileNavigation isAuthenticated={false} />,
-      "/login",
+      "/about",
     );
 
     expect(exercises).toContain("--dock-active-index:1");
     expect(wods).toContain("--dock-active-index:2");
     expect(exercises).not.toContain("mobile-navigation-no-active");
-    expect(login).toContain("mobile-navigation-no-active");
+    expect(unrelated).toContain("mobile-navigation-no-active");
   });
 
   it("keeps the registration notice closed until Progreso is pressed", () => {
-    const markup = renderNavigation(<MobileNavigation isAuthenticated={false} />);
+    const markup = renderNavigation(
+      <MobileNavigation isAuthenticated={false} />,
+    );
 
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain('id="mobile-dock-notice"');
@@ -206,14 +249,43 @@ describe("navigation user menu placement", () => {
     expect(markup).not.toContain('aria-label="Entrar"');
   });
 
-  it("marks Entrar active on the login route for guests", () => {
-    const markup = renderNavigation(
-      <MobileNavigation isAuthenticated={false} />,
-      "/login",
-    );
+  it.each(["/login", "/register"])(
+    "does not render the dock on %s",
+    (pathname) => {
+      const guest = renderNavigation(
+        <MobileNavigation isAuthenticated={false} />,
+        pathname,
+      );
+      const authenticated = renderNavigation(
+        <MobileNavigation isAuthenticated />,
+        pathname,
+      );
 
-    expect(getLinkMarkup(markup, "/login")).toContain("nav-link-active");
-  });
+      for (const markup of [guest, authenticated]) {
+        expect(markup).toBe("");
+        expect(markup).not.toContain('aria-label="Navegación móvil"');
+        expect(markup).not.toContain("Entrar");
+      }
+    },
+  );
+
+  it.each(["/", "/exercises", "/wods", "/login-help"])(
+    "keeps rendering the dock on %s",
+    (pathname) => {
+      const guest = renderNavigation(
+        <MobileNavigation isAuthenticated={false} />,
+        pathname,
+      );
+      const authenticated = renderNavigation(
+        <MobileNavigation isAuthenticated />,
+        pathname,
+      );
+
+      expect(guest).toContain('aria-label="Navegación móvil"');
+      expect(guest).toContain('aria-label="Entrar"');
+      expect(authenticated).toContain('aria-label="Navegación móvil"');
+    },
+  );
 
   it("shows the four destinations and the register button after authentication", () => {
     const markup = renderNavigation(<MobileNavigation isAuthenticated />);
@@ -228,7 +300,10 @@ describe("navigation user menu placement", () => {
   });
 
   it("marks Inicio active only for the exact root pathname", () => {
-    const rootMarkup = renderNavigation(<MobileNavigation isAuthenticated />, "/");
+    const rootMarkup = renderNavigation(
+      <MobileNavigation isAuthenticated />,
+      "/",
+    );
     const exercisesMarkup = renderNavigation(
       <MobileNavigation isAuthenticated />,
       "/exercises",

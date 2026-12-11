@@ -1,6 +1,8 @@
 /* ==========================================
    WOD EXPLORER 2.0
    LOGIN + REGISTER — GLASSMORPHISM
+   (Registro conserva este estilo; Iniciar sesión usa `.login-page--access`,
+   definido al final de este archivo.)
 ========================================== */
 
 /* ==========================================
@@ -171,31 +173,6 @@
 .login-field input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.login-password-recovery {
-  align-self: flex-end;
-
-  margin-top: calc(var(--space-3) * -1);
-  padding: 0;
-
-  border: 0;
-  background: transparent;
-
-  color: rgba(255, 255, 255, 0.55);
-
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: right;
-}
-
-.login-password-recovery:disabled {
-  cursor: not-allowed;
-}
-
-.login-password-recovery span {
-  color: rgba(255, 255, 255, 0.38);
 }
 
 /* ==========================================
@@ -472,6 +449,397 @@
 
   .login-submit:hover,
   .login-google:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================
+   INICIAR SESIÓN — PANTALLA MÓVIL Y TARJETA DE ESCRITORIO
+   Todo va bajo `.login-page--access` para no alterar Registro, que comparte
+   las clases base de arriba hasta su propio rediseño.
+========================================== */
+
+/* Móvil: pantalla a todo el ancho, sin tarjeta. La altura descuenta la
+   cabecera (64px + 1px de borde + área segura) para que el enlace de
+   registro quede abajo sin forzar scroll. */
+.login-page--access {
+  align-items: stretch;
+  justify-content: flex-start;
+
+  min-height: calc(100svh - 65px - env(safe-area-inset-top));
+
+  padding: 0;
+
+  background: radial-gradient(
+    ellipse 80% 260px at 50% 0,
+    rgb(255 107 0 / 10%),
+    transparent 70%
+  );
+  color: #f5f5f4;
+}
+
+.login-page--access .login-card {
+  flex: 1;
+  align-items: stretch;
+
+  max-width: none;
+
+  padding: 28px 20px 32px;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Encabezado */
+
+.login-page--access .login-header {
+  margin-bottom: var(--space-6);
+
+  text-align: left;
+}
+
+.login-page--access .login-eyebrow {
+  margin: 0 0 var(--space-2);
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+}
+
+.login-page--access .login-header h1 {
+  margin: 0 0 var(--space-2);
+
+  font-size: 36px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+
+  color: #f5f5f4;
+}
+
+.login-page--access .login-header h1 span {
+  color: var(--color-orange-500);
+}
+
+.login-page--access .login-description {
+  max-width: none;
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Google primero */
+
+.login-page--access .login-google {
+  min-height: 52px;
+
+  padding: 0 var(--space-5);
+
+  border: 0;
+  border-radius: 999px;
+
+  background: #ffffff;
+  color: #1f1f1f;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  transition: filter 0.2s ease;
+}
+
+.login-page--access .login-google:hover:not(:disabled) {
+  filter: brightness(0.94);
+  transform: none;
+}
+
+/* Separador */
+
+.login-page--access .login-divider {
+  gap: var(--space-3);
+
+  margin: var(--space-5) 0;
+}
+
+.login-page--access .login-divider::before,
+.login-page--access .login-divider::after {
+  background: #232327;
+}
+
+.login-page--access .login-divider span {
+  color: #a1a1aa;
+
+  font-size: 12px;
+}
+
+/* Formulario y campos (caja de 52px con icono) */
+
+.login-page--access .login-form {
+  gap: var(--space-4);
+}
+
+.login-page--access .login-field {
+  gap: var(--space-2);
+}
+
+.login-page--access .login-field label {
+  color: #e4e4e7;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Recuperar contraseña: aún no disponible, solo texto informativo. */
+.login-forgot {
+  color: #a1a1aa;
+
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.login-forgot span {
+  color: var(--color-accent-teal);
+  font-weight: 600;
+}
+
+.login-input {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 52px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 14px;
+
+  background: #141416;
+  color: #a1a1aa;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-input:focus-within {
+  border-color: var(--color-accent-teal);
+
+  box-shadow: 0 0 0 3px rgb(45 212 191 / 18%);
+}
+
+.login-field-icon {
+  position: absolute;
+  left: 16px;
+
+  flex-shrink: 0;
+
+  pointer-events: none;
+}
+
+/* 16px de texto: evita el zoom automático de iOS (#272). */
+.login-page--access .login-input input,
+.login-page--access .login-input input:hover,
+.login-page--access .login-input input:focus {
+  min-height: 50px;
+
+  padding: 0 52px 0 46px;
+
+  border: 0;
+  border-radius: inherit;
+
+  background: transparent;
+  box-shadow: none;
+}
+
+.login-page--access .login-input input {
+  color: #f5f5f4;
+
+  font-size: 16px;
+}
+
+.login-page--access .login-input input::placeholder {
+  color: #71717a;
+}
+
+/* Ayuda de la contraseña (Registro): bajo el campo, enlazada por
+   `aria-describedby`. */
+.login-password-help {
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Mostrar u ocultar contraseña (solo presentación). */
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: transparent;
+  color: #a1a1aa;
+
+  cursor: pointer;
+
+  transform: translateY(-50%);
+}
+
+.login-password-toggle:hover {
+  color: #f5f5f4;
+}
+
+/* Botón principal */
+
+.login-page--access .login-submit {
+  min-height: 52px;
+
+  padding: 0 var(--space-5);
+
+  border: 0;
+  border-radius: 999px;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login-page--access .login-submit:hover:not(:disabled) {
+  background: var(--color-orange-500);
+
+  box-shadow: 0 6px 24px rgb(255 107 0 / 40%);
+  transform: none;
+}
+
+.login-page--access .login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Registro anclado al final de la pantalla */
+
+.login-page--access .login-register {
+  margin: auto 0 0;
+  padding-top: var(--space-6);
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+}
+
+.login-page--access .login-register a {
+  color: var(--color-orange-500);
+
+  font-weight: 600;
+
+  text-decoration: none;
+}
+
+.login-page--access .login-register a:hover {
+  color: #ffa05c;
+  opacity: 1;
+}
+
+/* Avisos */
+
+.login-page--access .auth-error,
+.login-page--access .auth-success {
+  font-size: 13px;
+}
+
+/* Foco visible turquesa */
+
+.login-page--access .login-google:focus-visible,
+.login-page--access .login-submit:focus-visible,
+.login-page--access .login-register a:focus-visible,
+.login-password-toggle:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
+}
+
+/* Registro: tres campos y la ayuda de la contraseña ocupan más que el
+   formulario de Login (que no tiene tercer campo ni ese texto de ayuda);
+   un espaciado algo más compacto mantiene el conjunto cómodo en móviles
+   pequeños. */
+.login-page--register .login-form {
+  gap: var(--space-3);
+}
+
+/* Tablet y escritorio: tarjeta centrada de unos 440px */
+@media (min-width: 600px) {
+  .login-page--access {
+    align-items: center;
+    justify-content: center;
+
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .login-page--access .login-card {
+    flex: none;
+
+    max-width: 440px;
+
+    padding: var(--space-8);
+
+    border: 1px solid #232327;
+    border-radius: 24px;
+
+    background: #141416;
+  }
+}
+
+@media (max-width: 359px) {
+  .login-page--access .login-header h1 {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-input,
+  .login-page--access .login-google,
+  .login-page--access .login-submit {
+    transition: none;
+  }
+
+  .login-page--access .login-submit:active:not(:disabled) {
     transform: none;
   }
 }

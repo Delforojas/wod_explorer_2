@@ -175,6 +175,22 @@
 }
 
 /* =========================================================
+   SIN DOCK (/login y /register) — sin el hueco de 92px del dock
+========================================================= */
+
+@media (max-width: 899px) {
+  .app-layout--no-dock .app-main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .app-layout--no-dock .app-main {
+    padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
+  }
+}
+
+/* =========================================================
    ESCRITORIO — DESDE 900px
 ========================================================= */
 
