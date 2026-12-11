@@ -1,130 +1,76 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   CREATE WOD — EXERCISES LIST
+   CREAR WOD — PASO 2: EJERCICIOS
 ========================================== */
 
-.wod-exercises-list {
-  --exercises-orange: var(--color-orange-500);
-  --exercises-orange-light: var(--color-orange-300);
-  --exercises-border: var(--color-white-alpha-09);
-
+.create-wod-form .wod-exercises-list {
   display: flex;
   flex-direction: column;
 
   width: 100%;
   min-width: 0;
 
-  gap: var(--space-6);
-  padding: 28px;
+  gap: 20px;
+  padding: 20px;
 
   box-sizing: border-box;
 
-  border: 1px solid var(--exercises-border);
+  border: 1px solid #232327;
   border-radius: 20px;
 
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.07),
-    rgba(13, 20, 28, 0.8)
-  );
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #141416;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-
-/* ==========================================
-   HEADER
-========================================== */
 
 .wod-exercises-header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-
-  gap: var(--space-5);
+  gap: 12px;
 }
 
-.wod-exercises-heading {
-  display: flex;
-  flex-direction: column;
-
-  min-width: 0;
-  gap: var(--space-2);
-}
-
-.wod-exercises-eyebrow {
-  color: var(--exercises-orange-light);
-
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-}
-
-.wod-exercises-heading h2 {
-  margin: 0;
-
-  color: var(--color-heading-strong);
-
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-}
-
-.wod-exercises-heading p {
-  max-width: 520px;
-  margin: 0;
-
-  color: var(--color-text-description);
-
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* ==========================================
-   COUNTER
-========================================== */
+/* Contador: neutro y turquesa en cuanto hay algún ejercicio. */
 
 .wod-exercises-count {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  flex: none;
 
-  flex-shrink: 0;
+  height: 28px;
+  padding: 0 12px;
 
-  min-height: 32px;
-  padding: 6px var(--space-3);
+  box-sizing: border-box;
 
-  border: 1px solid rgba(255, 107, 0, 0.3);
-  border-radius: 10px;
+  border: 1px solid #2a2a2e;
+  border-radius: 999px;
 
-  background: rgba(255, 107, 0, 0.1);
+  background: #1c1c1f;
+  color: #d4d4d8;
 
-  color: var(--exercises-orange-light);
-
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* ==========================================
-   EMPTY STATE
-========================================== */
+.wod-exercises-count--active {
+  border-color: rgb(45 212 191 / 30%);
+
+  background: rgb(45 212 191 / 10%);
+  color: #5eead4;
+}
+
+/* Estado vacío: una sola tarjeta con el botón de añadir dentro. */
 
 .wod-exercises-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
 
-  gap: var(--space-3);
-  padding: 36px var(--space-6);
+  padding: 32px 20px;
 
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 1px dashed #2a2a2e;
   border-radius: 16px;
-
-  background: rgba(8, 12, 18, 0.3);
 
   text-align: center;
 }
@@ -133,159 +79,144 @@
   display: grid;
   place-items: center;
 
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
 
-  border: 1px solid rgba(255, 107, 0, 0.25);
-  border-radius: 14px;
+  margin-bottom: 4px;
 
-  background: rgba(255, 107, 0, 0.1);
+  border-radius: 50%;
 
-  color: var(--exercises-orange);
-
-  font-size: 28px;
-  font-weight: 300;
+  background: #1c1c1f;
+  color: var(--color-orange-500);
 }
 
-.wod-exercises-empty p {
+.wod-exercises-empty-icon svg {
+  width: 20px;
+  height: 20px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.wod-exercises-empty-title {
   margin: 0;
 
-  color: var(--color-heading-strong);
+  color: #f5f5f4;
 
-  font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
-.wod-exercises-empty > span:last-child {
-  color: rgba(255, 255, 255, 0.45);
+.wod-exercises-empty-text {
+  max-width: 36ch;
+  margin: 0 0 8px;
 
-  font-size: 12px;
-  line-height: 1.6;
+  color: #a1a1aa;
+
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-/* ==========================================
-   EXERCISES GRID
-========================================== */
+/* Tarjetas de ejercicio */
 
 .wod-exercises-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-
-  width: 100%;
-  min-width: 0;
-
-  gap: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* ==========================================
-   ADD EXERCISE BUTTON
-========================================== */
+.wod-exercises-grid:empty {
+  display: none;
+}
+
+/* «+ Añadir ejercicio»: píldora de contorno a todo el ancho. */
 
 .wod-exercises-add {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
 
-  gap: 10px;
-  padding: var(--space-3) var(--space-5);
+  padding: 0 20px;
 
-  border: 1px dashed rgba(255, 107, 0, 0.45);
-  border-radius: 12px;
+  box-sizing: border-box;
 
-  background: rgba(255, 107, 0, 0.06);
+  border: 1px solid #3f3f46;
+  border-radius: 999px;
 
-  color: var(--exercises-orange-light);
+  background: transparent;
+  color: #f5f5f4;
 
-  font-family: var(--font-display);
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 600;
 
   cursor: pointer;
 
   transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.wod-exercises-add:hover:not(:disabled) {
-  background: rgba(255, 107, 0, 0.13);
-  border-color: var(--exercises-orange);
+.wod-exercises-add-plus {
+  color: var(--color-orange-500);
 
-  transform: translateY(-1px);
+  font-size: 18px;
+  line-height: 1;
 }
 
 .wod-exercises-add:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
+
   cursor: not-allowed;
 }
 
 .wod-exercises-add:focus-visible {
-  outline: 2px solid var(--exercises-orange);
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 3px;
 }
 
-/* ==========================================
-   TABLET
-========================================== */
+@media (hover: hover) and (pointer: fine) {
+  .wod-exercises-add:not(:disabled):hover {
+    border-color: var(--color-orange-500);
 
-@media (max-width: 768px) {
-  .wod-exercises-list {
-    padding: var(--space-6);
-    gap: var(--space-5);
-  }
-
-  .wod-exercises-header {
-    gap: var(--space-4);
+    color: #ff7a1a;
   }
 }
 
-/* ==========================================
-   MOBILE
-========================================== */
+/* En el estado vacío es la llamada a la acción: naranja y compacta. */
 
-@media (max-width: 480px) {
-  .wod-exercises-list {
-    padding: var(--space-5);
-    gap: var(--space-5);
+.wod-exercises-empty .wod-exercises-add {
+  width: auto;
+  min-width: 200px;
 
-    border-radius: 16px;
-  }
+  border-color: var(--color-orange-500);
 
-  .wod-exercises-header {
-    flex-direction: column;
-    align-items: flex-start;
-
-    gap: 14px;
-  }
-
-  .wod-exercises-heading h2 {
-    font-size: 20px;
-  }
-
-  .wod-exercises-empty {
-    padding: 28px 18px;
-  }
-
-  .wod-exercises-add {
-    min-height: 48px;
-  }
+  background: var(--color-orange-500);
+  color: #0b0b0c;
 }
 
-/* ==========================================
-   REDUCED MOTION
-========================================== */
+.wod-exercises-empty .wod-exercises-add .wod-exercises-add-plus {
+  color: #0b0b0c;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wod-exercises-empty .wod-exercises-add:not(:disabled):hover {
+    border-color: #ff7a1a;
+
+    background: #ff7a1a;
+    color: #0b0b0c;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wod-exercises-add {
     transition: none;
-  }
-
-  .wod-exercises-add:hover:not(:disabled) {
-    transform: none;
   }
 }
