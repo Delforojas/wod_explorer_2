@@ -192,27 +192,41 @@ function getSecondaryData(item: WodItem, primary: string | null): string[] {
   return data;
 }
 
-/* Texto plano del WOD completo para pegarlo en WhatsApp o en una nota:
-   una línea por dato, sin líneas vacías. Función pura de formato. */
-function formatWodForCopy(wod: WodAggregateResponse): string {
-  const { type, timeCapSeconds, rounds, progressionRule, timeExtension } =
-    wod.version;
+const TIME_CAP_PREFIX = "Time cap ";
 
-  const structure = [formatWodType(type).toUpperCase()];
+/* Partes de la estructura que acompañan a la modalidad: «Time cap 10 min»
+   (For Time) o «20 min» (AMRAP/EMOM), y «N ronda(s)». Sin datos, ninguna. */
+function formatWodStructure(
+  version: WodAggregateResponse["version"],
+): string[] {
+  const parts: string[] = [];
 
-  if (timeCapSeconds != null) {
-    structure.push(
-      `${formatTime(timeCapSeconds)}${type === "AMRAP" ? " de trabajo" : " límite"}`,
+  if (version.timeCapSeconds != null) {
+    const time = formatTime(version.timeCapSeconds);
+
+    parts.push(
+      version.type === "FOR_TIME" ? `${TIME_CAP_PREFIX}${time}` : time,
     );
   }
 
-  if (rounds != null) {
-    structure.push(`${rounds} ciclos`);
+  if (version.rounds != null) {
+    parts.push(
+      `${version.rounds} ${version.rounds === 1 ? "ronda" : "rondas"}`,
+    );
   }
 
-  if (timeCapSeconds == null && rounds == null) {
-    structure.push("Sin time cap");
-  }
+  return parts;
+}
+
+/* Texto plano del WOD completo para pegarlo en WhatsApp o en una nota:
+   una línea por dato, sin líneas vacías. Función pura de formato. */
+function formatWodForCopy(wod: WodAggregateResponse): string {
+  const { type, progressionRule, timeExtension } = wod.version;
+
+  const structure = [
+    formatWodType(type).toUpperCase(),
+    ...formatWodStructure(wod.version),
+  ];
 
   const lines = [wod.name, structure.join(" · ")];
   const scheme = getRepScheme(wod.composition);
@@ -290,6 +304,7 @@ function WodDetail({
 
   const wodName = selectedWod.name;
   const wodToCopy = selectedWod;
+  const structureParts = formatWodStructure(selectedWod.version);
 
   function showCopyFeedback(message: string): void {
     if (feedbackTimer.current !== null) {
@@ -318,7 +333,6 @@ function WodDetail({
   }
 
   const scheme = getRepScheme(selectedWod.composition);
-  const { timeCapSeconds, rounds } = selectedWod.version;
 
   return (
     <section className="wod-detail-page">
@@ -391,22 +405,25 @@ function WodDetail({
               {formatWodType(selectedWod.version.type)}
             </p>
 
-            <div className="wod-detail-structure">
-              {timeCapSeconds == null && rounds == null && (
-                <span>Time cap —</span>
-              )}
-
-              {timeCapSeconds != null && (
-                <span>
-                  {formatTime(timeCapSeconds)}
-                  {selectedWod.version.type === "AMRAP"
-                    ? " de trabajo"
-                    : " límite"}
-                </span>
-              )}
-
-              {rounds != null && <span>{rounds} ciclos</span>}
-            </div>
+            {structureParts.length > 0 && (
+              <div className="wod-detail-structure">
+                <div>
+                  {structureParts.map((part, index) => (
+                    <Fragment key={part}>
+                      {index > 0 && " · "}
+                      {part.startsWith(TIME_CAP_PREFIX) ? (
+                        <>
+                          {TIME_CAP_PREFIX}
+                          <span>{part.slice(TIME_CAP_PREFIX.length)}</span>
+                        </>
+                      ) : (
+                        <span>{part}</span>
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
