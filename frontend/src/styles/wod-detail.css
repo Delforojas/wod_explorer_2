@@ -1,321 +1,483 @@
-/* Shared WOD detail: compact box-board reading. */
+/* ==========================================
+   WOD EXPLORER 2.0
+   DETALLE DE WOD — FORMATO PIZARRA
+   Solo las repeticiones y los ejercicios van en letra de tiza (Caveat, en
+   mayúsculas, sin fondo ni subrayados); el resto usa la letra de la app.
+========================================== */
 
 .wod-detail-page {
-  --detail-orange: var(--color-orange-500);
-  --detail-orange-light: var(--color-orange-300);
-  --detail-border: var(--color-white-alpha-09);
-
   display: flex;
   flex-direction: column;
   align-items: center;
+
   width: 100%;
   min-width: 0;
   min-height: 100%;
-  padding: var(--space-6) var(--space-5) 110px;
+
+  /* Móvil: espacio para el CTA fijo encima del dock. */
+  padding: var(--space-2) var(--space-5)
+    calc(170px + env(safe-area-inset-bottom));
+
   box-sizing: border-box;
-  color: #ffffff;
+
+  background: transparent;
+  color: #f5f5f4;
+}
+
+/* Filtro SVG de tiza: no ocupa espacio. */
+
+.wod-detail-filter {
+  position: absolute;
+
+  width: 0;
+  height: 0;
+
+  pointer-events: none;
 }
 
 .wod-detail-container {
   display: flex;
   flex-direction: column;
+
   width: 100%;
-  max-width: 760px;
+  max-width: 640px;
   min-width: 0;
-  gap: var(--space-6);
+
   margin: 0 auto;
+  gap: 20px;
 }
 
+/* «‹ Volver» */
+
 .wod-detail-back {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  min-height: 46px;
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--detail-border);
-  border-radius: 50px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
+  gap: 6px;
+
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+  color: #a1a1aa;
+
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+
   cursor: pointer;
 }
 
+.wod-detail-back:hover {
+  color: #f5f5f4;
+}
+
+.wod-detail-back:focus-visible,
+.wod-detail-copy:focus-visible,
+.wod-detail-register:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
+}
+
+/* Cabecera */
+
 .wod-detail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
   width: 100%;
+
   text-align: left;
 }
 
 .wod-detail-eyebrow {
-  margin: 0 0 var(--space-3);
-  color: var(--detail-orange);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 3px;
+  margin: 0;
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .wod-detail-title-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .wod-detail-header h1 {
-  flex: 1 1 280px;
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  color: #ffffff;
+
+  color: #f5f5f4;
+
   font-family: var(--font-display);
-  font-size: clamp(32px, 7vw, 56px);
+  font-size: 34px;
   font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.06em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 
+/* «Copiar nombre»: botón de icono de 44 px */
+
 .wod-detail-copy {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--detail-border);
-  border-radius: 50px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex: none;
+
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #a1a1aa;
+
   cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.wod-detail-copy svg {
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .wod-detail-copy-feedback {
-  margin: var(--space-2) 0 0;
-  color: var(--detail-orange-light);
+  margin: 0;
+
+  color: #5eead4;
+
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.4;
 }
 
-.wod-detail-description {
-  max-width: 640px;
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-description);
-  font-size: 13px;
-  line-height: 1.7;
-}
+/* Fila de modalidad y estructura */
 
 .wod-detail-prescription-summary {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+
+  margin-top: var(--space-2);
+  padding-bottom: 16px;
+
+  border-bottom: 1px solid rgb(237 237 230 / 12%);
 }
 
 .wod-detail-modality {
+  display: inline-flex;
+  align-items: center;
+
+  height: 32px;
   margin: 0;
-  color: var(--detail-orange-light);
-  font-family: var(--font-display);
-  font-size: clamp(20px, 3vw, 28px);
+  padding: 0 14px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgb(255 107 0 / 35%);
+  border-radius: 999px;
+
+  background: rgb(255 107 0 / 12%);
+  color: #ff7a1a;
+
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .wod-detail-structure {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  align-items: center;
+  gap: 4px 16px;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
 }
 
-.wod-detail-structure span + span::before {
-  margin-right: var(--space-4);
-  color: var(--detail-orange);
-  content: "·";
+.wod-detail-structure span {
+  color: #f5f5f4;
+
+  font-weight: 600;
 }
+
+/* ==========================================
+   BLOQUE DE TIZA
+========================================== */
 
 .wod-detail-panel {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
   min-width: 0;
-  padding: var(--space-5) 0;
-  box-sizing: border-box;
-  border-top: 1px solid var(--detail-border);
-  border-bottom: 1px solid var(--detail-border);
 }
 
-.wod-detail-panel > h2 {
-  margin: 0 0 var(--space-3);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.3;
+.wod-detail-scheme,
+.wod-detail-sequence {
+  filter: url("#wod-chalk");
+}
+
+.wod-detail-scheme,
+.wod-detail-sequence,
+.wod-detail-exercise-title,
+.wod-detail-exercise-meta {
+  font-family: "Caveat", cursive;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .wod-detail-sequence {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  min-width: 0;
+
   margin: 0;
   padding: 0;
+
   list-style: none;
+
+  color: #c9c9c2;
+  line-height: 1;
 }
 
-.wod-detail-exercise {
-  display: grid;
-  grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
-  align-items: center;
+/* Con esquema: «50 - 40 - 30 - 20 - 10» y los ejercicios una vez cada uno */
+
+.wod-detail-scheme {
+  margin: 20px 0 0;
+
+  color: #c9c9c2;
+
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.wod-detail-sequence--scheme {
+  gap: 6px;
+}
+
+.wod-detail-sequence--scheme .wod-detail-exercise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+
   min-width: 0;
-  gap: var(--space-5);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--detail-border);
+
+  font-size: 32px;
+  font-weight: 600;
 }
 
-.wod-detail-exercise:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+.wod-detail-exercise-name {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.wod-detail-weight {
+  font-size: 22px;
+  font-weight: 600;
+
+  opacity: 0.7;
+}
+
+/* Sin esquema: una línea por elemento, con la cantidad en naranja */
+
+.wod-detail-sequence:not(.wod-detail-sequence--scheme) {
+  gap: 14px;
+}
+
+.wod-detail-sequence:not(.wod-detail-sequence--scheme) .wod-detail-exercise {
+  display: grid;
+  grid-template-columns: minmax(46px, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
 }
 
 .wod-detail-exercise-prescription {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  min-width: 0;
-  color: var(--detail-orange-light);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  min-width: 46px;
 }
 
 .wod-detail-primary {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 5vw, 40px);
+  color: #ff8a3d;
+
+  font-family: "Caveat", cursive;
+  font-size: 38px;
   font-weight: 700;
-  letter-spacing: -0.06em;
-  text-align: right;
-  white-space: nowrap;
+  line-height: 1;
 }
 
 .wod-detail-exercise-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+
   min-width: 0;
 }
 
 .wod-detail-exercise-title {
   margin: 0;
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: clamp(18px, 3vw, 24px);
-  font-weight: 700;
-  line-height: 1.25;
+
+  color: #c9c9c2;
+
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
 .wod-detail-exercise-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-1);
+  gap: 2px 12px;
+
+  color: #c9c9c2;
+
+  font-size: 22px;
+  font-weight: 600;
+
+  opacity: 0.7;
 }
 
-.wod-detail-exercise-meta span {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
+/* Reglas especiales (letra de la app) */
 
 .wod-detail-rule {
-  margin: var(--space-4) 0 0;
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 13px;
-  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
   line-height: 1.5;
 }
 
-.wod-detail-register {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: var(--space-3) var(--space-5);
-  box-sizing: border-box;
-  border: 1px solid rgba(255, 107, 0, 0.4);
-  border-radius: 50px;
-  background: rgba(255, 107, 0, 0.14);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
+.wod-detail-rule svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+
+  margin-top: 3px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
-.wod-detail-back:focus-visible,
-.wod-detail-copy:focus-visible,
-.wod-detail-register:focus-visible {
-  outline: 2px solid var(--detail-orange);
-  outline-offset: 4px;
+/* Registrar resultado: fijo encima del dock en móvil y tablet */
+
+.wod-detail-register {
+  position: sticky;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  z-index: 15;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 48px;
+  padding: 0 28px;
+
+  box-sizing: border-box;
+
+  border-radius: 999px;
+
+  background: var(--color-orange-500);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 50%);
+  color: #0b0b0c;
+
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition: background-color 0.2s ease;
+}
+
+/* El botón «Volver arriba» sube para no quedar bajo el CTA fijo. */
+
+@media (max-width: 899px) {
+  body:has(.wod-detail-register) .scroll-to-top {
+    bottom: calc(160px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .wod-detail-back,
-  .wod-detail-copy,
-  .wod-detail-register {
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
-
-  .wod-detail-back:hover,
-  .wod-detail-copy:hover,
   .wod-detail-register:hover {
-    border-color: var(--detail-orange);
-    background: rgba(255, 107, 0, 0.18);
+    background: #ff7a1a;
   }
 
-  .wod-detail-exercise:hover {
-    background: rgba(255, 107, 0, 0.06);
+  .wod-detail-copy:hover {
+    border-color: #3f3f46;
+
+    color: #f5f5f4;
   }
 }
 
-@media (max-width: 480px) {
+/* Escritorio */
+
+@media (min-width: 900px) {
   .wod-detail-page {
-    padding: var(--space-6) var(--space-5) 110px;
+    padding: var(--space-4) var(--space-6) var(--space-8);
   }
 
-  .wod-detail-container {
-    gap: var(--space-5);
+  .wod-detail-header h1 {
+    font-size: 40px;
   }
 
-  .wod-detail-exercise {
-    grid-template-columns: minmax(56px, auto) minmax(0, 1fr);
-    gap: var(--space-4);
+  .wod-detail-scheme {
+    font-size: 66px;
   }
 
-  .wod-detail-structure span + span::before {
-    margin-right: var(--space-2);
+  .wod-detail-sequence--scheme .wod-detail-exercise {
+    font-size: 42px;
+  }
+
+  .wod-detail-weight {
+    font-size: 28px;
   }
 
   .wod-detail-register {
-    align-self: stretch;
-  }
+    position: static;
 
-  .wod-detail-copy {
-    flex-basis: 100%;
+    width: auto;
+    align-self: flex-start;
+
+    box-shadow: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wod-detail-back,
   .wod-detail-copy,
   .wod-detail-register {
     transition: none;
