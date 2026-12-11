@@ -265,6 +265,119 @@ describe("shared WOD detail presentation", () => {
     expect(markup.match(/>60 s</g)).toHaveLength(1);
   });
 
+  describe("blackboard rep scheme", () => {
+    const item = (
+      id: number,
+      exerciseName: string,
+      reps: number,
+      extra: Partial<WodAggregateResponse["composition"][number]> = {},
+    ): WodAggregateResponse["composition"][number] => ({
+      id,
+      wodVersionId: 22,
+      exerciseId: id,
+      exerciseName,
+      position: id,
+      reps,
+      weightKg: null,
+      distanceM: null,
+      durationSeconds: null,
+      calories: null,
+      prescriptions: [],
+      ...extra,
+    });
+
+    const withComposition = (
+      composition: WodAggregateResponse["composition"],
+      version: Partial<WodAggregateResponse["version"]> = {},
+    ): WodAggregateResponse => ({
+      ...publicWod,
+      version: { ...publicWod.version, ...version },
+      composition,
+    });
+
+    it("writes an Annie-style WOD as one rep line and each movement once", () => {
+      const annie = withComposition(
+        [50, 40, 30, 20, 10].flatMap((reps, block) => [
+          item(block * 2 + 1, "Double Under", reps),
+          item(block * 2 + 2, "Sit-up", reps),
+        ]),
+      );
+
+      const markup = renderDetail(
+        <PublicWodDetail selectedWod={annie} onBack={() => undefined} />,
+      );
+
+      expect(markup).toContain("50 - 40 - 30 - 20 - 10");
+      expect(markup.match(/Double Under/g)).toHaveLength(1);
+      expect(markup.match(/Sit-up/g)).toHaveLength(1);
+      expect(markup.indexOf("Double Under")).toBeLessThan(
+        markup.indexOf("Sit-up"),
+      );
+      expect(markup).not.toContain("wod-detail-primary");
+    });
+
+    it("shows the weight next to the movement in a Fran-style WOD", () => {
+      const fran = withComposition(
+        [21, 15, 9].flatMap((reps, block) => [
+          item(block * 2 + 1, "Thruster", reps, {
+            weightKg: 43,
+            prescriptions: [
+              { variant: "MEN", weightKg: 43.09 },
+              { variant: "WOMEN", weightKg: 29.48 },
+            ],
+          }),
+          item(block * 2 + 2, "Pull-up", reps),
+        ]),
+      );
+
+      const markup = renderDetail(
+        <PublicWodDetail selectedWod={fran} onBack={() => undefined} />,
+      );
+
+      expect(markup).toContain("21 - 15 - 9");
+      expect(markup).toMatch(/Thruster<\/span><span[^>]*>43 \/ 29 kg/);
+      expect(markup.match(/Thruster/g)).toHaveLength(1);
+    });
+
+    it("falls back to the plain list when blocks differ in order or reps", () => {
+      const differentOrder = withComposition([
+        item(1, "Double Under", 50),
+        item(2, "Sit-up", 50),
+        item(3, "Sit-up", 40),
+        item(4, "Double Under", 40),
+      ]);
+      const differentReps = withComposition([
+        item(1, "Double Under", 50),
+        item(2, "Sit-up", 40),
+        item(3, "Double Under", 30),
+        item(4, "Sit-up", 30),
+      ]);
+
+      for (const wodToRender of [differentOrder, differentReps]) {
+        const markup = renderDetail(
+          <PublicWodDetail selectedWod={wodToRender} onBack={() => undefined} />,
+        );
+
+        expect(markup).toContain("wod-detail-primary");
+        expect(markup).not.toContain("wod-detail-scheme");
+      }
+    });
+
+    it("shows Time cap — when there is neither a time cap nor rounds", () => {
+      const markup = renderDetail(
+        <PublicWodDetail
+          selectedWod={withComposition(wod.composition, {
+            timeCapSeconds: null,
+            rounds: null,
+          })}
+          onBack={() => undefined}
+        />,
+      );
+
+      expect(markup).toContain("Time cap —");
+    });
+  });
+
   it("copies only the visible WOD name and confirms after the operation completes", async () => {
     let resolveCopy: (() => void) | undefined;
     const writeText = vi.fn(

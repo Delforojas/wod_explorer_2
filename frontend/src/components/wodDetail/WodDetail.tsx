@@ -48,11 +48,113 @@ function getPrimaryPrescription(item: WodItem): string | null {
   return null;
 }
 
+/* Peso de un ejercicio para mostrarlo junto al nombre: «43 / 29 kg»
+   (hombre / mujer) o «60 kg». */
+function formatItemWeight(item: WodItem): string | null {
+  const men = item.prescriptions?.find(
+    (prescription) => prescription.variant === "MEN",
+  );
+  const women = item.prescriptions?.find(
+    (prescription) => prescription.variant === "WOMEN",
+  );
+
+  if (men && women) {
+    return `${Math.round(men.weightKg)} / ${Math.round(women.weightKg)} kg`;
+  }
+
+  if (item.weightKg != null) {
+    return `${item.weightKg} kg`;
+  }
+
+  const single = men ?? women;
+
+  return single ? `${Math.round(single.weightKg)} kg` : null;
+}
+
+function getWeightSignature(item: WodItem): string {
+  return JSON.stringify([item.weightKg, item.prescriptions ?? []]);
+}
+
+/* Esquema de repeticiones de un WOD tipo «21-15-9» o «50-40-30-20-10»:
+   los mismos ejercicios, en el mismo orden, repetidos en bloques con las
+   mismas reps por bloque. Función pura de formato: `null` si no encaja. */
+function getRepScheme(
+  composition: readonly WodItem[],
+): { reps: number[]; movements: WodItem[] } | null {
+  if (composition.length < 2) {
+    return null;
+  }
+
+  const movements: WodItem[] = [];
+
+  for (const item of composition) {
+    if (
+      !movements.some((movement) => movement.exerciseName === item.exerciseName)
+    ) {
+      movements.push(item);
+    }
+  }
+
+  const blockSize = movements.length;
+
+  if (
+    composition.length % blockSize !== 0 ||
+    composition.length / blockSize < 2
+  ) {
+    return null;
+  }
+
+  const reps: number[] = [];
+
+  for (let start = 0; start < composition.length; start += blockSize) {
+    const block = composition.slice(start, start + blockSize);
+    const blockReps = block[0].reps;
+
+    if (blockReps == null) {
+      return null;
+    }
+
+    for (const [index, item] of block.entries()) {
+      if (
+        item.exerciseName !== movements[index].exerciseName ||
+        item.reps !== blockReps ||
+        item.distanceM != null ||
+        item.calories != null ||
+        item.durationSeconds != null ||
+        getWeightSignature(item) !== getWeightSignature(movements[index])
+      ) {
+        return null;
+      }
+    }
+
+    reps.push(blockReps);
+  }
+
+  return { reps, movements };
+}
+
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </svg>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </svg>
+  );
+}
+
 function WodDetail({
   selectedWod,
   onBack,
   eyebrow,
-  description,
   registrationHref,
 }: WodDetailLayoutProps) {
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
@@ -98,8 +200,48 @@ function WodDetail({
     }
   }
 
+  const scheme = getRepScheme(selectedWod.composition);
+  const { timeCapSeconds, rounds } = selectedWod.version;
+
   return (
     <section className="wod-detail-page">
+      {/* Filtro de tiza suave: solo se aplica a las repeticiones y ejercicios. */}
+      <svg
+        className="wod-detail-filter"
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <filter id="wod-chalk" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="1.2"
+            numOctaves="2"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="1.2"
+            result="displaced"
+          />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="2.4"
+            numOctaves="1"
+            result="grain"
+          />
+          <feColorMatrix
+            in="grain"
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.5"
+            result="mask"
+          />
+          <feComposite in="displaced" in2="mask" operator="in" />
+        </filter>
+      </svg>
+
       <div className="wod-detail-container">
         <button className="wod-detail-back" type="button" onClick={onBack}>
           ← Volver
@@ -107,14 +249,17 @@ function WodDetail({
 
         <header className="wod-detail-header">
           <p className="wod-detail-eyebrow">{eyebrow}</p>
+
           <div className="wod-detail-title-row">
             <h1>{wodName}</h1>
+
             <button
               className="wod-detail-copy"
               type="button"
               onClick={handleCopyName}
+              aria-label="Copiar nombre"
             >
-              Copiar nombre
+              <CopyIcon />
             </button>
           </div>
 
@@ -124,97 +269,147 @@ function WodDetail({
             </p>
           )}
 
-          {description && (
-            <p className="wod-detail-description">{description}</p>
-          )}
-
           <div className="wod-detail-prescription-summary">
             <p className="wod-detail-modality">
               {formatWodType(selectedWod.version.type)}
             </p>
 
-            {(selectedWod.version.timeCapSeconds != null ||
-              selectedWod.version.rounds != null) && (
-              <div className="wod-detail-structure">
-                {selectedWod.version.timeCapSeconds != null && (
-                  <span>
-                    {formatTime(selectedWod.version.timeCapSeconds)}
-                    {selectedWod.version.type === "AMRAP"
-                      ? " de trabajo"
-                      : " límite"}
-                  </span>
-                )}
+            <div className="wod-detail-structure">
+              {timeCapSeconds == null && rounds == null && (
+                <span>Time cap —</span>
+              )}
 
-                {selectedWod.version.rounds != null && (
-                  <span>{selectedWod.version.rounds} ciclos</span>
-                )}
-              </div>
-            )}
+              {timeCapSeconds != null && (
+                <span>
+                  {formatTime(timeCapSeconds)}
+                  {selectedWod.version.type === "AMRAP"
+                    ? " de trabajo"
+                    : " límite"}
+                </span>
+              )}
+
+              {rounds != null && <span>{rounds} ciclos</span>}
+            </div>
           </div>
         </header>
 
-        <section className="wod-detail-panel">
-          <h2>Prescripción</h2>
+        <section className="wod-detail-panel" aria-label="Prescripción">
+          {scheme ? (
+            <>
+              <p className="wod-detail-scheme">{scheme.reps.join(" - ")}</p>
 
-          <ol className="wod-detail-sequence">
-            {selectedWod.composition.map((item) => {
-              const primaryPrescription = getPrimaryPrescription(item);
+              <ol className="wod-detail-sequence wod-detail-sequence--scheme">
+                {scheme.movements.map((item) => {
+                  const weight = formatItemWeight(item);
 
-              return (
-                <li key={item.id} className="wod-detail-exercise">
-                  <div className="wod-detail-exercise-prescription">
-                    {primaryPrescription && (
-                      <span className="wod-detail-primary">
-                        {primaryPrescription}
+                  return (
+                    <li key={item.id} className="wod-detail-exercise">
+                      <span className="wod-detail-dash" aria-hidden="true">
+                        –
                       </span>
-                    )}
-                  </div>
 
-                  <div className="wod-detail-exercise-content">
-                    <h3 className="wod-detail-exercise-title">
-                      {item.exerciseName}
-                    </h3>
+                      <span className="wod-detail-exercise-name">
+                        {item.exerciseName}
+                      </span>
 
-                    <div className="wod-detail-exercise-meta">
-                      {item.weightKg != null && <span>{item.weightKg} kg</span>}
-
-                      {item.reps != null && primaryPrescription !== String(item.reps) && (
-                        <span>{item.reps} reps</span>
+                      {weight && (
+                        <span className="wod-detail-weight">{weight}</span>
                       )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          ) : (
+            <ol className="wod-detail-sequence">
+              {selectedWod.composition.map((item) => {
+                const primaryPrescription = getPrimaryPrescription(item);
 
-                      {item.distanceM != null && primaryPrescription !== `${item.distanceM} m` && (
-                        <span>{item.distanceM} m</span>
-                      )}
-
-                      {item.calories != null && primaryPrescription !== `${item.calories} cal` && (
-                        <span>{item.calories} cal</span>
-                      )}
-
-                      {item.durationSeconds != null && primaryPrescription !== `${item.durationSeconds} s` && (
-                        <span>{item.durationSeconds} s</span>
-                      )}
-
-                      {item.prescriptions?.map((prescription) => (
-                        <span key={prescription.variant}>
-                          {formatVariant(prescription.variant)} {prescription.weightKg} kg
+                return (
+                  <li key={item.id} className="wod-detail-exercise">
+                    <div className="wod-detail-exercise-prescription">
+                      {primaryPrescription && (
+                        <span className="wod-detail-primary">
+                          {primaryPrescription}
                         </span>
-                      ))}
+                      )}
                     </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+
+                    <div className="wod-detail-exercise-content">
+                      <h3 className="wod-detail-exercise-title">
+                        {item.exerciseName}
+                      </h3>
+
+                      <div className="wod-detail-exercise-meta">
+                        {item.weightKg != null && (
+                          <span>{item.weightKg} kg</span>
+                        )}
+
+                        {item.reps != null &&
+                          primaryPrescription !== String(item.reps) && (
+                            <span>{item.reps} reps</span>
+                          )}
+
+                        {item.distanceM != null &&
+                          primaryPrescription !== `${item.distanceM} m` && (
+                            <span>{item.distanceM} m</span>
+                          )}
+
+                        {item.calories != null &&
+                          primaryPrescription !== `${item.calories} cal` && (
+                            <span>{item.calories} cal</span>
+                          )}
+
+                        {item.durationSeconds != null &&
+                          primaryPrescription !==
+                            `${item.durationSeconds} s` && (
+                            <span>{item.durationSeconds} s</span>
+                          )}
+
+                        {item.prescriptions?.map((prescription) => (
+                          <span key={prescription.variant}>
+                            {formatVariant(prescription.variant)}{" "}
+                            {prescription.weightKg} kg
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
 
           {selectedWod.version.progressionRule && (
             <p className="wod-detail-rule">
-              Progresión: {selectedWod.version.progressionRule.startReps}, {selectedWod.version.progressionRule.startReps + selectedWod.version.progressionRule.incrementReps}, {selectedWod.version.progressionRule.startReps + selectedWod.version.progressionRule.incrementReps * 2}... reps cada {selectedWod.version.progressionRule.everyRounds} {selectedWod.version.progressionRule.everyRounds === 1 ? "ronda" : "rondas"}
+              <InfoIcon />
+              <span>
+                Progresión: {selectedWod.version.progressionRule.startReps},{" "}
+                {selectedWod.version.progressionRule.startReps +
+                  selectedWod.version.progressionRule.incrementReps}
+                ,{" "}
+                {selectedWod.version.progressionRule.startReps +
+                  selectedWod.version.progressionRule.incrementReps * 2}
+                ... reps cada {selectedWod.version.progressionRule.everyRounds}{" "}
+                {selectedWod.version.progressionRule.everyRounds === 1
+                  ? "ronda"
+                  : "rondas"}
+              </span>
             </p>
           )}
 
           {selectedWod.version.timeExtension && (
             <p className="wod-detail-rule">
-              {formatTime(selectedWod.version.timeExtension.initialSeconds)} iniciales + {formatTime(selectedWod.version.timeExtension.extensionSeconds)} cada {selectedWod.version.timeExtension.roundsPerExtension} {selectedWod.version.timeExtension.roundsPerExtension === 1 ? "ronda completada" : "rondas completadas"}
+              <InfoIcon />
+              <span>
+                {formatTime(selectedWod.version.timeExtension.initialSeconds)}{" "}
+                iniciales +{" "}
+                {formatTime(selectedWod.version.timeExtension.extensionSeconds)}{" "}
+                cada {selectedWod.version.timeExtension.roundsPerExtension}{" "}
+                {selectedWod.version.timeExtension.roundsPerExtension === 1
+                  ? "ronda completada"
+                  : "rondas completadas"}
+              </span>
             </p>
           )}
         </section>
