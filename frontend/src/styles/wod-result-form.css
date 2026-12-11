@@ -1,289 +1,271 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   REGISTER WOD RESULT — FORM
+   REGISTRAR RESULTADO DE WOD — FORMULARIO EN 3 PASOS
 ========================================== */
 
-.wod-register-form {
-  --wod-form-orange: var(--color-orange-500);
-  --wod-form-orange-light: var(--color-orange-300);
-  --wod-form-border: var(--color-white-alpha-09);
-
-  display: flex;
-  flex-direction: column;
-
-  width: 100%;
-  min-width: 0;
-  gap: var(--space-6);
-}
-
-/* ==========================================
-   SECTIONS
-========================================== */
-
-.wod-register-form-section {
+.wr-form {
   display: flex;
   flex-direction: column;
 
   width: 100%;
   min-width: 0;
 
+  margin: 0;
   gap: var(--space-6);
-  padding: 28px;
-
-  box-sizing: border-box;
-
-  border: 1px solid var(--wod-form-border);
-  border-radius: 20px;
-
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.07),
-    rgba(13, 20, 28, 0.8)
-  );
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
-/* ==========================================
-   HEADER
-========================================== */
+/* Paso */
 
-.wod-register-form-header {
+.wr-step {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
 
-  gap: var(--space-2);
+  min-width: 0;
+  gap: var(--space-3);
 }
 
-.wod-register-form-eyebrow {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-
-  color: var(--wod-form-orange-light);
-}
-
-/* ==========================================
-   FIELDS
-========================================== */
-
-.wod-register-form-field label {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2px;
-
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* ==========================================
-   INPUTS AND SELECTS
-========================================== */
-
-.wod-register-form-field input:hover,
-.wod-register-form-field select:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.wod-register-form-field input:focus,
-.wod-register-form-field select:focus {
-  border-color: var(--wod-form-orange);
-
-  background-color: rgba(12, 16, 24, 0.95);
-
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
-}
-
-.wod-register-form-field input:focus-visible,
-.wod-register-form-field select:focus-visible {
-  outline: 2px solid var(--wod-form-orange);
-  outline-offset: 2px;
-}
-
-/* ==========================================
-   SELECT
-========================================== */
-
-.wod-register-form-field select option {
-  background: #141820;
-  color: #f5f5f7;
-}
-
-/* ==========================================
-   DATE INPUT
-========================================== */
-
-.wod-register-form-field input[type="datetime-local"] {
-  color-scheme: dark;
-}
-
-.wod-register-form-field
-  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.7;
-}
-
-/* ==========================================
-   ACTIONS
-========================================== */
-
-.wod-register-form-actions {
+.wr-step-title {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  gap: 10px;
 
-  width: 100%;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-/* SUBMIT */
-
-.wod-register-form-submit {
+.wr-step-number {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Pasos 2 y 3 atenuados mientras no hay WOD */
+
+.wr-pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wr-pending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
   min-height: 48px;
-  padding: var(--space-3) var(--space-6);
+  padding: 0 var(--space-4);
 
-  border: 1px solid rgba(255, 107, 0, 0.45);
-  border-radius: 12px;
+  box-sizing: border-box;
 
-  background: linear-gradient(135deg, var(--color-orange-300), var(--color-orange-500));
+  border: 1px dashed #2a2a2e;
+  border-radius: 14px;
 
-  color: #111318;
+  color: #a1a1aa;
+
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  opacity: 0.45;
+}
+
+.wr-pending-row .wr-step-number {
+  background: #2a2a2e;
+  color: #a1a1aa;
+}
+
+.wr-pending-hint {
+  margin: var(--space-1) 0 0;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Paso 3 · Cuándo */
+
+.wr-date-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wr-date-input label {
+  color: #e4e4e7;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wr-date-input input {
+  width: 100%;
+  min-height: 52px;
+
+  padding: 0 var(--space-4);
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 14px;
+
+  background: #141416;
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 16px;
+
+  color-scheme: dark;
+}
+
+.wr-date-input input:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+.wr-date-help {
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+}
+
+/* Resumen «Vas a guardar» */
+
+.wr-summary {
+  padding: var(--space-4) var(--space-5);
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+}
+
+.wr-summary-label {
+  margin: 0 0 var(--space-1);
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wr-summary-value {
+  margin: 0;
+
+  color: #f5f5f4;
 
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Acciones */
+
+.wr-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.wr-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 52px;
+
+  padding: 0 var(--space-5);
+
+  box-sizing: border-box;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-family: inherit;
+  font-size: 16px;
   font-weight: 700;
 
   cursor: pointer;
-
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    opacity 180ms ease;
 }
 
-.wod-register-form-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-
-  box-shadow: 0 10px 28px rgba(255, 107, 0, 0.22);
-}
-
-.wod-register-form-submit:disabled {
+.wr-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.wod-register-form-submit:focus-visible {
-  outline: 2px solid var(--color-orange-300);
+.wr-submit:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
   outline-offset: 3px;
 }
 
-/* CANCEL */
-
-.wod-register-form-cancel {
-  display: inline-flex;
+.wr-cancel {
+  display: flex;
   align-items: center;
   justify-content: center;
 
-  min-height: 48px;
-  padding: var(--space-3) var(--space-6);
+  min-height: 44px;
 
-  box-sizing: border-box;
+  color: #a1a1aa;
 
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-
-  background: rgba(255, 255, 255, 0.04);
-
-  color: rgba(255, 255, 255, 0.72);
-
-  font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-
-  transition:
-    background 180ms ease,
-    border-color 180ms ease;
 }
 
-.wod-register-form-cancel:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.22);
+.wr-cancel:hover {
+  color: #f5f5f4;
 }
 
-.wod-register-form-cancel:focus-visible {
-  outline: 2px solid var(--wod-form-orange);
-  outline-offset: 3px;
+.wr-cancel:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
 }
 
-/* ==========================================
-   TABLET
-========================================== */
+@media (hover: hover) and (pointer: fine) {
+  .wr-submit:not(:disabled) {
+    transition: box-shadow 0.2s ease;
+  }
 
-@media (max-width: 768px) {
-  .wod-register-form-section {
-    padding: var(--space-6);
-    gap: var(--space-5);
+  .wr-submit:not(:disabled):hover {
+    box-shadow: 0 6px 24px rgb(255 107 0 / 40%);
   }
 }
-
-/* ==========================================
-   MOBILE
-========================================== */
-
-@media (max-width: 480px) {
-  .wod-register-form {
-    gap: var(--space-5);
-  }
-
-  .wod-register-form-section {
-    padding: var(--space-5);
-    gap: var(--space-5);
-    border-radius: 16px;
-  }
-
-  .wod-register-form-header h2 {
-    font-size: 20px;
-  }
-
-  .wod-register-form-field input,
-  .wod-register-form-field select {
-    min-height: 48px;
-    font-size: 16px;
-  }
-
-  .wod-register-form-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .wod-register-form-submit,
-  .wod-register-form-cancel {
-    width: 100%;
-  }
-}
-
-/* ==========================================
-   REDUCED MOTION
-========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .wod-register-form-field input,
-  .wod-register-form-field select,
-  .wod-register-form-submit,
-  .wod-register-form-cancel {
+  .wr-submit,
+  .wr-submit:not(:disabled) {
     transition: none;
-  }
-
-  .wod-register-form-submit:hover:not(:disabled) {
-    transform: none;
   }
 }

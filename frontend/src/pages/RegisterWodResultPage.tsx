@@ -224,7 +224,7 @@ function RegisterWodResultPage() {
 
       await createWodResult(request);
 
-      navigate("/my-wod-results", {
+      navigate("/history", {
         replace: true,
       });
     } catch (cause) {
