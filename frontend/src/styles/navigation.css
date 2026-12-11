@@ -718,6 +718,157 @@
   .nav-list-locked .nav-link-locked:hover .nav-lock-icon {
     color: var(--color-orange-500);
   }
+
+  /* ------------------------------------------------------------------
+     BARRA NARANJA AL PASAR EL RATÓN (#291)
+     Toda la barra, no solo el enlace bajo el puntero. Con Tab se activa
+     igual (`:has(:focus-visible)`): `:focus-within` dejaría la barra
+     naranja tras pulsar un enlace con el ratón, porque el enlace conserva
+     el foco. Negro #0b0b0c sobre naranja ≈ 7:1. El panel de la cuenta
+     (`.user-menu-panel`) no se toca y conserva su estilo oscuro.
+     ------------------------------------------------------------------ */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) {
+    border-right-color: rgb(0 0 0 / 25%);
+
+    background: var(--color-orange-500);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .navbar-brand,
+  .site-navbar:is(:hover, :has(:focus-visible)) .navbar-brand-dot,
+  .site-navbar:is(:hover, :has(:focus-visible)) .navbar-brand:hover .navbar-brand-dot {
+    color: #0b0b0c;
+  }
+
+  /* Enlaces: texto e iconos (`currentColor`) en negro. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link .nav-icon,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link:hover .nav-icon {
+    color: #0b0b0c;
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link:hover {
+    border-color: transparent;
+
+    background: rgb(0 0 0 / 10%);
+    color: #0b0b0c;
+  }
+
+  /* Enlace activo: píldora negra con texto e icono naranjas. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link-active,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link-active:hover {
+    border-color: #0b0b0c;
+
+    background: #0b0b0c;
+    color: var(--color-orange-500);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link-active .nav-icon,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-navigation .nav-link-active:hover .nav-icon {
+    color: var(--color-orange-500);
+  }
+
+  /* Separadores y enlaces bloqueados de visitantes. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-nav-divider,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions {
+    border-top-color: rgb(0 0 0 / 25%);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-list-locked .nav-link-locked,
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-list-locked .nav-link-locked .nav-icon,
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-list-locked .nav-link-locked .nav-lock-icon,
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-list-locked .nav-link-locked:hover .nav-lock-icon {
+    color: rgb(11 11 12 / 70%);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-list-locked .nav-link-locked:hover {
+    color: #0b0b0c;
+  }
+
+  /* Cuenta con sesión: texto y flecha negros; avatar negro con letra naranja. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .user-menu-trigger {
+    color: #0b0b0c;
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .user-menu-avatar,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .user-menu-trigger[aria-expanded="true"] .user-menu-avatar {
+    border-color: #0b0b0c;
+
+    background: #0b0b0c;
+    color: var(--color-orange-500);
+  }
+
+  /* Visitante: «Crear cuenta» en negro con texto naranja; «Iniciar sesión»
+     con contorno y texto negros. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .auth-actions-register {
+    background: #0b0b0c;
+    color: var(--color-orange-500);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .auth-actions-register:hover {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  }
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .auth-actions .nav-link,
+  .site-navbar:is(:hover, :has(:focus-visible)) .desktop-auth-actions .auth-actions .nav-link:hover {
+    border-color: #0b0b0c;
+
+    color: #0b0b0c;
+  }
+
+  /* Foco visible: el turquesa no contrasta sobre el naranja. */
+
+  .site-navbar:is(:hover, :has(:focus-visible)) .navbar-brand:focus-visible,
+  .site-navbar:is(:hover, :has(:focus-visible)) .nav-link:focus-visible,
+  .site-navbar:is(:hover, :has(:focus-visible)) .auth-actions .nav-link:focus-visible,
+  .site-navbar:is(:hover, :has(:focus-visible)) .auth-actions-register:focus-visible,
+  .site-navbar:is(:hover, :has(:focus-visible)) .user-menu-trigger:focus-visible {
+    outline: 2px solid #0b0b0c;
+  }
+}
+
+/* Transición suave (200 ms) al entrar y salir de la barra; con movimiento
+   reducido el cambio es inmediato. */
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .site-navbar {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .site-navbar .navbar-brand,
+  .site-navbar .navbar-brand-dot,
+  .site-navbar .nav-link,
+  .site-navbar .nav-icon,
+  .site-navbar .nav-lock-icon,
+  .site-navbar .desktop-nav-divider,
+  .site-navbar .desktop-auth-actions,
+  .site-navbar .user-menu-trigger,
+  .site-navbar .user-menu-avatar,
+  .site-navbar .user-menu-chevron {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      fill 200ms ease,
+      transform 180ms ease;
+  }
+
+  .site-navbar .auth-actions-register {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      fill 200ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
 }
 
 /* Navbar superior en responsive: la cuenta baja desde el borde superior. */
