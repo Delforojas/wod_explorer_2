@@ -1,14 +1,16 @@
+import { Link } from "react-router-dom";
+
 import type { RegisterExerciseResultViewProps } from "./RegisterExerciseResultView.Types";
 
 import ExerciseResultForm from "./components/ExerciseResultForm";
 
 function RegisterExerciseResultView(props: RegisterExerciseResultViewProps) {
-  const { loading, error, success } = props;
+  const { loading } = props;
 
   if (loading) {
     return (
-      <section className="register-result-page">
-        <p className="register-result-loading" role="status">
+      <section className="mark-page">
+        <p className="mark-status" role="status">
           Cargando ejercicios...
         </p>
       </section>
@@ -16,31 +18,21 @@ function RegisterExerciseResultView(props: RegisterExerciseResultViewProps) {
   }
 
   return (
-    <section className="register-result-page">
-      <div className="register-result-container">
-        <header className="register-result-header">
-          <p className="register-result-eyebrow">Seguimiento personal</p>
+    <section className="mark-page">
+      <div className="mark-container">
+        <Link className="mark-back" to="/my-exercise-results">
+          <span aria-hidden="true">‹</span> Récords
+        </Link>
 
-          <h1>Registrar marca</h1>
+        <header className="mark-header">
+          <p className="mark-eyebrow">Nuevo resultado</p>
 
-          <p className="register-result-description">
-            Registra un nuevo resultado para uno de tus ejercicios.
-          </p>
+          <h1>
+            ¿Qué has hecho <span>hoy?</span>
+          </h1>
         </header>
 
         <ExerciseResultForm {...props} />
-
-        {error && (
-          <p className="register-result-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {success && (
-          <p className="register-result-success" role="status">
-            {success}
-          </p>
-        )}
       </div>
     </section>
   );

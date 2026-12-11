@@ -1,6 +1,6 @@
 /* ==========================================
    WOD EXPLORER 2.0
-   EXERCISE RESULT — FORM
+   REGISTRAR MARCA — FORMULARIO EN 3 PASOS
 ========================================== */
 
 .exercise-result-form {
@@ -11,48 +11,207 @@
   min-width: 0;
 
   margin: 0;
-  padding: var(--space-8);
+  gap: var(--space-6);
+}
+
+/* Paso */
+
+.mark-step {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.mark-step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0;
+
+  color: #a1a1aa;
+
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mark-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+
+  background: var(--color-orange-500);
+  color: #0b0b0c;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Pasos 2 y 3 atenuados mientras no hay ejercicio */
+
+.mark-pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mark-pending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 48px;
+  padding: 0 var(--space-4);
 
   box-sizing: border-box;
 
-  gap: var(--space-6);
+  border: 1px dashed #2a2a2e;
+  border-radius: 14px;
 
-  border: 1px solid var(--color-white-alpha-09);
-  border-radius: 24px;
+  color: #a1a1aa;
 
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.07),
-    rgba(18, 18, 18, 0.8)
-  );
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  opacity: 0.45;
 }
 
-/* TIPO DE MEDICIÓN */
+.mark-pending-row .mark-step-number {
+  background: #2a2a2e;
+  color: #a1a1aa;
+}
 
-.exercise-result-measurement {
+.mark-pending-hint {
+  margin: var(--space-1) 0 0;
+
+  color: #a1a1aa;
+
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Paso 3 · Cuándo */
+
+.mark-date-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mark-date-input label {
+  color: #e4e4e7;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mark-date-input input {
+  width: 100%;
+  min-height: 52px;
+
+  padding: 0 var(--space-4);
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 14px;
+
+  background: #141416;
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 16px;
+
+  color-scheme: dark;
+}
+
+.mark-date-input input:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+.mark-date-help {
   margin: 0;
 
-  padding: 10px 14px;
+  color: #a1a1aa;
 
-  border-radius: 12px;
-  border: 1px solid rgba(255, 107, 0, 0.18);
-
-  background: rgba(255, 107, 0, 0.08);
-
-  color: var(--color-orange-300);
-
-  font-size: 11px;
-  font-weight: 600;
-
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 14px;
 }
 
-/* BOTÓN */
+/* Resumen «Vas a guardar» */
+
+.mark-summary {
+  padding: var(--space-4) var(--space-5);
+
+  border: 1px solid #232327;
+  border-radius: 18px;
+
+  background: #141416;
+}
+
+.mark-summary-label {
+  margin: 0 0 var(--space-1);
+
+  color: var(--color-accent-teal);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mark-summary-value {
+  margin: 0;
+
+  color: #f5f5f4;
+
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Avisos */
+
+.mark-alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mark-alert--error {
+  border-color: rgb(239 68 68 / 25%);
+  background: rgb(239 68 68 / 8%);
+  color: #fca5a5;
+}
+
+.mark-alert--success {
+  border-color: rgb(34 197 94 / 30%);
+  background: rgb(34 197 94 / 10%);
+  color: #86efac;
+}
+
+/* Botón principal */
 
 .exercise-result-submit {
   display: flex;
@@ -60,57 +219,42 @@
   justify-content: center;
 
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
 
-  margin-top: var(--space-2);
-  padding: 14px 22px;
+  padding: 0 var(--space-5);
 
-  border: 1px solid var(--color-orange-500);
-  border-radius: 50px;
+  box-sizing: border-box;
+
+  border: 0;
+  border-radius: 999px;
 
   background: var(--color-orange-500);
-  color: #ffffff;
+  color: #0b0b0c;
 
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
 
   cursor: pointer;
 }
 
 .exercise-result-submit:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .exercise-result-submit:focus-visible {
-  outline: 2px solid var(--color-orange-300);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .exercise-result-submit:not(:disabled) {
-    transition:
-      background-color 0.2s ease,
-      transform 0.2s ease;
+    transition: box-shadow 0.2s ease;
   }
 
   .exercise-result-submit:not(:disabled):hover {
-    background: #ff8533;
-    transform: translateY(-2px);
-  }
-}
-
-/* MÓVILES */
-
-@media (max-width: 480px) {
-  .exercise-result-form {
-    width: calc(100% - 48px);
-
-    padding: var(--space-6) var(--space-5);
-    gap: var(--space-5);
-
-    border-radius: 20px;
+    box-shadow: 0 6px 24px rgb(255 107 0 / 40%);
   }
 }
 
@@ -118,10 +262,5 @@
   .exercise-result-submit,
   .exercise-result-submit:not(:disabled) {
     transition: none;
-  }
-
-  .exercise-result-submit:hover,
-  .exercise-result-submit:not(:disabled):hover {
-    transform: none;
   }
 }
