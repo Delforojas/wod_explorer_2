@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { WodAggregateResponse } from "../../types/Wod";
@@ -133,6 +133,122 @@ function getRepScheme(
   return { reps, movements };
 }
 
+type ProgressionRule = NonNullable<
+  WodAggregateResponse["version"]["progressionRule"]
+>;
+
+type TimeExtension = NonNullable<
+  WodAggregateResponse["version"]["timeExtension"]
+>;
+
+function formatProgressionRule(rule: ProgressionRule): string {
+  return `Progresión: ${rule.startReps}, ${rule.startReps + rule.incrementReps}, ${
+    rule.startReps + rule.incrementReps * 2
+  }... reps cada ${rule.everyRounds} ${
+    rule.everyRounds === 1 ? "ronda" : "rondas"
+  }`;
+}
+
+function formatTimeExtension(extension: TimeExtension): string {
+  return `${formatTime(extension.initialSeconds)} iniciales + ${formatTime(
+    extension.extensionSeconds,
+  )} cada ${extension.roundsPerExtension} ${
+    extension.roundsPerExtension === 1
+      ? "ronda completada"
+      : "rondas completadas"
+  }`;
+}
+
+/* Datos secundarios de un elemento (los mismos que muestra la vista). */
+function getSecondaryData(item: WodItem, primary: string | null): string[] {
+  const data: string[] = [];
+
+  if (item.weightKg != null) {
+    data.push(`${item.weightKg} kg`);
+  }
+
+  if (item.reps != null && primary !== String(item.reps)) {
+    data.push(`${item.reps} reps`);
+  }
+
+  if (item.distanceM != null && primary !== `${item.distanceM} m`) {
+    data.push(`${item.distanceM} m`);
+  }
+
+  if (item.calories != null && primary !== `${item.calories} cal`) {
+    data.push(`${item.calories} cal`);
+  }
+
+  if (item.durationSeconds != null && primary !== `${item.durationSeconds} s`) {
+    data.push(`${item.durationSeconds} s`);
+  }
+
+  for (const prescription of item.prescriptions ?? []) {
+    data.push(
+      `${formatVariant(prescription.variant)} ${prescription.weightKg} kg`,
+    );
+  }
+
+  return data;
+}
+
+/* Texto plano del WOD completo para pegarlo en WhatsApp o en una nota:
+   una línea por dato, sin líneas vacías. Función pura de formato. */
+function formatWodForCopy(wod: WodAggregateResponse): string {
+  const { type, timeCapSeconds, rounds, progressionRule, timeExtension } =
+    wod.version;
+
+  const structure = [formatWodType(type).toUpperCase()];
+
+  if (timeCapSeconds != null) {
+    structure.push(
+      `${formatTime(timeCapSeconds)}${type === "AMRAP" ? " de trabajo" : " límite"}`,
+    );
+  }
+
+  if (rounds != null) {
+    structure.push(`${rounds} ciclos`);
+  }
+
+  if (timeCapSeconds == null && rounds == null) {
+    structure.push("Sin time cap");
+  }
+
+  const lines = [wod.name, structure.join(" · ")];
+  const scheme = getRepScheme(wod.composition);
+
+  if (scheme) {
+    lines.push(scheme.reps.join("-"));
+
+    for (const item of scheme.movements) {
+      const weight = formatItemWeight(item);
+
+      lines.push(`- ${item.exerciseName}${weight ? ` (${weight})` : ""}`);
+    }
+  } else {
+    for (const item of wod.composition) {
+      const primary = getPrimaryPrescription(item);
+      const secondary = getSecondaryData(item, primary);
+
+      lines.push(
+        `${[primary, item.exerciseName].filter(Boolean).join(" ")}${
+          secondary.length > 0 ? ` (${secondary.join(", ")})` : ""
+        }`,
+      );
+    }
+  }
+
+  if (progressionRule) {
+    lines.push(formatProgressionRule(progressionRule));
+  }
+
+  if (timeExtension) {
+    lines.push(formatTimeExtension(timeExtension));
+  }
+
+  return lines.join("\n");
+}
+
 function InfoIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -173,6 +289,7 @@ function WodDetail({
   }
 
   const wodName = selectedWod.name;
+  const wodToCopy = selectedWod;
 
   function showCopyFeedback(message: string): void {
     if (feedbackTimer.current !== null) {
@@ -186,17 +303,17 @@ function WodDetail({
     }, 3000);
   }
 
-  async function handleCopyName(): Promise<void> {
+  async function handleCopyWod(): Promise<void> {
     if (!navigator.clipboard?.writeText) {
-      showCopyFeedback("No se pudo copiar el nombre.");
+      showCopyFeedback("No se pudo copiar el WOD.");
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(wodName);
-      showCopyFeedback("Copiado");
+      await navigator.clipboard.writeText(formatWodForCopy(wodToCopy));
+      showCopyFeedback("WOD copiado");
     } catch {
-      showCopyFeedback("No se pudo copiar el nombre.");
+      showCopyFeedback("No se pudo copiar el WOD.");
     }
   }
 
@@ -256,8 +373,8 @@ function WodDetail({
             <button
               className="wod-detail-copy"
               type="button"
-              onClick={handleCopyName}
-              aria-label="Copiar nombre"
+              onClick={handleCopyWod}
+              aria-label="Copiar WOD"
             >
               <CopyIcon />
             </button>
@@ -296,7 +413,20 @@ function WodDetail({
         <section className="wod-detail-panel" aria-label="Prescripción">
           {scheme ? (
             <>
-              <p className="wod-detail-scheme">{scheme.reps.join(" - ")}</p>
+              <p
+                className="wod-detail-scheme"
+                aria-label={scheme.reps.join("-")}
+              >
+                {scheme.reps.map((rep, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && " "}
+                    <span aria-hidden="true">
+                      {rep}
+                      {index < scheme.reps.length - 1 && " -"}
+                    </span>
+                  </Fragment>
+                ))}
+              </p>
 
               <ol className="wod-detail-sequence wod-detail-sequence--scheme">
                 {scheme.movements.map((item) => {
@@ -384,16 +514,7 @@ function WodDetail({
             <p className="wod-detail-rule">
               <InfoIcon />
               <span>
-                Progresión: {selectedWod.version.progressionRule.startReps},{" "}
-                {selectedWod.version.progressionRule.startReps +
-                  selectedWod.version.progressionRule.incrementReps}
-                ,{" "}
-                {selectedWod.version.progressionRule.startReps +
-                  selectedWod.version.progressionRule.incrementReps * 2}
-                ... reps cada {selectedWod.version.progressionRule.everyRounds}{" "}
-                {selectedWod.version.progressionRule.everyRounds === 1
-                  ? "ronda"
-                  : "rondas"}
+                {formatProgressionRule(selectedWod.version.progressionRule)}
               </span>
             </p>
           )}
@@ -402,13 +523,7 @@ function WodDetail({
             <p className="wod-detail-rule">
               <InfoIcon />
               <span>
-                {formatTime(selectedWod.version.timeExtension.initialSeconds)}{" "}
-                iniciales +{" "}
-                {formatTime(selectedWod.version.timeExtension.extensionSeconds)}{" "}
-                cada {selectedWod.version.timeExtension.roundsPerExtension}{" "}
-                {selectedWod.version.timeExtension.roundsPerExtension === 1
-                  ? "ronda completada"
-                  : "rondas completadas"}
+                {formatTimeExtension(selectedWod.version.timeExtension)}
               </span>
             </p>
           )}

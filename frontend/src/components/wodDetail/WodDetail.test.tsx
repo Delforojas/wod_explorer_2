@@ -72,6 +72,10 @@ const publicWod: WodAggregateResponse = {
   origin: "GENERIC",
 };
 
+function toText(markup: string): string {
+  return markup.replace(/<[^>]*>/g, "");
+}
+
 function renderDetail(element: React.ReactElement): string {
   return renderToStaticMarkup(
     <MemoryRouter>{element}</MemoryRouter>,
@@ -307,7 +311,7 @@ describe("shared WOD detail presentation", () => {
         <PublicWodDetail selectedWod={annie} onBack={() => undefined} />,
       );
 
-      expect(markup).toContain("50 - 40 - 30 - 20 - 10");
+      expect(toText(markup)).toContain("50 - 40 - 30 - 20 - 10");
       expect(markup.match(/Double Under/g)).toHaveLength(1);
       expect(markup.match(/Sit-up/g)).toHaveLength(1);
       expect(markup.indexOf("Double Under")).toBeLessThan(
@@ -334,7 +338,7 @@ describe("shared WOD detail presentation", () => {
         <PublicWodDetail selectedWod={fran} onBack={() => undefined} />,
       );
 
-      expect(markup).toContain("21 - 15 - 9");
+      expect(toText(markup)).toContain("21 - 15 - 9");
       expect(markup).toMatch(/Thruster<\/span><span[^>]*>43 \/ 29 kg/);
       expect(markup.match(/Thruster/g)).toHaveLength(1);
     });
@@ -376,9 +380,112 @@ describe("shared WOD detail presentation", () => {
 
       expect(markup).toContain("Time cap —");
     });
+
+    it("renders one span per rep number with a full aria-label", () => {
+      const annie = withComposition(
+        [50, 40, 30, 20, 10].flatMap((reps, block) => [
+          item(block * 2 + 1, "Double Under", reps),
+          item(block * 2 + 2, "Sit-up", reps),
+        ]),
+        { timeCapSeconds: null, rounds: null },
+      );
+
+      const markup = renderDetail(
+        <PublicWodDetail selectedWod={annie} onBack={() => undefined} />,
+      );
+      const scheme = markup.match(
+        /<p class="wod-detail-scheme"[^>]*>.*?<\/p>/,
+      )?.[0];
+
+      expect(scheme).toContain('aria-label="50-40-30-20-10"');
+      expect(scheme?.match(/<span aria-hidden="true">/g)).toHaveLength(5);
+      expect(scheme).toContain('<span aria-hidden="true">10</span>');
+    });
+
+    describe("copied text", () => {
+      async function copiedText(wodToCopy: WodAggregateResponse) {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { writeText },
+        });
+
+        render(
+          <WodDetailLayout
+            selectedWod={wodToCopy}
+            onBack={() => undefined}
+            eyebrow="WOD"
+          />,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Copiar WOD" }));
+        await screen.findByText("WOD copiado");
+
+        return writeText.mock.calls[0][0] as string;
+      }
+
+      it("copies an Annie-style WOD with its rep scheme", async () => {
+        const annie = withComposition(
+          [50, 40, 30, 20, 10].flatMap((reps, block) => [
+            item(block * 2 + 1, "Double Under", reps),
+            item(block * 2 + 2, "Sit-up", reps),
+          ]),
+          { timeCapSeconds: null, rounds: null },
+        );
+
+        expect(await copiedText({ ...annie, name: "Annie" })).toBe(
+          [
+            "Annie",
+            "FOR TIME · Sin time cap",
+            "50-40-30-20-10",
+            "- Double Under",
+            "- Sit-up",
+          ].join("\n"),
+        );
+      });
+
+      it("copies a Cindy-style AMRAP one line per element", async () => {
+        const cindy = withComposition(
+          [
+            item(1, "Pull-ups", 5),
+            item(2, "Push-ups", 10),
+            item(3, "Air Squats", 15),
+          ],
+          { type: "AMRAP", timeCapSeconds: 1200, rounds: null },
+        );
+
+        expect(await copiedText({ ...cindy, name: "Cindy" })).toBe(
+          [
+            "Cindy",
+            "AMRAP · 20 min de trabajo",
+            "5 Pull-ups",
+            "10 Push-ups",
+            "15 Air Squats",
+          ].join("\n"),
+        );
+      });
+
+      it("puts the weight in parentheses next to a scheme movement", async () => {
+        const fran = withComposition(
+          [21, 15, 9].flatMap((reps, block) => [
+            item(block * 2 + 1, "Thruster", reps, {
+              prescriptions: [
+                { variant: "MEN", weightKg: 43.09 },
+                { variant: "WOMEN", weightKg: 29.48 },
+              ],
+            }),
+            item(block * 2 + 2, "Pull-up", reps),
+          ]),
+          { timeCapSeconds: null, rounds: null },
+        );
+
+        expect(await copiedText(fran)).toContain("- Thruster (43 / 29 kg)");
+      });
+    });
   });
 
-  it("copies only the visible WOD name and confirms after the operation completes", async () => {
+  it("copies the complete WOD as plain text and confirms after the operation completes", async () => {
     let resolveCopy: (() => void) | undefined;
     const writeText = vi.fn(
       () =>
@@ -400,17 +507,24 @@ describe("shared WOD detail presentation", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Copiar nombre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar WOD" }));
 
-    expect(writeText).toHaveBeenCalledWith("Engine Builder");
-    expect(screen.queryByText("Copiado")).toBeNull();
+    expect(writeText).toHaveBeenCalledWith(
+      [
+        "Engine Builder",
+        "FOR TIME · 10 min límite · 5 ciclos",
+        "10 Back Squat (60 kg)",
+        "400 m Run (120 s)",
+      ].join("\n"),
+    );
+    expect(screen.queryByText("WOD copiado")).toBeNull();
 
     resolveCopy?.();
 
-    expect((await screen.findByText("Copiado")).getAttribute("role")).toBe("status");
+    expect((await screen.findByText("WOD copiado")).getAttribute("role")).toBe("status");
   });
 
-  it("shows a failure message when copying the WOD name is rejected", async () => {
+  it("shows a failure message when copying the WOD is rejected", async () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Denied"));
 
     Object.defineProperty(navigator, "clipboard", {
@@ -426,15 +540,15 @@ describe("shared WOD detail presentation", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Copiar nombre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copiar WOD" }));
 
-    const feedback = await screen.findByText("No se pudo copiar el nombre.");
+    const feedback = await screen.findByText("No se pudo copiar el WOD.");
 
     expect(feedback.getAttribute("role")).toBe("status");
-    expect(screen.queryByText("Copiado")).toBeNull();
+    expect(screen.queryByText("WOD copiado")).toBeNull();
 
     await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith("Engine Builder");
+      expect(writeText).toHaveBeenCalled();
     });
   });
 });
