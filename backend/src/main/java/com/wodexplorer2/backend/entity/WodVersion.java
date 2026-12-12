@@ -39,6 +39,9 @@ public class WodVersion {
     @Column
     private Integer rounds;
 
+    @Column(length = 1000)
+    private String notes;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -66,6 +69,10 @@ public class WodVersion {
         return rounds;
     }
 
+    public String getNotes() {
+        return notes;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -77,11 +84,23 @@ public class WodVersion {
             Integer timeCapSeconds,
             Integer rounds) {
 
+        this(wod, versionNumber, type, timeCapSeconds, rounds, null);
+    }
+
+    public WodVersion(
+            Wod wod,
+            Integer versionNumber,
+            WodType type,
+            Integer timeCapSeconds,
+            Integer rounds,
+            String notes) {
+
         this.wod = wod;
         this.versionNumber = versionNumber;
         this.type = type;
         this.timeCapSeconds = timeCapSeconds;
         this.rounds = rounds;
+        this.notes = notes;
     }
 
     protected WodVersion() {

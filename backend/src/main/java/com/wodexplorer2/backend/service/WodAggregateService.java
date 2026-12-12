@@ -144,7 +144,16 @@ public class WodAggregateService {
         versionNumber,
         request.type(),
         request.timeCapSeconds(),
-        request.rounds()));
+        request.rounds(),
+        normalizeNotes(request.notes())));
+  }
+
+  private String normalizeNotes(String notes) {
+    if (notes == null) {
+      return null;
+    }
+    String trimmed = notes.trim();
+    return trimmed.isEmpty() ? null : trimmed;
   }
 
   private List<WodVersionItem> createItems(
@@ -315,6 +324,7 @@ public class WodAggregateService {
             version.getType(),
             version.getTimeCapSeconds(),
             version.getRounds(),
+            version.getNotes(),
             progressionRule,
             timeExtension,
             version.getCreatedAt()),
@@ -396,6 +406,7 @@ public class WodAggregateService {
             version.getType(),
             version.getTimeCapSeconds(),
             version.getRounds(),
+            version.getNotes(),
             progressionRulesByVersionId.get(version.getId()),
             timeExtensionsByVersionId.get(version.getId()),
             version.getCreatedAt()),

@@ -1,6 +1,7 @@
 package com.wodexplorer2.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -38,6 +39,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -125,6 +129,7 @@ class WodAggregateServiceTest {
         WodType.FOR_TIME,
         null,
         null,
+        null,
         List.of(), null, null);
 
     assertThrows(InvalidWodDefinitionException.class, () -> aggregateService.create(request));
@@ -162,6 +167,60 @@ class WodAggregateServiceTest {
     verify(wodVersionRepository).save(captor.capture());
     assertEquals(4, captor.getValue().getVersionNumber());
     assertEquals("Nuevo", wod.getName());
+  }
+
+  @Test
+  void savesTrimmedNotesAndReturnsThemInTheVersion() {
+    stubCreate();
+
+    var response = aggregateService.create(definitionWithNotes(
+        "  Escala a 40/30 kg  ", item(11L, 10, null, null, null)));
+
+    ArgumentCaptor<WodVersion> captor = ArgumentCaptor.forClass(WodVersion.class);
+    verify(wodVersionRepository).save(captor.capture());
+    assertEquals("Escala a 40/30 kg", captor.getValue().getNotes());
+    assertEquals("Escala a 40/30 kg", response.version().notes());
+  }
+
+  @ParameterizedTest
+  @NullAndEmptySource
+  @ValueSource(strings = {"   ", "\t\n"})
+  void savesMissingEmptyOrBlankNotesAsNull(String notes) {
+    stubCreate();
+
+    var response = aggregateService.create(definitionWithNotes(
+        notes, item(11L, 10, null, null, null)));
+
+    ArgumentCaptor<WodVersion> captor = ArgumentCaptor.forClass(WodVersion.class);
+    verify(wodVersionRepository).save(captor.capture());
+    assertNull(captor.getValue().getNotes());
+    assertNull(response.version().notes());
+  }
+
+  @Test
+  void updatingNotesCreatesNextVersionAndKeepsPreviousNotes() {
+    User owner = user(7L);
+    Wod wod = new Wod(owner, "Anterior", WodOrigin.PERSONAL);
+    WodVersion previous = new WodVersion(wod, 3, WodType.FOR_TIME, null, null, "Antigua");
+    Exercise exercise = mock(Exercise.class);
+    when(wodService.requireOwnedPersonal(4L)).thenReturn(wod);
+    when(exerciseRepository.findByIdAndActiveTrue(11L)).thenReturn(Optional.of(exercise));
+    when(wodRepository.save(any(Wod.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(wodVersionRepository.findTopByWodIdOrderByVersionNumberDesc(null))
+        .thenReturn(Optional.of(previous));
+    when(wodVersionRepository.save(any(WodVersion.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+    when(wodVersionItemRepository.findByWodVersionIdOrderByPositionAsc(null))
+        .thenReturn(List.of());
+
+    aggregateService.update(4L, definitionWithNotes(
+        "Nueva", item(11L, 12, null, null, null)));
+
+    ArgumentCaptor<WodVersion> captor = ArgumentCaptor.forClass(WodVersion.class);
+    verify(wodVersionRepository).save(captor.capture());
+    assertEquals(4, captor.getValue().getVersionNumber());
+    assertEquals("Nueva", captor.getValue().getNotes());
+    assertEquals("Antigua", previous.getNotes());
   }
 
   @Test
@@ -227,12 +286,32 @@ class WodAggregateServiceTest {
     verify(wodVersionItemRepository, never()).findByWodVersionIdOrderByPositionAsc(any());
   }
 
+  private void stubCreate() {
+    User owner = user(7L);
+    Exercise exercise = mock(Exercise.class);
+    when(currentUserService.require()).thenReturn(owner);
+    when(exerciseRepository.findByIdAndActiveTrue(11L)).thenReturn(Optional.of(exercise));
+    when(wodRepository.save(any(Wod.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(wodVersionRepository.findTopByWodIdOrderByVersionNumberDesc(null))
+        .thenReturn(Optional.empty());
+    when(wodVersionRepository.save(any(WodVersion.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+    when(wodVersionItemRepository.findByWodVersionIdOrderByPositionAsc(null))
+        .thenReturn(List.of());
+  }
+
   private WodDefinitionRequest definition(WodCompositionItemRequest... items) {
+    return definitionWithNotes(null, items);
+  }
+
+  private WodDefinitionRequest definitionWithNotes(
+      String notes, WodCompositionItemRequest... items) {
     return new WodDefinitionRequest(
         "Nuevo",
         WodType.FOR_TIME,
         null,
         null,
+        notes,
         List.of(items), null, null);
   }
 
