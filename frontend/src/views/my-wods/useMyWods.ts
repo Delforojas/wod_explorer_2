@@ -36,6 +36,7 @@ export function useMyWods() {
   const [editTimeCapSeconds, setEditTimeCapSeconds] = useState<
     number | undefined
   >();
+  const [editNotes, setEditNotes] = useState("");
 
   const [editItems, setEditItems] = useState<WodCompositionItemRequest[]>([]);
 
@@ -117,6 +118,7 @@ export function useMyWods() {
     setEditType(wod.version.type);
     setEditRounds(wod.version.rounds ?? undefined);
     setEditTimeCapSeconds(wod.version.timeCapSeconds ?? undefined);
+    setEditNotes(wod.version.notes ?? "");
 
     setEditItems(
       wod.composition.map((item) => ({
@@ -132,6 +134,7 @@ export function useMyWods() {
   function handleCancelEdit() {
     selectionRequest.current += 1;
     setEditingWod(null);
+    setEditNotes("");
     setEditItems([]);
   }
 
@@ -224,6 +227,7 @@ export function useMyWods() {
       type: editType,
       timeCapSeconds: editTimeCapSeconds,
       rounds: editType === "FOR_TIME" ? editRounds : undefined,
+      notes: editNotes.trim() || undefined,
       items: editItems,
     };
 
@@ -248,6 +252,7 @@ export function useMyWods() {
       );
 
       setEditingWod(null);
+      setEditNotes("");
       setEditItems([]);
     } catch {
       setError("No se pudo actualizar el WOD");
@@ -308,6 +313,7 @@ export function useMyWods() {
     editType,
     editRounds,
     editTimeCapSeconds,
+    editNotes,
     editItems,
     loading,
     submitting,
@@ -322,6 +328,7 @@ export function useMyWods() {
     onEditTypeChange: handleEditTypeChange,
     onEditRoundsChange: setEditRounds,
     onEditTimeCapChange: setEditTimeCapSeconds,
+    onEditNotesChange: setEditNotes,
     onEditExerciseChange: handleEditExerciseChange,
     onEditRepsChange: handleEditRepsChange,
     onEditWeightChange: handleEditWeightChange,

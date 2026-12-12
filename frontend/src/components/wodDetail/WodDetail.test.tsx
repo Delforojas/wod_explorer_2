@@ -91,6 +91,52 @@ describe("shared WOD detail presentation", () => {
     cleanup();
   });
 
+  describe("coach notes", () => {
+    function renderNotes(notes: string | null | undefined) {
+      return render(
+        <MemoryRouter>
+          <WodDetailLayout
+            selectedWod={{
+              ...publicWod,
+              version: { ...publicWod.version, notes },
+            }}
+            onBack={() => undefined}
+            eyebrow="WOD"
+            registrationHref="/my-wod-results/new"
+          />
+        </MemoryRouter>,
+      );
+    }
+
+    it("shows the coach notes block with its line breaks before the registration CTA", () => {
+      const { container } = renderNotes("Escala a 30/20 kg\nRing rows en vez de pull-ups");
+
+      expect(screen.getByText("NOTAS DEL COACH")).toBeTruthy();
+
+      const text = container.querySelector(".wod-detail-notes-text");
+
+      expect(text?.textContent).toBe(
+        "Escala a 30/20 kg\nRing rows en vez de pull-ups",
+      );
+
+      const cta = screen.getByText("Registrar resultado");
+
+      expect(
+        text!.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it.each([null, undefined, "", "   "])(
+      "renders nothing when notes are %j",
+      (notes) => {
+        const { container } = renderNotes(notes);
+
+        expect(screen.queryByText("NOTAS DEL COACH")).toBeNull();
+        expect(container.querySelector(".wod-detail-notes")).toBeNull();
+      },
+    );
+  });
+
   it("hides the public registration CTA for visitors", () => {
     const markup = renderDetail(
       <PublicWodDetail selectedWod={publicWod} onBack={() => undefined} />,
@@ -503,6 +549,35 @@ describe("shared WOD detail presentation", () => {
           ].join("\n"),
         );
       });
+
+      it("ends the copied text with the coach notes, keeping their line breaks", async () => {
+        const text = await copiedText(
+          withComposition(publicWod.composition, {
+            notes: "Escala a 30/20 kg\nRing rows en vez de pull-ups",
+          }),
+        );
+
+        expect(text.endsWith(
+          [
+            "400 m Run (120 s)",
+            "Notas del coach:",
+            "Escala a 30/20 kg",
+            "Ring rows en vez de pull-ups",
+          ].join("\n"),
+        )).toBe(true);
+      });
+
+      it.each([null, undefined, "", "   "])(
+        "does not add coach notes to the copied text when notes are %j",
+        async (notes) => {
+          const text = await copiedText(
+            withComposition(publicWod.composition, { notes }),
+          );
+
+          expect(text).not.toContain("Notas del coach");
+          expect(text.endsWith("400 m Run (120 s)")).toBe(true);
+        },
+      );
 
       it("puts the weight in parentheses next to a scheme movement", async () => {
         const fran = withComposition(

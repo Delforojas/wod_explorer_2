@@ -36,6 +36,7 @@ export const wodDefinitionRequestSchema = z.object({
   type: wodTypeSchema,
   timeCapSeconds: z.number().int().positive().optional(),
   rounds: z.number().int().positive().optional(),
+  notes: z.string().max(1000).optional(),
   items: z.array(wodCompositionItemRequestSchema).min(1),
   progressionRule: z.object({
     startReps: z.number().int().positive(),
@@ -74,6 +75,7 @@ export const wodVersionResponseSchema = z.object({
   type: wodTypeSchema,
   timeCapSeconds: z.number().nullable(),
   rounds: z.number().nullable(),
+  notes: z.string().nullable().optional(),
   progressionRule: z.object({
     startReps: z.number(),
     incrementReps: z.number(),

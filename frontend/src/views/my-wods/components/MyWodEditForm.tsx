@@ -8,6 +8,7 @@ type MyWodEditFormProps = Pick<
   | "editType"
   | "editRounds"
   | "editTimeCapSeconds"
+  | "editNotes"
   | "editItems"
   | "submitting"
   | "error"
@@ -17,6 +18,7 @@ type MyWodEditFormProps = Pick<
   | "onEditTypeChange"
   | "onEditRoundsChange"
   | "onEditTimeCapChange"
+  | "onEditNotesChange"
   | "onEditExerciseChange"
   | "onEditRepsChange"
   | "onEditWeightChange"
@@ -33,6 +35,7 @@ function MyWodEditForm({
   editType,
   editRounds,
   editTimeCapSeconds,
+  editNotes,
   editItems,
   submitting,
   error,
@@ -42,6 +45,7 @@ function MyWodEditForm({
   onEditTypeChange,
   onEditRoundsChange,
   onEditTimeCapChange,
+  onEditNotesChange,
   onEditExerciseChange,
   onEditRepsChange,
   onEditWeightChange,
@@ -162,6 +166,31 @@ function MyWodEditForm({
             />
           </div>
         )}
+
+        {/* NOTAS DEL COACH */}
+
+        <div className="form-field">
+          <label htmlFor="edit-notes">Notas del coach (opcional)</label>
+
+          <textarea
+            id="edit-notes"
+            rows={4}
+            maxLength={1000}
+            value={editNotes}
+            onChange={(event) => onEditNotesChange(event.target.value)}
+            placeholder="Escalado, sustituciones o estímulo. Ej.: Escala a 30/20 kg · Ring rows en vez de pull-ups"
+            aria-describedby="edit-notes-count"
+          />
+
+          <p
+            className={`wod-coach-notes-count ${
+              editNotes.length >= 950 ? "wod-coach-notes-count--near" : ""
+            }`}
+            id="edit-notes-count"
+          >
+            {editNotes.length} / 1000
+          </p>
+        </div>
 
         {/* EJERCICIOS */}
 

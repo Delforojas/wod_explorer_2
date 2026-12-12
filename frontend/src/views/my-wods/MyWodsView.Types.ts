@@ -20,6 +20,7 @@ export interface MyWodsViewProps {
   editType: WodType;
   editRounds: number | undefined;
   editTimeCapSeconds: number | undefined;
+  editNotes: string;
   editItems: WodCompositionItemRequest[];
 
   // Estados
@@ -42,6 +43,7 @@ export interface MyWodsViewProps {
   onEditTypeChange: (value: WodType) => void;
   onEditRoundsChange: (value: number | undefined) => void;
   onEditTimeCapChange: (value: number | undefined) => void;
+  onEditNotesChange: (value: string) => void;
 
   // Modificación de ejercicios
   onEditExerciseChange: (index: number, exerciseId: number) => void;

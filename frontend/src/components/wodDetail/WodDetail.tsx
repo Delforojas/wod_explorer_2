@@ -260,6 +260,12 @@ function formatWodForCopy(wod: WodAggregateResponse): string {
     lines.push(formatTimeExtension(timeExtension));
   }
 
+  const notes = wod.version.notes?.trim();
+
+  if (notes) {
+    lines.push("Notas del coach:", notes);
+  }
+
   return lines.join("\n");
 }
 
@@ -333,6 +339,7 @@ function WodDetail({
   }
 
   const scheme = getRepScheme(selectedWod.composition);
+  const coachNotes = selectedWod.version.notes?.trim();
 
   return (
     <section className="wod-detail-page">
@@ -545,6 +552,14 @@ function WodDetail({
             </p>
           )}
         </section>
+
+        {coachNotes && (
+          <section className="wod-detail-notes" aria-label="Notas del coach">
+            <p className="wod-detail-notes-eyebrow">NOTAS DEL COACH</p>
+
+            <p className="wod-detail-notes-text">{coachNotes}</p>
+          </section>
+        )}
 
         {registrationHref && (
           <Link to={registrationHref} className="wod-detail-register">

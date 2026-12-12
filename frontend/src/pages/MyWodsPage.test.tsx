@@ -324,8 +324,8 @@ describe("MyWodsPage selection", () => {
 });
 
 describe("MyWodsPage editing", () => {
-  async function openEditForm() {
-    api.getMyWods.mockResolvedValue([createWod()]);
+  async function openEditForm(wod: WodAggregateResponse = createWod()) {
+    api.getMyWods.mockResolvedValue([wod]);
     renderPage();
 
     fireEvent.click(
@@ -346,6 +346,63 @@ describe("MyWodsPage editing", () => {
     expect(inputByLabel("Tiempo límite (segundos)").value).toBe("300");
     expect(selectByLabel("Ejercicio").value).toBe("10");
     expect(inputByLabel("Repeticiones").value).toBe("10");
+  });
+
+  describe("coach notes", () => {
+    const withNotes = (notes: string | null) =>
+      createWod({ version: { ...createWod().version, notes } });
+
+    it("loads the notes of the current version", async () => {
+      await openEditForm(withNotes("Escala a 30/20 kg"));
+
+      expect(
+        (screen.getByLabelText("Notas del coach (opcional)") as HTMLTextAreaElement)
+          .value,
+      ).toBe("Escala a 30/20 kg");
+      expect(screen.getByText("17 / 1000")).toBeTruthy();
+    });
+
+    it("opens with an empty field when the WOD has no notes", async () => {
+      await openEditForm(withNotes(null));
+
+      expect(
+        (screen.getByLabelText("Notas del coach (opcional)") as HTMLTextAreaElement)
+          .value,
+      ).toBe("");
+      expect(screen.getByText("0 / 1000")).toBeTruthy();
+    });
+
+    it("sends the edited notes trimmed in the update request", async () => {
+      api.updateWod.mockResolvedValue(createWod());
+      await openEditForm(withNotes("Antiguas"));
+
+      fireEvent.change(screen.getByLabelText("Notas del coach (opcional)"), {
+        target: { value: "  Ring rows en vez de pull-ups  " },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+      await waitFor(() => {
+        expect(api.updateWod).toHaveBeenCalledWith(
+          7,
+          expect.objectContaining({ notes: "Ring rows en vez de pull-ups" }),
+        );
+      });
+    });
+
+    it("omits the notes from the request when they are cleared", async () => {
+      api.updateWod.mockResolvedValue(createWod());
+      await openEditForm(withNotes("Antiguas"));
+
+      fireEvent.change(screen.getByLabelText("Notas del coach (opcional)"), {
+        target: { value: "   " },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+      await waitFor(() => {
+        expect(api.updateWod).toHaveBeenCalled();
+      });
+      expect(api.updateWod.mock.calls[0][1].notes).toBeUndefined();
+    });
   });
 
   it("closes the form without saving when editing is cancelled", async () => {
