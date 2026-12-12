@@ -8,6 +8,8 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ExerciseResponse } from "../../types/Exercise";
@@ -132,7 +134,7 @@ describe("useMyWods initial load", () => {
     const wod = createWod();
     api.getMyWods.mockResolvedValue([wod]);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     expect(result.current.loading).toBe(true);
 
@@ -149,7 +151,7 @@ describe("useMyWods initial load", () => {
     api.getMyWods.mockResolvedValue([]);
     api.getExercises.mockResolvedValue([]);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -163,7 +165,7 @@ describe("useMyWods initial load", () => {
   it("reports an error when the initial load fails", async () => {
     api.getMyWods.mockRejectedValue(new Error("network"));
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -180,7 +182,7 @@ describe("useMyWods selection", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.getWodById.mockResolvedValue(wod);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -199,7 +201,7 @@ describe("useMyWods selection", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.getWodById.mockRejectedValue(new Error("not found"));
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -233,7 +235,7 @@ describe("useMyWods selection", () => {
       .mockReturnValueOnce(firstRequest.promise)
       .mockReturnValueOnce(secondRequest.promise);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -275,7 +277,11 @@ describe("useMyWods update", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.updateWod.mockResolvedValue(updatedWod);
 
-    render(<UpdateHarness />);
+    render(
+      <MemoryRouter>
+        <UpdateHarness />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(hook.loading).toBe(false);
@@ -311,7 +317,11 @@ describe("useMyWods update", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.updateWod.mockResolvedValue(wod);
 
-    render(<UpdateHarness />);
+    render(
+      <MemoryRouter>
+        <UpdateHarness />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(hook.loading).toBe(false);
@@ -344,7 +354,11 @@ describe("useMyWods update", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.updateWod.mockResolvedValue(wod);
 
-    render(<UpdateHarness />);
+    render(
+      <MemoryRouter>
+        <UpdateHarness />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(hook.loading).toBe(false);
@@ -377,7 +391,11 @@ describe("useMyWods update", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.updateWod.mockRejectedValue(new Error("conflict"));
 
-    render(<UpdateHarness />);
+    render(
+      <MemoryRouter>
+        <UpdateHarness />
+      </MemoryRouter>,
+    );
 
     await waitFor(() => {
       expect(hook.loading).toBe(false);
@@ -407,7 +425,7 @@ describe("useMyWods deletion", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     api.getMyWods.mockResolvedValue([wod]);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -428,7 +446,7 @@ describe("useMyWods deletion", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.deleteWod.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -449,7 +467,7 @@ describe("useMyWods deletion", () => {
     api.getMyWods.mockResolvedValue([wod]);
     api.deleteWod.mockRejectedValue(new Error("forbidden"));
 
-    const { result } = renderHook(() => useMyWods());
+    const { result } = renderHook(() => useMyWods(), { wrapper: MemoryRouter });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -462,5 +480,185 @@ describe("useMyWods deletion", () => {
     expect(result.current.error).toBe("No se pudo eliminar el WOD");
     expect(result.current.wods).toEqual([wod]);
     expect(result.current.deletingId).toBeNull();
+  });
+});
+
+describe("useMyWods URL sync", () => {
+  function wrapperAt(url: string) {
+    return function Wrapper({ children }: { children: ReactNode }) {
+      return <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>;
+    };
+  }
+
+  function renderAt(url: string) {
+    return renderHook(
+      () => ({
+        hook: useMyWods(),
+        location: useLocation(),
+        navigate: useNavigate(),
+      }),
+      { wrapper: wrapperAt(url) },
+    );
+  }
+
+  it("opens the WOD named in ?wodId= when mounted", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    const { result } = renderAt("/my-wods?wodId=7");
+
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+    expect(api.getWodById).toHaveBeenCalledTimes(1);
+    expect(api.getWodById).toHaveBeenCalledWith(7);
+  });
+
+  it("writes wodId when opening a WOD, keeps other params and removes it on back", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    const { result } = renderAt("/my-wods?foo=1");
+
+    await waitFor(() => {
+      expect(result.current.hook.loading).toBe(false);
+    });
+
+    act(() => {
+      result.current.hook.onSelectWod(7);
+    });
+
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+    expect(result.current.location.search).toBe("?foo=1&wodId=7");
+    expect(api.getWodById).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.hook.onBack();
+    });
+
+    expect(result.current.location.search).toBe("?foo=1");
+    expect(result.current.hook.selectedWod).toBeNull();
+  });
+
+  it("closes and reopens the detail with the browser back and forward buttons", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    const { result } = renderAt("/my-wods");
+
+    await waitFor(() => {
+      expect(result.current.hook.loading).toBe(false);
+    });
+
+    act(() => {
+      result.current.hook.onSelectWod(7);
+    });
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+
+    act(() => {
+      result.current.navigate(-1);
+    });
+
+    expect(result.current.location.search).toBe("");
+    expect(result.current.hook.selectedWod).toBeNull();
+
+    act(() => {
+      result.current.navigate(1);
+    });
+
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+  });
+
+  it("keeps the URL unchanged while editing and removes wodId when editing ends", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    const { result } = renderAt("/my-wods?wodId=7");
+
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+
+    act(() => {
+      result.current.hook.onEditWod(wod);
+    });
+
+    expect(result.current.location.search).toBe("?wodId=7");
+    expect(result.current.hook.selectedWod).toBeNull();
+    expect(result.current.hook.editingWod).toEqual(wod);
+
+    act(() => {
+      result.current.hook.onCancelEdit();
+    });
+
+    expect(result.current.location.search).toBe("");
+    expect(result.current.hook.editingWod).toBeNull();
+    expect(result.current.hook.selectedWod).toBeNull();
+  });
+
+  it("removes wodId when the open WOD is deleted", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+    api.deleteWod.mockResolvedValue(undefined);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    const { result } = renderAt("/my-wods?wodId=7");
+
+    await waitFor(() => {
+      expect(result.current.hook.selectedWod).toEqual(wod);
+    });
+
+    await act(async () => {
+      await result.current.hook.onDeleteWod(7);
+    });
+
+    expect(result.current.location.search).toBe("");
+    expect(result.current.hook.selectedWod).toBeNull();
+    expect(result.current.hook.wods).toEqual([]);
+  });
+
+  it.each(["abc", "0", "-3", "7abc", "1e3"])(
+    "reports the load error for the invalid link ?wodId=%s without requesting it",
+    async (value) => {
+      api.getMyWods.mockResolvedValue([createWod()]);
+
+      const { result } = renderAt(`/my-wods?wodId=${value}`);
+
+      await waitFor(() => {
+        expect(result.current.hook.loading).toBe(false);
+      });
+
+      expect(result.current.hook.error).toBe("No se pudo cargar el WOD");
+      expect(result.current.hook.selectedWod).toBeNull();
+      expect(api.getWodById).not.toHaveBeenCalled();
+    },
+  );
+
+  it("reports the load error for an unknown WOD and clears it when leaving the link", async () => {
+    api.getMyWods.mockResolvedValue([createWod()]);
+    api.getWodById.mockRejectedValue(new Error("not found"));
+
+    const { result } = renderAt("/my-wods?wodId=99999");
+
+    await waitFor(() => {
+      expect(result.current.hook.error).toBe("No se pudo cargar el WOD");
+    });
+
+    act(() => {
+      result.current.hook.onBack();
+    });
+
+    expect(result.current.hook.error).toBeNull();
   });
 });

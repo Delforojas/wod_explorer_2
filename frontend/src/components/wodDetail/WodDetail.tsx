@@ -287,6 +287,26 @@ function CopyIcon() {
   );
 }
 
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+    </svg>
+  );
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "AbortError"
+  );
+}
+
 function WodDetail({
   selectedWod,
   onBack,
@@ -310,6 +330,7 @@ function WodDetail({
 
   const wodName = selectedWod.name;
   const wodToCopy = selectedWod;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?wodId=${selectedWod.id}`;
   const structureParts = formatWodStructure(selectedWod.version);
 
   function showCopyFeedback(message: string): void {
@@ -335,6 +356,37 @@ function WodDetail({
       showCopyFeedback("WOD copiado");
     } catch {
       showCopyFeedback("No se pudo copiar el WOD.");
+    }
+  }
+
+  // Menú nativo si existe; si no (o si falla), se copia el enlace. Cerrar el
+  // menú nativo (`AbortError`) no es un error.
+  async function handleShareWod(): Promise<void> {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: wodName,
+          text: `${wodName} · WOD Explorer`,
+          url: shareUrl,
+        });
+        return;
+      } catch (error) {
+        if (isAbortError(error)) {
+          return;
+        }
+      }
+    }
+
+    if (!navigator.clipboard?.writeText) {
+      showCopyFeedback("No se pudo copiar el enlace.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showCopyFeedback("Enlace copiado");
+    } catch {
+      showCopyFeedback("No se pudo copiar el enlace.");
     }
   }
 
@@ -391,14 +443,25 @@ function WodDetail({
           <div className="wod-detail-title-row">
             <h1>{wodName}</h1>
 
-            <button
-              className="wod-detail-copy"
-              type="button"
-              onClick={handleCopyWod}
-              aria-label="Copiar WOD"
-            >
-              <CopyIcon />
-            </button>
+            <div className="wod-detail-actions">
+              <button
+                className="wod-detail-copy"
+                type="button"
+                onClick={handleShareWod}
+                aria-label="Compartir WOD"
+              >
+                <ShareIcon />
+              </button>
+
+              <button
+                className="wod-detail-copy"
+                type="button"
+                onClick={handleCopyWod}
+                aria-label="Copiar WOD"
+              >
+                <CopyIcon />
+              </button>
+            </div>
           </div>
 
           {copyFeedback && (
