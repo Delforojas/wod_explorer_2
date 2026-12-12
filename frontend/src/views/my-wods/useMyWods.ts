@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { deleteWod, getMyWods, getWodById, updateWod } from "../../api/wodsApi";
 
@@ -18,13 +19,26 @@ import { isLatestRequest } from "../../utils/asyncRequest";
 import { createSubmissionGuard } from "../../utils/submissionGuard";
 import { validateWodDefinition } from "../../utils/wodDefinitionValidation";
 
+const WOD_LOAD_ERROR = "No se pudo cargar el WOD";
+
+// Un id válido es un entero positivo escrito solo con dígitos.
+function parseWodId(param: string | null): number | null {
+  if (param === null || !/^\d+$/.test(param)) {
+    return null;
+  }
+
+  const id = Number(param);
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 export function useMyWods() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [wods, setWods] = useState<WodAggregateResponse[]>([]);
   const [exercises, setExercises] = useState<ExerciseResponse[]>([]);
 
-  const [selectedWod, setSelectedWod] = useState<WodAggregateResponse | null>(
-    null,
-  );
+  const [loadedWod, setLoadedWod] = useState<WodAggregateResponse | null>(null);
+  const [failedWodId, setFailedWodId] = useState<number | null>(null);
 
   const [editingWod, setEditingWod] = useState<WodAggregateResponse | null>(
     null,
@@ -48,6 +62,21 @@ export function useMyWods() {
   const [error, setError] = useState<string | null>(null);
   const selectionRequest = useRef(0);
   const mounted = useRef(true);
+
+  // La URL (`?wodId=`) es la fuente del detalle abierto: el WOD mostrado, el
+  // error y los botones Atrás/Adelante del navegador se derivan de ella.
+  const wodIdParam = searchParams.get("wodId");
+  const requestedWodId = parseWodId(wodIdParam);
+  const hasInvalidWodId = Boolean(wodIdParam) && requestedWodId === null;
+  const selectedWod =
+    requestedWodId !== null && loadedWod?.id === requestedWodId
+      ? loadedWod
+      : null;
+  const wodError =
+    hasInvalidWodId ||
+    (requestedWodId !== null && failedWodId === requestedWodId)
+      ? WOD_LOAD_ERROR
+      : null;
 
   // Cargar WODs y ejercicios
 
@@ -85,33 +114,72 @@ export function useMyWods() {
     return exercises.find((exercise) => exercise.id === exerciseId);
   }
 
-  // Consultar WOD
+  // Cargar el WOD indicado en la URL (al montar, al abrir uno y con Atrás/Adelante)
 
-  async function handleSelectWod(id: number) {
+  useEffect(() => {
+    // Cada cambio de URL invalida la carga anterior (también al quitar `wodId`).
     const requestId = ++selectionRequest.current;
 
-    try {
-      setError(null);
-
-      const wod = await getWodById(id);
-
-      if (!mounted.current || !isLatestRequest(requestId, selectionRequest.current)) {
-        return;
-      }
-
-      setSelectedWod(wod);
-    } catch {
-      if (mounted.current && isLatestRequest(requestId, selectionRequest.current)) {
-        setError("No se pudo cargar el WOD");
-      }
+    if (requestedWodId === null) {
+      return;
     }
+
+    getWodById(requestedWodId).then(
+      (wod) => {
+        if (
+          mounted.current &&
+          isLatestRequest(requestId, selectionRequest.current)
+        ) {
+          setLoadedWod(wod);
+          setFailedWodId(null);
+        }
+      },
+      () => {
+        if (
+          mounted.current &&
+          isLatestRequest(requestId, selectionRequest.current)
+        ) {
+          setFailedWodId(requestedWodId);
+        }
+      },
+    );
+  }, [requestedWodId]);
+
+  // Abrir un WOD solo escribe `wodId`; el resto de parámetros se conserva.
+
+  function handleSelectWod(id: number) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+
+      next.set("wodId", String(id));
+
+      return next;
+    });
+  }
+
+  function removeWodIdFromUrl(replace: boolean) {
+    if (!searchParams.has("wodId")) {
+      return;
+    }
+
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+
+        next.delete("wodId");
+
+        return next;
+      },
+      { replace },
+    );
   }
 
   // Preparar edición
 
   function handleEditWod(wod: WodAggregateResponse) {
+    // La URL no cambia mientras se edita: solo se oculta el detalle.
     selectionRequest.current += 1;
-    setSelectedWod(null);
+    setLoadedWod(null);
     setEditingWod(wod);
 
     setEditName(wod.name);
@@ -136,6 +204,7 @@ export function useMyWods() {
     setEditingWod(null);
     setEditNotes("");
     setEditItems([]);
+    removeWodIdFromUrl(true);
   }
 
   function handleEditTypeChange(newType: WodType) {
@@ -254,6 +323,7 @@ export function useMyWods() {
       setEditingWod(null);
       setEditNotes("");
       setEditItems([]);
+      removeWodIdFromUrl(true);
     } catch {
       setError("No se pudo actualizar el WOD");
     } finally {
@@ -287,7 +357,7 @@ export function useMyWods() {
       setWods((currentWods) => currentWods.filter((wod) => wod.id !== id));
 
       if (selectedWod?.id === id) {
-        setSelectedWod(null);
+        removeWodIdFromUrl(true);
       }
     } catch {
       setError("No se pudo eliminar el WOD");
@@ -300,8 +370,7 @@ export function useMyWods() {
   // Volver al listado
 
   function handleBack() {
-    selectionRequest.current += 1;
-    setSelectedWod(null);
+    removeWodIdFromUrl(false);
   }
 
   return {
@@ -318,7 +387,7 @@ export function useMyWods() {
     loading,
     submitting,
     deletingId,
-    error,
+    error: error ?? wodError,
     getExercise,
     onSelectWod: handleSelectWod,
     onEditWod: handleEditWod,

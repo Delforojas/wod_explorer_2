@@ -127,7 +127,15 @@
   overflow-wrap: anywhere;
 }
 
-/* «Copiar nombre»: botón de icono de 44 px */
+/* «Compartir» y «Copiar WOD»: dos botones de icono de 44 px que comparten
+   el estilo de `.wod-detail-copy` */
+
+.wod-detail-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
 
 .wod-detail-copy {
   display: grid;

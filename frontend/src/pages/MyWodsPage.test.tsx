@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ExerciseResponse } from "../types/Exercise";
@@ -95,10 +95,15 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function renderPage() {
+function LocationProbe() {
+  return <p data-testid="location">{useLocation().search}</p>;
+}
+
+function renderPage(url = "/my-wods") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <MyWodsPage />
+      <LocationProbe />
     </MemoryRouter>,
   );
 }
@@ -484,6 +489,71 @@ describe("MyWodsPage editing", () => {
     expect(
       screen.getByRole("heading", { name: "Editar WOD" }),
     ).toBeTruthy();
+  });
+});
+
+describe("MyWodsPage shareable link", () => {
+  const location = () => screen.getByTestId("location").textContent;
+
+  it("opens the WOD named in ?wodId= when the page loads", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    renderPage("/my-wods?wodId=7");
+
+    expect(await screen.findByText("MI ENTRENAMIENTO")).toBeTruthy();
+    expect(api.getWodById).toHaveBeenCalledTimes(1);
+    expect(api.getWodById).toHaveBeenCalledWith(7);
+  });
+
+  it("adds wodId when opening a WOD and removes it when going back", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.getWodById.mockResolvedValue(wod);
+
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Ver WOD Morning Engine" }),
+    );
+
+    expect(await screen.findByText("MI ENTRENAMIENTO")).toBeTruthy();
+    expect(location()).toBe("?wodId=7");
+
+    fireEvent.click(screen.getByRole("button", { name: /Volver/ }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Mis WODs" }),
+    ).toBeTruthy();
+    expect(location()).toBe("");
+  });
+
+  it("keeps the URL unchanged while a WOD is being edited from the list", async () => {
+    api.getMyWods.mockResolvedValue([createWod()]);
+
+    renderPage("/my-wods?foo=1");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Editar Morning Engine" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Editar WOD" }),
+    ).toBeTruthy();
+    expect(location()).toBe("?foo=1");
+    expect(api.getWodById).not.toHaveBeenCalled();
+  });
+
+  it("shows the load error for an unknown WOD link", async () => {
+    api.getMyWods.mockResolvedValue([createWod()]);
+    api.getWodById.mockRejectedValue(new Error("not found"));
+
+    renderPage("/my-wods?wodId=99999");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "No se pudo cargar el WOD",
+    );
   });
 });
 

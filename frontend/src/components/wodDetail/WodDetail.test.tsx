@@ -667,4 +667,132 @@ describe("shared WOD detail presentation", () => {
       expect(writeText).toHaveBeenCalled();
     });
   });
+
+  describe("share WOD", () => {
+    const expectedUrl = () =>
+      `${window.location.origin}${window.location.pathname}?wodId=${publicWod.id}`;
+
+    function setShare(share: unknown) {
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: share,
+      });
+    }
+
+    function setClipboard(writeText: unknown) {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: writeText === undefined ? undefined : { writeText },
+      });
+    }
+
+    function renderShareable() {
+      render(
+        <WodDetailLayout
+          selectedWod={publicWod}
+          onBack={() => undefined}
+          eyebrow="WOD"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Compartir WOD" }));
+    }
+
+    afterEach(() => {
+      setShare(undefined);
+      setClipboard(undefined);
+    });
+
+    it("shows the share button next to the copy button", () => {
+      render(
+        <WodDetailLayout
+          selectedWod={publicWod}
+          onBack={() => undefined}
+          eyebrow="WOD"
+        />,
+      );
+
+      const share = screen.getByRole("button", { name: "Compartir WOD" });
+      const copy = screen.getByRole("button", { name: "Copiar WOD" });
+
+      expect(
+        share.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("opens the native share menu with the WOD link when it exists", async () => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      const writeText = vi.fn();
+      setShare(share);
+      setClipboard(writeText);
+
+      renderShareable();
+
+      await waitFor(() => {
+        expect(share).toHaveBeenCalledWith({
+          title: "Engine Builder",
+          text: "Engine Builder · WOD Explorer",
+          url: expectedUrl(),
+        });
+      });
+      expect(share.mock.calls[0][0].url.endsWith("?wodId=17")).toBe(true);
+      expect(writeText).not.toHaveBeenCalled();
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("copies the link and confirms it when the native menu does not exist", async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      setClipboard(writeText);
+
+      renderShareable();
+
+      expect((await screen.findByText("Enlace copiado")).getAttribute("role")).toBe(
+        "status",
+      );
+      expect(writeText).toHaveBeenCalledWith(expectedUrl());
+    });
+
+    it("shows no message when the user closes the native menu", async () => {
+      const share = vi
+        .fn()
+        .mockRejectedValue(new DOMException("Cancelled", "AbortError"));
+      const writeText = vi.fn();
+      setShare(share);
+      setClipboard(writeText);
+
+      renderShareable();
+
+      await waitFor(() => {
+        expect(share).toHaveBeenCalled();
+      });
+      await Promise.resolve();
+
+      expect(writeText).not.toHaveBeenCalled();
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("falls back to copying the link when the native menu fails", async () => {
+      setShare(vi.fn().mockRejectedValue(new Error("NotAllowedError")));
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      setClipboard(writeText);
+
+      renderShareable();
+
+      expect(await screen.findByText("Enlace copiado")).toBeTruthy();
+      expect(writeText).toHaveBeenCalledWith(expectedUrl());
+    });
+
+    it("reports when the link cannot be copied", async () => {
+      renderShareable();
+
+      expect(await screen.findByText("No se pudo copiar el enlace.")).toBeTruthy();
+
+      cleanup();
+      setClipboard(vi.fn().mockRejectedValue(new Error("Denied")));
+
+      renderShareable();
+
+      expect(await screen.findByText("No se pudo copiar el enlace.")).toBeTruthy();
+    });
+  });
 });
