@@ -79,6 +79,7 @@ public class WodVersionMapper {
         wodVersion.getType(),
         wodVersion.getTimeCapSeconds(),
         wodVersion.getRounds(),
+        wodVersion.getNotes(),
         progressionRule,
         timeExtension,
         wodVersion.getCreatedAt());

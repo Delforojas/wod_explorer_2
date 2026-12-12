@@ -14,6 +14,7 @@ public record WodDefinitionRequest(
     @NotNull WodType type,
     @Min(1) Integer timeCapSeconds,
     @Min(1) Integer rounds,
+    @Size(max = 1000) String notes,
     @NotEmpty List<@Valid WodCompositionItemRequest> items,
     @Valid WodProgressionRuleRequest progressionRule,
     @Valid WodTimeExtensionRequest timeExtension) {

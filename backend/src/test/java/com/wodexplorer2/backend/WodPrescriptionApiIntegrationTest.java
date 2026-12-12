@@ -1,10 +1,14 @@
 package com.wodexplorer2.backend;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import com.wodexplorer2.backend.entity.Exercise;
+import com.wodexplorer2.backend.entity.User;
 import com.wodexplorer2.backend.entity.Wod;
 import com.wodexplorer2.backend.entity.WodItemPrescription;
 import com.wodexplorer2.backend.entity.WodOrigin;
@@ -20,7 +24,9 @@ import com.wodexplorer2.backend.repository.WodProgressionRuleRepository;
 import com.wodexplorer2.backend.repository.WodRepository;
 import com.wodexplorer2.backend.repository.WodTimeExtensionRepository;
 import com.wodexplorer2.backend.repository.WodVersionItemRepository;
+import com.wodexplorer2.backend.repository.UserRepository;
 import com.wodexplorer2.backend.repository.WodVersionRepository;
+import com.wodexplorer2.backend.security.JwtService;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 @AutoConfigureMockMvc
@@ -36,6 +43,12 @@ class WodPrescriptionApiIntegrationTest extends AbstractMySqlIntegrationTest {
 
   @Autowired
   private MockMvc mockMvc;
+
+  @Autowired
+  private UserRepository userRepository;
+
+  @Autowired
+  private JwtService jwtService;
 
   @Autowired
   private ExerciseRepository exerciseRepository;
@@ -145,5 +158,90 @@ class WodPrescriptionApiIntegrationTest extends AbstractMySqlIntegrationTest {
             .value(3))
         .andExpect(jsonPath("$[?(@.id == %s)].version.timeExtension.initialSeconds", advancedWod.getId())
             .value(240));
+  }
+
+  @Test
+  void createsAndEditsWodNotesKeepingEachVersionText() throws Exception {
+    String bearer = bearerForNewUser();
+    long exerciseId = exerciseRepository.findByActiveTrue().getFirst().getId();
+
+    String created = mockMvc.perform(post("/api/wods")
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "\"  Escala a 40/30 kg  \"")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version.notes").value("Escala a 40/30 kg"))
+        .andReturn().getResponse().getContentAsString();
+    Number wodId = JsonPath.read(created, "$.id");
+
+    mockMvc.perform(get("/api/wods/{id}", wodId).header("Authorization", bearer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version.notes").value("Escala a 40/30 kg"));
+
+    mockMvc.perform(put("/api/wods/{id}", wodId)
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "\"Ring rows en vez de pull-ups\"")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version.versionNumber").value(2))
+        .andExpect(jsonPath("$.version.notes").value("Ring rows en vez de pull-ups"));
+
+    Number firstVersionId = JsonPath.read(created, "$.version.id");
+    mockMvc.perform(get("/api/wod-versions/{id}", firstVersionId)
+            .header("Authorization", bearer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.notes").value("Escala a 40/30 kg"));
+  }
+
+  @Test
+  void storesBlankNotesAsNullAndOmitsThemWhenMissing() throws Exception {
+    String bearer = bearerForNewUser();
+    long exerciseId = exerciseRepository.findByActiveTrue().getFirst().getId();
+
+    mockMvc.perform(post("/api/wods")
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "\"   \"")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version.notes").doesNotExist());
+
+    mockMvc.perform(post("/api/wods")
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "null")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version.notes").doesNotExist());
+  }
+
+  @Test
+  void rejectsNotesLongerThanOneThousandCharacters() throws Exception {
+    String bearer = bearerForNewUser();
+    long exerciseId = exerciseRepository.findByActiveTrue().getFirst().getId();
+
+    mockMvc.perform(post("/api/wods")
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "\"" + "a".repeat(1001) + "\"")))
+        .andExpect(status().isBadRequest());
+
+    mockMvc.perform(post("/api/wods")
+            .header("Authorization", bearer)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(wodJson(exerciseId, "\"" + "a".repeat(1000) + "\"")))
+        .andExpect(status().isOk());
+  }
+
+  private String bearerForNewUser() {
+    String suffix = UUID.randomUUID().toString().substring(0, 8);
+    User user = userRepository.saveAndFlush(new User(
+        "notes-" + suffix, "notes-" + suffix + "@example.com", null));
+    return "Bearer " + jwtService.generateToken(user.getUsername());
+  }
+
+  private String wodJson(long exerciseId, String notesJson) {
+    return """
+        {"name":"Notes %s","type":"FOR_TIME","notes":%s,
+         "items":[{"exerciseId":%d,"reps":10}]}
+        """.formatted(UUID.randomUUID(), notesJson, exerciseId);
   }
 }

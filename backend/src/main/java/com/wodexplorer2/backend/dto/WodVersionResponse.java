@@ -12,6 +12,7 @@ public record WodVersionResponse(
         WodType type,
         Integer timeCapSeconds,
         Integer rounds,
+        String notes,
         WodProgressionRuleResponse progressionRule,
         WodTimeExtensionResponse timeExtension,
         LocalDateTime createdAt) {
