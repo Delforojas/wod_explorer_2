@@ -1,8 +1,9 @@
 /* ==========================================
    WOD EXPLORER 2.0
    DETALLE DE WOD — FORMATO PIZARRA
-   Solo las repeticiones y los ejercicios van en letra de tiza (Caveat, en
-   mayúsculas, sin fondo ni subrayados); el resto usa la letra de la app.
+   Las repeticiones, los ejercicios y las notas del coach van en letra de tiza
+   (Caveat, en mayúsculas, sin fondo ni subrayados); el resto usa la letra de
+   la app.
 ========================================== */
 
 .wod-detail-page {
@@ -238,14 +239,16 @@
 }
 
 .wod-detail-scheme,
-.wod-detail-sequence {
+.wod-detail-sequence,
+.wod-detail-notes-text {
   filter: url("#wod-chalk");
 }
 
 .wod-detail-scheme,
 .wod-detail-sequence,
 .wod-detail-exercise-title,
-.wod-detail-exercise-meta {
+.wod-detail-exercise-meta,
+.wod-detail-notes-text {
   font-family: "Caveat", cursive;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -398,37 +401,22 @@
   stroke-width: 2;
 }
 
-/* Notas del coach: solo se pinta si el WOD las tiene. Letra de la app, no tiza. */
+/* Notas del coach: solo se pintan si el WOD las tiene. Siguen a los ejercicios
+   como una línea más de la pizarra: misma tiza, un escalón por debajo. */
 
 .wod-detail-notes {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-
   min-width: 0;
-  padding-top: 16px;
-
-  border-top: 1px solid rgb(237 237 230 / 12%);
-}
-
-.wod-detail-notes-eyebrow {
-  margin: 0;
-
-  color: var(--color-accent-teal);
-
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  margin-top: 16px;
 }
 
 .wod-detail-notes-text {
   margin: 0;
 
-  color: #d4d4d8;
+  color: #c9c9c2;
 
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -504,6 +492,14 @@
 
   .wod-detail-weight {
     font-size: 28px;
+  }
+
+  .wod-detail-notes {
+    margin-top: 20px;
+  }
+
+  .wod-detail-notes-text {
+    font-size: 30px;
   }
 
   .wod-detail-register {

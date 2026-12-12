@@ -555,8 +555,6 @@ function WodDetail({
 
         {coachNotes && (
           <section className="wod-detail-notes" aria-label="Notas del coach">
-            <p className="wod-detail-notes-eyebrow">NOTAS DEL COACH</p>
-
             <p className="wod-detail-notes-text">{coachNotes}</p>
           </section>
         )}

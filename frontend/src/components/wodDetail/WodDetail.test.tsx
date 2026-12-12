@@ -108,10 +108,13 @@ describe("shared WOD detail presentation", () => {
       );
     }
 
-    it("shows the coach notes block with its line breaks before the registration CTA", () => {
+    it("shows the coach notes as chalk text without a title, keeping line breaks, before the registration CTA", () => {
       const { container } = renderNotes("Escala a 30/20 kg\nRing rows en vez de pull-ups");
 
-      expect(screen.getByText("NOTAS DEL COACH")).toBeTruthy();
+      expect(screen.queryByText("NOTAS DEL COACH")).toBeNull();
+      expect(
+        container.querySelector('section.wod-detail-notes[aria-label="Notas del coach"]'),
+      ).not.toBeNull();
 
       const text = container.querySelector(".wod-detail-notes-text");
 
