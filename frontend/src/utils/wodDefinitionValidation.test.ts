@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ExerciseResponse } from "../types/Exercise";
 import type { WodDefinitionRequest } from "../types/Wod";
+import { wodVersionResponseSchema } from "../schemas/wodSchemas";
 import { validateWodDefinition } from "./wodDefinitionValidation";
 
 const exercises: ExerciseResponse[] = [
@@ -74,5 +75,45 @@ describe("validateWodDefinition", () => {
       path: "timeCapSeconds",
       message: "AMRAP y EMOM requieren un tiempo límite positivo.",
     });
+  });
+
+  it("accepts coach notes up to 1000 characters and rejects longer ones", () => {
+    const base = request(1, { reps: 10 });
+
+    expect(
+      validateWodDefinition({ ...base, notes: "a".repeat(1000) }, exercises),
+    ).toEqual([]);
+    expect(
+      validateWodDefinition({ ...base, notes: `  ${"a".repeat(1000)}  ` }, exercises),
+    ).toEqual([]);
+    expect(
+      validateWodDefinition({ ...base, notes: "a".repeat(1001) }, exercises),
+    ).toEqual([
+      {
+        path: "notes",
+        message: "Las notas del coach no pueden superar los 1000 caracteres.",
+      },
+    ]);
+  });
+});
+
+describe("wodVersionResponseSchema notes", () => {
+  const version = {
+    id: 1,
+    wodId: 1,
+    wodName: "Prueba",
+    versionNumber: 1,
+    type: "FOR_TIME",
+    timeCapSeconds: null,
+    rounds: null,
+    createdAt: "2026-12-12T10:00:00Z",
+  };
+
+  it.each([
+    ["without the field", version, undefined],
+    ["with null", { ...version, notes: null }, null],
+    ["with text", { ...version, notes: "Escala a 30/20 kg" }, "Escala a 30/20 kg"],
+  ])("parses a response %s", (_label, value, expected) => {
+    expect(wodVersionResponseSchema.parse(value).notes).toBe(expected);
   });
 });

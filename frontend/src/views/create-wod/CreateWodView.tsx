@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { WodType } from "../../types/Wod";
@@ -57,12 +58,114 @@ function TrashIcon() {
   );
 }
 
+const NOTES_MAX_LENGTH = 1000;
+
+/* Paso 3 (opcional): plegado hasta que el usuario lo abre o ya hay texto. */
+function CoachNotesStep({
+  notes,
+  onNotesChange,
+}: {
+  notes: string;
+  onNotesChange: (value: string) => void;
+}) {
+  const [opened, setOpened] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const focusOnOpen = useRef(false);
+  const expanded = opened || notes.length > 0;
+
+  useEffect(() => {
+    if (opened && focusOnOpen.current) {
+      focusOnOpen.current = false;
+      textareaRef.current?.focus();
+    }
+  }, [opened]);
+
+  function handleOpen() {
+    focusOnOpen.current = true;
+    setOpened(true);
+  }
+
+  function handleRemove() {
+    onNotesChange("");
+    setOpened(false);
+  }
+
+  return (
+    <section
+      className="wod-coach-notes"
+      aria-labelledby="wod-coach-notes-title"
+    >
+      <header className="wod-coach-notes-header">
+        <span className="create-wod-step-number" aria-hidden="true">
+          3
+        </span>
+
+        <div className="create-wod-step-heading">
+          <span className="wod-coach-notes-eyebrow">NOTAS DEL COACH</span>
+
+          <h2 id="wod-coach-notes-title">Indicaciones</h2>
+
+          <p>Opcional. Escalado, sustituciones o estímulo del WOD.</p>
+        </div>
+      </header>
+
+      {expanded ? (
+        <div className="wod-coach-notes-field" id="coach-notes-field">
+          <label htmlFor="coach-notes">Notas del coach</label>
+
+          <textarea
+            id="coach-notes"
+            ref={textareaRef}
+            rows={4}
+            maxLength={NOTES_MAX_LENGTH}
+            value={notes}
+            onChange={(event) => onNotesChange(event.target.value)}
+            placeholder="Escalado, sustituciones o estímulo. Ej.: Escala a 30/20 kg · Ring rows en vez de pull-ups"
+            aria-describedby="coach-notes-count"
+          />
+
+          <div className="wod-coach-notes-footer">
+            <button
+              className="wod-coach-notes-remove"
+              type="button"
+              onClick={handleRemove}
+            >
+              Quitar notas
+            </button>
+
+            <p
+              className={`wod-coach-notes-count ${
+                notes.length >= 950 ? "wod-coach-notes-count--near" : ""
+              }`}
+              id="coach-notes-count"
+            >
+              {notes.length} / {NOTES_MAX_LENGTH}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <button
+          className="wod-exercises-add"
+          type="button"
+          onClick={handleOpen}
+          aria-expanded="false"
+          aria-controls="coach-notes-field"
+        >
+          <span className="wod-exercises-add-plus">+</span> Añadir notas del
+          coach
+        </button>
+      )}
+    </section>
+  );
+}
+
 function CreateWodView({
   exercises,
   name,
   type,
   rounds,
   timeCapSeconds,
+  notes,
   items,
   loading,
   submitting,
@@ -73,6 +176,7 @@ function CreateWodView({
   onTypeChange,
   onRoundsChange,
   onTimeCapChange,
+  onNotesChange,
   onExerciseChange,
   onRepsChange,
   onWeightChange,
@@ -511,6 +615,16 @@ function CreateWodView({
               </button>
             )}
           </section>
+
+          {/* NOTAS DEL COACH (opcional) */}
+
+          {/* La clave pliega el paso al crear el WOD: el formulario vuelve al inicio. */}
+
+          <CoachNotesStep
+            key={success ?? ""}
+            notes={notes}
+            onNotesChange={onNotesChange}
+          />
 
           {/* ACCIONES DEL FORMULARIO */}
 

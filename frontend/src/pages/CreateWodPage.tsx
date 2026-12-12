@@ -18,6 +18,7 @@ function CreateWodPage() {
   const [type, setType] = useState<WodType>("FOR_TIME");
   const [rounds, setRounds] = useState<number | undefined>();
   const [timeCapSeconds, setTimeCapSeconds] = useState<number | undefined>();
+  const [notes, setNotes] = useState("");
 
   const [items, setItems] = useState<WodCompositionItemRequest[]>([]);
 
@@ -152,6 +153,7 @@ function CreateWodPage() {
       type,
       timeCapSeconds,
       rounds: type === "FOR_TIME" ? rounds : undefined,
+      notes: notes.trim() || undefined,
       items,
     };
 
@@ -177,6 +179,7 @@ function CreateWodPage() {
       setType("FOR_TIME");
       setRounds(undefined);
       setTimeCapSeconds(undefined);
+      setNotes("");
       setItems([]);
     } catch {
       setError("No se pudo crear el WOD");
@@ -193,6 +196,7 @@ function CreateWodPage() {
       type={type}
       rounds={rounds}
       timeCapSeconds={timeCapSeconds}
+      notes={notes}
       items={items}
       loading={loading}
       submitting={submitting}
@@ -203,6 +207,7 @@ function CreateWodPage() {
       onTypeChange={handleTypeChange}
       onRoundsChange={setRounds}
       onTimeCapChange={setTimeCapSeconds}
+      onNotesChange={setNotes}
       onExerciseChange={handleExerciseChange}
       onRepsChange={handleRepsChange}
       onWeightChange={handleWeightChange}

@@ -333,3 +333,168 @@
     transform: none;
   }
 }
+
+/* ==========================================
+   PASO 3: NOTAS DEL COACH (opcional)
+========================================== */
+
+.create-wod-form .wod-coach-notes {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 20px;
+  padding: 20px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #232327;
+  border-radius: 20px;
+
+  background: #141416;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.wod-coach-notes-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wod-coach-notes-eyebrow {
+  color: #71717a;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wod-coach-notes-field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 0;
+}
+
+.wod-coach-notes-field label {
+  margin: 0 0 8px;
+  padding: 0;
+
+  color: #d4d4d8;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.create-wod-form .wod-coach-notes-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  padding: 12px 14px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #2a2a2e;
+  border-radius: 12px;
+
+  background-color: #0b0b0c;
+  box-shadow: none;
+  color: #f5f5f4;
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+
+  outline: none;
+  resize: vertical;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.create-wod-form .wod-coach-notes-field textarea::placeholder {
+  color: #71717a;
+}
+
+.create-wod-form .wod-coach-notes-field textarea:hover {
+  border-color: #3f3f46;
+}
+
+.create-wod-form .wod-coach-notes-field textarea:focus-visible {
+  border-color: var(--color-orange-500);
+
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+.wod-coach-notes-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 4px;
+}
+
+.wod-coach-notes-count {
+  margin: 0 0 0 auto;
+
+  color: #71717a;
+
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wod-coach-notes-count--near {
+  color: #fca5a5;
+}
+
+.wod-coach-notes-remove {
+  min-height: 44px;
+
+  padding: 0 4px;
+
+  border: 0;
+
+  background: transparent;
+  color: #a1a1aa;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.wod-coach-notes-remove:focus-visible {
+  outline: 2px solid var(--color-accent-teal);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wod-coach-notes-remove:hover {
+    color: #fca5a5;
+  }
+}
+
+@media (min-width: 640px) {
+  .create-wod-form .wod-coach-notes {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-wod-form .wod-coach-notes-field textarea,
+  .wod-coach-notes-remove {
+    transition: none;
+  }
+}

@@ -101,6 +101,13 @@ export function validateWodDefinition(
     });
   }
 
+  if (request.notes !== undefined && request.notes.trim().length > 1000) {
+    errors.push({
+      path: "notes",
+      message: "Las notas del coach no pueden superar los 1000 caracteres.",
+    });
+  }
+
   if (request.items.length === 0) {
     errors.push({
       path: "items",

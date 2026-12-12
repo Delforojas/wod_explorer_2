@@ -304,6 +304,74 @@ describe("useMyWods update", () => {
     });
   });
 
+  it("loads the notes on edit, sends them trimmed and clears them on cancel", async () => {
+    const wod = createWod({
+      version: { ...createWod().version, notes: "Escala a 30/20 kg" },
+    });
+    api.getMyWods.mockResolvedValue([wod]);
+    api.updateWod.mockResolvedValue(wod);
+
+    render(<UpdateHarness />);
+
+    await waitFor(() => {
+      expect(hook.loading).toBe(false);
+    });
+
+    act(() => {
+      hook.onEditWod(wod);
+    });
+    expect(hook.editNotes).toBe("Escala a 30/20 kg");
+
+    act(() => {
+      hook.onEditNotesChange("  Principiantes 15-12-9  ");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => {
+      expect(api.updateWod).toHaveBeenCalledWith(
+        7,
+        expect.objectContaining({ notes: "Principiantes 15-12-9" }),
+      );
+    });
+    await waitFor(() => {
+      expect(hook.editingWod).toBeNull();
+    });
+    expect(hook.editNotes).toBe("");
+  });
+
+  it("starts with empty notes for a WOD without them and omits blank notes", async () => {
+    const wod = createWod();
+    api.getMyWods.mockResolvedValue([wod]);
+    api.updateWod.mockResolvedValue(wod);
+
+    render(<UpdateHarness />);
+
+    await waitFor(() => {
+      expect(hook.loading).toBe(false);
+    });
+
+    act(() => {
+      hook.onEditWod(wod);
+    });
+    expect(hook.editNotes).toBe("");
+
+    act(() => {
+      hook.onEditNotesChange("   ");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => {
+      expect(api.updateWod).toHaveBeenCalled();
+    });
+    expect(api.updateWod.mock.calls[0][1].notes).toBeUndefined();
+
+    act(() => {
+      hook.onEditWod(wod);
+      hook.onCancelEdit();
+    });
+    expect(hook.editNotes).toBe("");
+  });
+
   it("keeps the edit state and reports an error when the update fails", async () => {
     const wod = createWod();
     api.getMyWods.mockResolvedValue([wod]);

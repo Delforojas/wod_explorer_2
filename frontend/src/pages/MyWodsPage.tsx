@@ -11,6 +11,7 @@ function MyWodsPage() {
     editType,
     editRounds,
     editTimeCapSeconds,
+    editNotes,
     editItems,
     loading,
     submitting,
@@ -25,6 +26,7 @@ function MyWodsPage() {
     onEditTypeChange,
     onEditRoundsChange,
     onEditTimeCapChange,
+    onEditNotesChange,
     onEditExerciseChange,
     onEditRepsChange,
     onEditWeightChange,
@@ -46,6 +48,7 @@ function MyWodsPage() {
       editType={editType}
       editRounds={editRounds}
       editTimeCapSeconds={editTimeCapSeconds}
+      editNotes={editNotes}
       editItems={editItems}
       loading={loading}
       submitting={submitting}
@@ -60,6 +63,7 @@ function MyWodsPage() {
       onEditTypeChange={onEditTypeChange}
       onEditRoundsChange={onEditRoundsChange}
       onEditTimeCapChange={onEditTimeCapChange}
+      onEditNotesChange={onEditNotesChange}
       onEditExerciseChange={onEditExerciseChange}
       onEditRepsChange={onEditRepsChange}
       onEditWeightChange={onEditWeightChange}
